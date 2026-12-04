@@ -1,6 +1,6 @@
 """Peptide-chain theme (v89): writes the block between markers in preview.css."""
 import math,random,urllib.parse,re
-P='/mnt/user-data/outputs/pv/preview.css'
+import os; P=os.path.join(os.path.dirname(os.path.abspath(__file__)),'preview.css')
 def uri(svg): return "url(\"data:image/svg+xml,"+urllib.parse.quote(svg)+"\")"
 pal=['#0B5CAD','#3B82C4','#14B8A6','#7DD3FC','#0E7490','#93C5FD']
 def chain(x0,x1,yc,amp,per,N,seed,op=1,scale=1):

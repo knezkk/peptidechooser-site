@@ -22,7 +22,7 @@ SNAPSHOT = False
 ORDER = ["newpairs", "dirs", "pairpage", "patch_pages", "faq_goals", "peplist", "presets", "peppage", "customcmp",
          "legalpage", "letterspage", "sellersplit", "clinicpages", "learncopy", "learnbody", "learnpage",
          "learnurls", "learnindex", "planfilter", "legaldocs", "aboutpages", "goalstep", "navfoot", "newtab",
-         "megaicons", "iconswap"]  # then the banner, then linkfix
+         "megaicons", "iconswap", "redirects"]  # then release_fixes, the banner, then linkfix
 # sellerpage.py is not run (owner answer Q3 A, 4 Dec 2026: the release undoes nothing live on main): it rewrites every
 # seller page over main's seller head D, wave 1 rating block, Background check card and paid-link rules.
 BANNER = [re.compile(r'<div class="pv-banner"[^>]*>.*?</div>', re.S),
@@ -54,8 +54,7 @@ def scratch():
     """A copy of this folder to run from, with the pack's paths from the assistant's machine pointed at it."""
     w = tempfile.mkdtemp(prefix="preview_layer_")
     shutil.copytree(HERE, w, dirs_exist_ok=True, ignore=shutil.ignore_patterns("tests", "__pycache__"))
-    fixes = {"patch.py": [('_PV = "/mnt/user-data/outputs/pv"', f'_PV = {w!r}')],
-             "clinicpages.py": [("'/tmp/_cl_data.json'", repr(os.path.join(w, "_cl_data.json"))),
+    fixes = {"clinicpages.py": [("'/tmp/_cl_data.json'", repr(os.path.join(w, "_cl_data.json"))),
                                 ("'/tmp/_cl_out.json'", repr(os.path.join(w, "_cl_out.json")))]}  # also the two inside the node -e script
     for f, pairs in fixes.items():
         p = os.path.join(w, f)
@@ -66,7 +65,7 @@ def scratch():
             s = s.replace(old, new)
         open(p, "w", encoding="utf-8").write(s)
     left = [f for f in glob.glob(os.path.join(w, "*.py")) if re.search(r"/mnt/user-data|/home/claude", open(f).read())
-            and os.path.basename(f) not in ("theme_chain.py", "run.py")]  # theme_chain is a CSS tool, not a step
+            and os.path.basename(f) not in ("run.py", "data_snapshots.py")]  # both name the old path only to replace it
     if left:
         die("paths from the assistant's machine left in " + ", ".join(map(os.path.basename, left)))
     return w
@@ -172,9 +171,15 @@ def check_misses(logs):
 def main():
     dist, sj, logf = args()
     w = scratch()
-    snap = os.path.join(w, "data_snapshots.py")
-    if os.path.exists(snap):
-        subprocess.run([sys.executable, snap, dist, sj, w], check=True, cwd=w)
+    # data first (w2, block D1, PR #252): pv-table.json, brand_prices.json and the layer's own data files from this build's
+    # data/site.json, never the pack's frozen copies (they are only the base for the goal labels and their order)
+    snap_out = os.path.join(w, "_snapshots")
+    r = subprocess.run([sys.executable, os.path.join(HERE, "data_snapshots.py"), w, snap_out, "--dist", dist,
+                        "--base-table", os.path.join(HERE, "pv-table.json"), "--python", sys.executable], cwd=os.path.dirname(os.path.dirname(HERE)))
+    if r.returncode:
+        die("data_snapshots.py failed (exit %d)" % r.returncode)
+    for f in os.listdir(snap_out):
+        shutil.copy2(os.path.join(snap_out, f), os.path.join(w, f))
     preview_js(w)
     copy_assets(w, dist)
     logs = {}

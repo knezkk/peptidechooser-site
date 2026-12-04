@@ -288,10 +288,6 @@ for slug in sorted(os.listdir(os.path.join(root, "peptides"))):
             '<div class="pb" id="buy">%s</div>'
             '<p class="pp-meta"><a href="/about/">Peptide Chooser editorial team</a> · Checked %s · Not medical advice</p></div></div></section>'
             % (KIND.get(drawings(it)[0], "brand"), art3d(drawings(it)[:1], "pp-pic-img").replace('sizes="(max-width: 759px) 180px, 240px"', 'sizes="(max-width: 759px) 240px, 480px"'), (" · " + GOALS[g0]) if g0 else "", name, ("Side effects, benefits" if (SEO.get(slug, {}).get("side") or 0) >= (SEO.get(slug, {}).get("benefits") or 0) else "Benefits, side effects"), aka, hchips, intro, buyc, C.get("checked", checked)))
-    # release R1 (owner Q1 A, 4 Dec 2026): the book's status line with its source link stays on every peptide page
-    # (pages/peptide.md, check-parts), under the status chips, without its chip (the chips above carry it)
-    if status_p and re.search(r'rel="nofollow">(?:FDA source|Source)</a>', status_p):
-        hero = hero.replace('<p class="pp-intro">', re.sub(r'<span class="chip[^"]*">[^<]*</span>\s*', '', status_p, count=1) + '<p class="pp-intro">', 1)
     top = hero + '<section class="section pp-sec pp-facts" id="facts"><div class="wrap"><h2>%s at a glance</h2>%s</div></section>' % (name, table)
     if shops and sold:
         shops = re.sub(r'<div class="sec-hd"><div><h2>(.*?)</h2>', r'<details class="pp-ai pp-shops"><summary><span>\1: %d shops, not linked</span>%s</summary><div class="sec-hd"><div>' % (len(re.findall(r"<tr><td><a class=\"name\"", shops)) or 10, CHEV), shops, count=1)

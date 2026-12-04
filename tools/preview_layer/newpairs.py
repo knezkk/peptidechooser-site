@@ -1,10 +1,21 @@
 # New comparison pages (local preview): brand GLP-1 pairs and three peptide pairs people search for.
-# Facts come from FDA labels and press releases, the SURMOUNT-5 trial and our own price data (Nov 21, 2026).
+# Facts come from FDA labels and press releases, the SURMOUNT-5 trial and our own price data (fresh at build time, R1b).
 import sys, os, re, json, html as H
 R = sys.argv[1]; SITE = 'https://peptidechooser.com'
 PV = os.path.dirname(os.path.abspath(__file__))
 IT = {x['slug']: x for x in json.load(open(f'{PV}/_peps.json'))['items']}
 E = H.escape
+# Release R1b (w2 Q1 A, 4 Dec 2026): the clinic prices of Zepbound and Mounjaro and the check date come from the build's data
+# (brand_prices.json and pv-table.json, made by data_snapshots.py); the NovoCare and LillyDirect self-pay prices are the makers'
+# own list prices, not in our data, and stay as written.
+_BP = json.load(open(f'{PV}/brand_prices.json'))
+for _b in ('Zepbound', 'Mounjaro'):
+    if _b not in _BP: sys.exit(f'newpairs: no clinic plan for {_b} in brand_prices.json')
+_usd = lambda x: ('${:,.0f}' if float(x) == int(x) else '${:,.2f}').format(x)
+_seller = lambda b: re.sub(r' \(formerly [^)]*\)', '', _BP[b]['seller'])
+_t = json.load(open(f'{PV}/pv-table.json'))['checked'][:10]
+CHK = '%s %d, %s' % ('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()[int(_t[5:7]) - 1], int(_t[8:10]), _t[:4])
+ZEP, MOU = _usd(_BP['Zepbound']['from']), _usd(_BP['Mounjaro']['from'])
 SRC = {
  'surmount5': ('American College of Cardiology', 'SURMOUNT-5: greater loss of weight and waist circumference with tirzepatide than semaglutide', 'https://www.acc.org/latest-in-cardiology/journal-scans/2025/07/10/09/09/surmount-5'),
  'surpass2': ('New England Journal of Medicine', 'Tirzepatide versus semaglutide once weekly in patients with type 2 diabetes (SURPASS-2)', 'https://www.nejm.org/doi/full/10.1056/NEJMoa2107519'),
@@ -25,7 +36,7 @@ SRC = {
  'lbl_foundayo': ('FDA', 'FOUNDAYO (orforglipron) prescribing information', 'https://www.accessdata.fda.gov/drugsatfda_docs/nda/2026/220934Orig1s000Lbl.pdf'),
  'foundayo_ok': ('FDA', 'FOUNDAYO approval letter, NDA 220934, Apr 1, 2026', 'https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2026/220934Orig1s000ltr.pdf'),
  'foundayo_price': ('Eli Lilly', 'FDA approves Lilly\'s Foundayo (orforglipron), Apr 1, 2026', 'https://investor.lilly.com/news-releases/news-release-details/fda-approves-lillys-foundayotm-orforglipron-only-glp-1-pill'),
- 'ours': ('Peptide Chooser', 'Online clinic prices and FDA statuses we track, checked Nov 21, 2026', ''),
+ 'ours': ('Peptide Chooser', 'Online clinic prices and FDA statuses we track, checked ' + CHK + '', ''),
 }
 # one entry per product in a pair
 P = {
@@ -34,9 +45,9 @@ P = {
                 how='Weekly injection pen, or a daily pill', price='$149/mo', price_note='Wegovy pill at NovoCare Pharmacy; pens from $199 for the first 2 months', clinics=5),
  'zepbound': dict(name='Zepbound', ing='Tirzepatide', ing_sl='tirzepatide', maker='Eli Lilly', st=('ok', 'FDA approved'),
                   use='Weight loss (chronic weight management); also obstructive sleep apnea in adults with obesity{s:zep_osa}',
-                  how='Weekly injection (pen or KwikPen)', price='$349/mo', price_note='Zepbound pen at Shed', clinics=5),
+                  how='Weekly injection (pen or KwikPen)', price=ZEP + '/mo', price_note='Zepbound pen at ' + _seller('Zepbound'), clinics=_BP['Zepbound']['clinics']),
  'mounjaro': dict(name='Mounjaro', ing='Tirzepatide', ing_sl='tirzepatide', maker='Eli Lilly', st=('ok', 'FDA approved'),
-                  use='Type 2 diabetes (blood sugar), not approved for weight loss on its own', how='Weekly injection pen', price='$1,391/mo', price_note='at Found; most clinics sell Zepbound instead', clinics=1),
+                  use='Type 2 diabetes (blood sugar), not approved for weight loss on its own', how='Weekly injection pen', price=MOU + '/mo', price_note='at ' + _seller('Mounjaro') + '; most clinics sell Zepbound instead', clinics=_BP['Mounjaro']['clinics']),
  'ozempic': dict(name='Ozempic', ing='Semaglutide', ing_sl='semaglutide', maker='Novo Nordisk', st=('ok', 'FDA approved'),
                  use='Type 2 diabetes (blood sugar), not approved for weight loss on its own', how='Weekly injection pen', price='$349/mo', price_note='Ozempic pen at NovoCare Pharmacy, $199 for the first 2 months', clinics=4),
  'rybelsus': dict(name='Rybelsus', ing='Semaglutide', ing_sl='semaglutide', maker='Novo Nordisk', st=('ok', 'FDA approved'),
@@ -67,7 +78,7 @@ PAIRS = [
       pick_b=['You want the largest average weight loss in trials', 'You also have obstructive sleep apnea', 'Weekly shots are fine for you'],
       faq=[('Is Zepbound better than Wegovy?', 'In the SURMOUNT-5 trial of 751 adults with obesity and no diabetes, people on Zepbound lost 20.2% of body weight on average after 72 weeks, against 13.7% on Wegovy.{s:surmount5} "Better" also depends on price, side effects and whether you want a pill; a doctor can help you choose.'),
            ('Are Wegovy and Zepbound the same?', 'No. Wegovy is semaglutide (Novo Nordisk) and acts on one gut hormone, GLP-1. Zepbound is tirzepatide (Eli Lilly) and acts on two, GIP and GLP-1. Both are FDA approved for weight loss.{s:zep}'),
-           ('Which is cheaper, Wegovy or Zepbound?', 'At the online clinics we track, Wegovy starts at $149 a month (the pill at NovoCare Pharmacy) and Zepbound at $349 a month (the pen at Shed), checked Nov 21, 2026.{s:ours}'),
+           ('Which is cheaper, Wegovy or Zepbound?', 'At the online clinics we track, Wegovy starts at $149 a month (the pill at NovoCare Pharmacy) and Zepbound at ' + ZEP + ' a month (the pen at ' + _seller('Zepbound') + '), checked ' + CHK + '.{s:ours}'),
            ('Can I switch from Wegovy to Zepbound?', 'Yes, but only through your prescriber, with a new prescription. Each brand has its own dose steps on its FDA label, so your prescriber decides where you start. Do not take the two together: the labels say not to combine them with another GLP-1 medicine.{s:lbl_zepbound}')]),
  dict(slug='mounjaro-vs-zepbound', a='mounjaro', b='zepbound', vol=23800, goal=('/weight-loss/', 'weight loss'),
       sub='Same medicine, two brands: what is different and which one you get',
@@ -77,7 +88,7 @@ PAIRS = [
       pick_b=['You want a weight-loss prescription', 'You have obstructive sleep apnea and obesity', 'You pay out of pocket at an online clinic'],
       faq=[('Is Mounjaro the same as Zepbound?', 'Yes, they contain the same medicine, tirzepatide, from Eli Lilly. The FDA approved it as Mounjaro for type 2 diabetes and as Zepbound for weight management.{s:zep}'),
            ('Why do clinics prescribe Zepbound and not Mounjaro?', 'Zepbound is the brand approved for weight loss. Of the clinics we track, 5 sell Zepbound and 1 sells Mounjaro.{s:ours}'),
-           ('Is Mounjaro or Zepbound cheaper?', 'At the clinics we track, Zepbound starts at $349 a month and Mounjaro at $1,391 a month, checked Nov 21, 2026.{s:ours}')]),
+           ('Is Mounjaro or Zepbound cheaper?', 'At the clinics we track, Zepbound starts at ' + ZEP + ' a month and Mounjaro at ' + MOU + ' a month, checked ' + CHK + '.{s:ours}')]),
  dict(slug='ozempic-vs-wegovy', a='ozempic', b='wegovy', vol=9900, goal=('/weight-loss/', 'weight loss'),
       sub='Same medicine, two brands: diabetes or weight loss',
       short='Ozempic and Wegovy are the same medicine, semaglutide, made by Novo Nordisk. Ozempic is approved for type 2 diabetes; Wegovy is approved for weight loss and is given at higher doses.{s:drugsfda} Wegovy also comes as a pill.',
@@ -86,7 +97,7 @@ PAIRS = [
       pick_b=['You want a weight-loss prescription', 'You want a pill option', 'You want the heart-risk approval for people with excess weight'],
       faq=[('Is Ozempic the same as Wegovy?', 'Both contain semaglutide from Novo Nordisk. Ozempic is approved for type 2 diabetes and Wegovy for weight management, at higher doses.{s:drugsfda}'),
            ('Can I get Ozempic for weight loss?', 'Ozempic is not approved for weight loss on its own; Wegovy is. A doctor decides which one fits you.'),
-           ('Which is cheaper, Ozempic or Wegovy?', 'At NovoCare Pharmacy both pens cost $199 for the first 2 months, then $349 a month; the Wegovy pill is $149 a month, checked Nov 21, 2026.{s:ours} See also our <a href="/learn/ozempic-vs-wegovy-price/">Ozempic vs Wegovy price guide</a>.')]),
+           ('Which is cheaper, Ozempic or Wegovy?', 'At NovoCare Pharmacy both pens cost $199 for the first 2 months, then $349 a month; the Wegovy pill is $149 a month, checked ' + CHK + '.{s:ours} See also our <a href="/learn/ozempic-vs-wegovy-price/">Ozempic vs Wegovy price guide</a>.')]),
  dict(slug='ozempic-vs-mounjaro', a='ozempic', b='mounjaro', vol=9900, goal=('/weight-loss/', 'weight loss'),
       sub='Semaglutide vs tirzepatide for type 2 diabetes',
       short='Both are FDA-approved weekly shots for type 2 diabetes. Ozempic is semaglutide (Novo Nordisk); Mounjaro is tirzepatide (Eli Lilly). In a head-to-head trial in type 2 diabetes, tirzepatide lowered blood sugar and weight more than semaglutide.{s:surpass2}',
@@ -96,7 +107,7 @@ PAIRS = [
       faq=[('Is Mounjaro stronger than Ozempic?', 'In the SURPASS-2 trial in people with type 2 diabetes, tirzepatide (Mounjaro) lowered blood sugar and body weight more than semaglutide (Ozempic).{s:surpass2}'),
            ('Can I switch from Ozempic to Mounjaro?', 'Yes, but only through your prescriber, with a new prescription. Each brand has its own dose steps on its FDA label, so your prescriber decides where you start. Do not take the two together.{s:lbl_mounjaro}'),
            ('Are Ozempic and Mounjaro approved for weight loss?', 'No, both are approved for type 2 diabetes. For weight loss, the same medicines are approved as Wegovy and Zepbound.'),
-           ('Which is cheaper, Ozempic or Mounjaro?', 'At the clinics we track, Ozempic starts at $349 a month and Mounjaro at $1,391 a month, checked Nov 21, 2026.{s:ours}')]),
+           ('Which is cheaper, Ozempic or Mounjaro?', 'At the clinics we track, Ozempic starts at $349 a month and Mounjaro at ' + MOU + ' a month, checked ' + CHK + '.{s:ours}')]),
  dict(slug='rybelsus-vs-ozempic', a='rybelsus', b='ozempic', vol=2400, goal=('/weight-loss/pills/', 'GLP-1 pills'),
       sub='Semaglutide as a daily pill or a weekly shot',
       short='Rybelsus and Ozempic are both semaglutide from Novo Nordisk, approved for type 2 diabetes. Rybelsus is a pill you take every day; Ozempic is a shot you take once a week.{s:drugsfda} Neither is approved for weight loss on its own.',
@@ -114,7 +125,7 @@ PAIRS = [
       pick_b=['You have HIV with excess belly fat (its approved use)', 'You want an FDA-approved product'],
       faq=[('Is tesamorelin better than sermorelin?', 'They are not tested against each other. Tesamorelin is approved only to reduce excess belly fat in people with HIV and lipodystrophy;{s:egrifta} sermorelin has no approved product on the market.{s:ours}'),
            ('Is tesamorelin used for weight loss?', 'No. Tesamorelin is not used to help with weight loss.{s:medline_tesa}'),
-           ('Can I get sermorelin online?', 'Yes, with a prescription: 13 of the online clinics we track prescribe pharmacy-made sermorelin, from $89 a month, checked Nov 21, 2026.{s:ours}')]),
+           ('Can I get sermorelin online?', 'Yes, with a prescription: 13 of the online clinics we track prescribe pharmacy-made sermorelin, from $89 a month, checked ' + CHK + '.{s:ours}')]),
  dict(slug='semax-vs-selank', a='semax', b='selank', vol=5100, goal=('/peptides/', 'peptides'),
       sub='Two nasal-spray peptides sold for focus and anxiety: what is legal',
       short='Neither is FDA approved. HHS said on Oct 30, 2026 it does not plan to act against licensed pharmacies that make Semax for one patient on a prescription, under 10 conditions; that is not approval.{s:ours} Selank may not be made by pharmacies: its nomination was withdrawn.{s:ours}',
@@ -122,7 +133,7 @@ PAIRS = [
       pick_a=['You want a prescription from an online clinic', 'Its claims (memory, focus) are studied, not proven'],
       pick_b=['Only sold as research-use vials, not for people', 'No legal prescription route in the US'],
       faq=[('Is Semax or Selank FDA approved?', 'No, neither is FDA approved.{s:ours}'),
-           ('Can I get Semax legally?', 'Some online clinics prescribe pharmacy-made Semax: 5 of the clinics we track, from $129 a month, checked Nov 21, 2026.{s:ours}'),
+           ('Can I get Semax legally?', 'Some online clinics prescribe pharmacy-made Semax: 5 of the clinics we track, from $129 a month, checked ' + CHK + '.{s:ours}'),
            ('Can I get Selank legally?', 'Not from a US pharmacy: its nomination was withdrawn, so pharmacies may not make it.{s:ours} It is sold only as research-use vials, which are not for people.')]),
  dict(slug='tesamorelin-vs-ipamorelin', a='tesamorelin', b='ipamorelin', vol=2900, goal=('/growth-hormone/', 'growth hormone'),
       sub='An approved growth-hormone peptide against one with FDA safety concerns',

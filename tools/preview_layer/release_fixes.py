@@ -13,12 +13,13 @@ python3 release_fixes.py <dist> <repo root> <changes.json>
 6. paid buttons (CLAUDE.md rule 6, check-parts, check-events): a green button that is not an /out/ link becomes btn-ink;
    every /out/ link carries paid_link_click, its seller, partner, an allowed placement and out_path, rel sponsored, and a
    green button with plain text gets "Paid link" right under it.
-7. the author line "<team>. Checked <date>." under the H1 of a compare page that has none; the date is the oldest
-   check date the page states, else the data's pull date.
+7. (dropped in R1b: the compare pages keep the approved picture; check-parts reads their check date, CH2)
 8. T4 (ODOBRENO SEO - Karlo - 22. 11. 2026 - block 60): a comparison of two sellers is noindex, follow and stays out of
    the sitemap and llms.txt.
-9. the header nav links to pages, never to "/#quiz" (check-parts): the quiz opens Home, so the link is "/".
+9. (dropped in R1b: the header keeps "/#quiz"; check-parts allows links into Home's quiz, CH12)
 10. /learn/ says in words how many guides it lists; sitemap lastmod and lastmod.json agree for every page they list.
+11. structured data says what the page shows: a FAQPage keeps only the questions the page shows as an h3, and a guide
+    the commit history does not hold (one the layer writes) carries no Article dates (pages/learn.md, Schema).
 Every changed text goes to <changes.json> (page, field, old, new) for the Tier 1 list. A fix that finds nothing it
 was written for stops the build.
 """
@@ -189,6 +190,39 @@ def paid(s, page):
     return s, n[0]
 
 
+def schema(s, page, dated):
+    """11: FAQPage questions shown on the page; Article dates only for a guide with a commit history"""
+    h3 = {" ".join(H.unescape(re.sub(r"<[^>]+>", "", x)).split()) for x in re.findall(r"<h3[^>]*>(.*?)</h3>", s, re.S)}
+
+    def fix(m):
+        try:
+            d = json.loads(m.group(2))
+        except ValueError:
+            return m.group(0)
+        nodes = d.get("@graph", [d]) if isinstance(d, dict) else []
+        changed = False
+        for n in nodes:
+            if n.get("@type") == "FAQPage":
+                keep = [q for q in n.get("mainEntity") or [] if (q.get("name") or "") in h3]
+                if len(keep) != len(n.get("mainEntity") or []):
+                    for q in n["mainEntity"]:
+                        if q not in keep:
+                            note(page, "schema", "FAQ question " + q.get("name", ""), "(left out: not shown on the page)")
+                    n["mainEntity"] = keep
+                    changed = True
+            if n.get("@type") == "Article" and page.startswith("/learn/") and not dated(page):
+                for k in ("datePublished", "dateModified"):
+                    if k in n:
+                        n.pop(k); changed = True
+                        note(page, "schema", "Article " + k, "(left out: the guide is not in the commit history)")
+        if not changed:
+            return m.group(0)
+        if any(n.get("@type") == "FAQPage" and not n.get("mainEntity") for n in nodes):
+            return ""
+        return m.group(1) + json.dumps(d, ensure_ascii=False) + "</script>"
+    return re.sub(r'(<script type="application/ld\+json">)(.*?)</script>', fix, s, flags=re.S)
+
+
 def main():
     rule8 = json.load(open(os.path.join(ROOT, "data", "rule8.json"), encoding="utf-8"))["pages"]
     canon = json.load(open(os.path.join(ROOT, "data", "canonicals.json"), encoding="utf-8"))["pages"]
@@ -204,29 +238,18 @@ def main():
     pulled = (site.get("pulled_at") or "")[:10]
     pulled_txt = (MON[int(pulled[5:7]) - 1] + " " + str(int(pulled[8:10])) + ", " + pulled[:4]) if pulled else None
     n_paid = n_author = n_t4 = 0
+    sys.path.insert(0, ROOT)
+    import guides  # noqa: E402 (the commit history's guide dates, as tools/check.py reads them)
+    have = guides.guide_dates()
+    dated = lambda page: page.strip("/").split("/")[-1] in have
     t4 = set()
     for page, rec in pages.items():
         s = rec[1]
-        # 9. nav links to pages
-        nav = re.search(r'<nav class="nav" id="site-nav"[^>]*>.*?</nav>', s, re.S)
-        if nav and 'href="/#quiz"' in nav.group(0):
-            s = s.replace(nav.group(0), nav.group(0).replace('href="/#quiz"', 'href="/"'), 1)
+        # 11. structured data
+        s = schema(s, page, dated)
         # 6. paid buttons
         s, k = paid(s, page)
         n_paid += k
-        # 7. author line on compare pages
-        if re.fullmatch(r"/compare/[^/]+/", page) and 'class="small meta"><a href="/about/">Peptide Chooser editorial team</a>. Checked' not in s:
-            ds = re.findall(r"[Cc]hecked ((?:%s) \d{1,2}, \d{4})" % "|".join(MON), s)
-            key = lambda d: (int(d[-4:]), MON.index(d[:3]), int(d.split()[1].rstrip(",")))
-            day = min(ds, key=key) if ds else pulled_txt
-            if not day:
-                die(f"{page}: no date for the author line")
-            m = re.search(r"</h1>", s)
-            if not m:
-                die(f"{page}: no H1 for the author line")
-            s = s[:m.end()] + f'<p class="small meta"><a href="/about/">Peptide Chooser editorial team</a>. Checked {day}.</p>' + s[m.end():]
-            note(page, "author line", "(none)", f"Peptide Chooser editorial team. Checked {day}.")
-            n_author += 1
         # 8. T4: two sellers compared
         m = re.fullmatch(r"/compare/([a-z0-9-]+)-vs-([a-z0-9-]+)/", page)
         if m and m.group(1) in sellers and m.group(2) in sellers:

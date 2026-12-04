@@ -52,7 +52,7 @@ goal_panel = ('<div class="nav-panel-in"><div class="pv-groups">'
  + box("Sleep and energy", [("/sleep/","Sleep","sleep","DSIP"),("/energy/","Energy","energy","MOTS-c, NAD+")])
  + '</div>' + cta("Answer 8 short questions about your goal. We show the products that fit you, with real prices.", "Find your peptide", "#quiz", "What peptides should you take?") + '</div>')
 import os as _os, json as _json, datetime as _dt
-_PV = "/mnt/user-data/outputs/pv"
+_PV = _os.path.dirname(_os.path.abspath(__file__)) if "__file__" in globals() else _os.getcwd()  # the layer folder (run.py runs the steps from it)
 _NONPEP = {"finasteride", "minoxidil", "tadalafil", "vardenafil", "sildenafil", "progesterone", "testosterone", "glutathione", "ibutamoren", "nad-plus"}
 def _chip(it):
     k = it["st"][0][0] if it.get("st") else "neutral"; l = it["st"][0][1] if it.get("st") else "Not approved"

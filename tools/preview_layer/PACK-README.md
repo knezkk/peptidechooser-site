@@ -28,7 +28,7 @@ The finished result the owner approved on his localhost is the folder
 2. scripts over `dist/`, in this order: newpairs, dirs, pairpage, patch_pages (with patch.py), faq_goals, peplist,
    presets, peppage, customcmp, legalpage, letterspage, sellerpage, sellersplit, clinicpages, learncopy,
    learnbody, learnpage, learnurls, learnindex, planfilter, legaldocs, aboutpages, goalstep, navfoot, newtab,
-   megaicons, iconswap, linkfix. **linkfix is always last.**
+   megaicons, iconswap, redirects, linkfix. **linkfix is always last.**
 3. delete `assets/art3d/*-320.webp` and `*-160.webp`.
 
 ## Known traps
@@ -43,3 +43,11 @@ The finished result the owner approved on his localhost is the folder
   (same idea as `must()` in `_patch.py`). No step may skip silently.
 - **Image cache versions.** Image URLs carry `?v=g5`; keep them.
 - **The /out/ folder** (paid-link redirects) is not touched by the layer.
+
+## Update 4 Dec 2026, 17:05 (after w3 T1)
+
+- New layer step `layer/redirects.py`, run right before linkfix. It adds server 301s for every live URL the
+  release removes: the 8 learn moves from `_redirects_learn.txt`, every old seller-vs-seller compare page
+  (meta-refresh) (4 Dec 23:10: NOT the 3 shops aio-peptides, onyx-biolabs, unyx-peptides: owner decision 23 Nov 2026, they keep their archive pages from the build's LIVE_SELLER_ARCHIVE).
+  All 19 URLs w3 flagged are covered. `target-manifest.sha256` is refreshed.
+- Release check: every URL in the live sitemap must answer 200 or a 301 to a 200 page after the build.
