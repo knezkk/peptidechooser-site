@@ -966,7 +966,8 @@ def check_parts(P):
     for name in P:
         if name.startswith("peptides/") and name != "peptides/index.html":
             html = (DIST / name).read_text(encoding="utf-8")
-            if not re.search(r'<p class="pep-status">.*?<a href="https?://[^"]+" rel="nofollow">(FDA source|Source)</a></p>', html):
+            # the source link may open in a new tab with its arrow (the release layer's new-tab rule, 4 Dec 2026)
+            if not re.search(r'<p class="pep-status">.*?<a href="https?://[^"]+" rel="nofollow(?: noopener)?"[^>]*>(FDA source|Source)(?:<span class="ext-ic" aria-hidden="true"> ↗</span>)?</a></p>', html):
                 errs.append(f"{name}: no status source link in the short answer")
         text = " ".join(P[name].parts)
         m = DOSE.search(text)
@@ -1234,7 +1235,12 @@ def check_parts(P):
                     and 'http-equiv="refresh"' not in (d / "index.html").read_text(encoding="utf-8")]) if root.exists() else 0
     sellers, peps = pages_in("sellers"), pages_in("peptides")
     lp = DIST / "fda-warning-letters" / "index.html"
-    letters = len(re.findall(r"<tr[ >]", re.search(r'id="letters-table".*?<tbody>(.*?)</tbody>', lp.read_text(encoding="utf-8"), re.S).group(1))) if lp.exists() else 0
+    # the letters table's rows; the release layer (tools/preview_layer, 4 Dec 2026) lists the letters as cards instead
+    _lh = lp.read_text(encoding="utf-8") if lp.exists() else ""
+    _lt = re.search(r'id="letters-table".*?<tbody>(.*?)</tbody>', _lh, re.S)
+    letters = len(re.findall(r"<tr[ >]", _lt.group(1))) if _lt else len(re.findall(r'<article class="fw-card"|<div class="fw-card"|<li class="fw-card"', _lh))
+    if lp.exists() and not letters:
+        errs.append("fda-warning-letters/index.html: no letters found (neither the table nor the cards)")
     for name in P:
         html = (DIST / name).read_text(encoding="utf-8")
         for m in re.finditer(r'<div class="(nav-panel[^"]*)"[^>]*>(.*?)</div></li>', html, re.S):
@@ -2038,7 +2044,8 @@ def check_wave_b(P):
         if f'"/peptides/{x}/"' in search:
             errs.append(f"search-index.json: holds the waiting page /peptides/{x}/")
     if az:
-        rows = az_html.count('<tr data-group="')
+        # the table's rows, or the release layer's list rows (tools/preview_layer, 4 Dec 2026): the same count is asked of both
+        rows = az_html.count('<tr data-group="') or az_html.count('<div class="pl-row"')
         m = re.search(r"we track, (\d+) in all", az_html)
         if m and int(m.group(1)) != rows - az_html.count("(cream or serum)</a>"):
             errs.append(f"peptides/index.html: the A to Z says {m.group(1)} in all but lists {rows} rows")
@@ -2046,7 +2053,9 @@ def check_wave_b(P):
     home = (DIST / "index.html").read_text(encoding="utf-8") if (DIST / "index.html").exists() else ""
     menu = re.search(r'id="nav-p-goal">(.*?)(?:aria-controls="nav-p-|$)', home, re.S)
     # the menu's goal links carry no event attributes since 13 Nov 2026: nav.js sends goal_pick from the link itself
-    menu_goals = set(re.findall(r'<a href="/([a-z0-9-]+)/"(?: aria-current="page")?><span class="nav-l">', menu.group(1))) if menu else set()
+    # the build's menu links, or the release layer's menu links (tools/preview_layer, 4 Dec 2026)
+    menu_goals = set(re.findall(r'<a href="/([a-z0-9-]+)/"(?: aria-current="page")?><span class="nav-l">', menu.group(1))
+                     + re.findall(r'<a class="pv-link" href="/([a-z0-9-]+)/"(?: aria-current="page")?><span class="pv-ic">', menu.group(1))) if menu else set()
     nav_js = (DIST / "assets" / "nav.js").read_text(encoding="utf-8") if (DIST / "assets" / "nav.js").exists() else ""
     if menu_goals and "send('goal_pick'" not in nav_js:
         errs.append("assets/nav.js: the By goal menu's goal_pick event is missing")
