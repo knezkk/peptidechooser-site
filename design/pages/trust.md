@@ -1,5 +1,7 @@
 # Trust pages
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), About: we do, we do not. Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 About, How we rate, Disclosure, Privacy, Contact, Corrections, Sources, and the paid link redirect page. Index: [`design/pages.md`](../pages.md).
 
 ## Trust pages (About, How we rate, Disclosure, Privacy, Contact, Corrections)

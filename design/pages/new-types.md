@@ -1,5 +1,7 @@
 # Templates for the new page types
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), every part; the look in localhost-look.md. Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 Index: [`design/pages.md`](../pages.md). Owner queue block 6, step 3A (8 Nov 2026; ODOBRENO DIZAJN - Karlo - 8. 11. 2026 - PR #142; every title, description and H1 pattern below is a proposal that waits for ODOBRENO SEO). Page types, parents and Google rules: `docs/site-map-rules-2026-11-08.md`, section 1. Shared parts: breadcrumb, filter look, lab mark and price history in [nav-parts.md](nav-parts.md); everything else is already in this book.
 
 Rules for all five:

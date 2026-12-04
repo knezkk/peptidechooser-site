@@ -1,5 +1,7 @@
 # Navigation and data parts for the new page types
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Header and mega menu, Filters, Widths and steps (breadcrumb 16px above, 28px below). Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 Index: [`design/pages.md`](../pages.md). Owner queue block 6, steps 3 and 3A (8 Nov 2026; ODOBRENO DIZAJN - Karlo - 8. 11. 2026 - PR #142). Every page type in `docs/site-map-rules-2026-11-08.md` is built from these parts and the parts already in this book; nothing here adds a colour, a font or a radius.
 
 ## Breadcrumb (every page except Home; site map rules 4.1)
