@@ -1,0 +1,14 @@
+/* Sources list style for every page (preview 29 Nov 2026) */
+ol.pv-src { list-style:none; margin:16px 0 0; padding:0; columns:400px 2; column-gap:48px; font-size:15px; }
+ol.pv-src > li { break-inside:avoid; }
+ol.pv-src > li { display:grid; grid-template-columns:28px minmax(0,1fr); gap:12px; align-items:start; padding:14px 0; border-top:1px solid var(--line); scroll-margin-top:90px; }
+ol.pv-src > li:target { background:#fff8db; box-shadow:0 0 0 8px #fff8db; border-radius:4px; }
+ol.pv-src .src-n { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:#eef3fa; color:#1f3a5f; font-weight:800; font-size:13px; }
+ol.pv-src .src-t { margin:0; line-height:1.45; color:var(--ink); }
+ol.pv-src .src-t b { font-weight:800; }
+ol.pv-src .src-t .src-dot { color:var(--ink-2); margin:0 4px; }
+ol.pv-src .src-m { margin:4px 0 0; display:flex; flex-wrap:wrap; gap:4px 12px; font-size:13.5px; color:var(--ink-2); }
+ol.pv-src .src-m a { color:var(--link, #1d4ed8); text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere; }
+ol.pv-src .src-u { overflow-wrap:anywhere; }
+@media (max-width:760px){ ol.pv-src { columns:1; } }
+

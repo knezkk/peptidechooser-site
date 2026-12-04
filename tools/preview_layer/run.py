@@ -1,0 +1,178 @@
+"""The preview layer over a built site (release R1, owner decision 4 Dec 2026, option A).
+
+python3 tools/preview_layer/run.py dist/ [--site-json data/site.json] [--log <file>]
+
+Runs after build.py and before tools/check.py and check_layout.js. It turns build.py's dist/ into the localhost preview
+the owner approved (Claude outputs/homepage-preview-2026-11-25/), in the pack's order (PACK-README.md):
+1. preview.js from its sources (js-src/), then preview.css, preview.js, pv-sources.css, pv-table.json and the images
+   into dist/assets/;
+2. _patch.py on the home page (the step the pack's base snapshot already carried), with data/site.json;
+3. the scripts in ORDER, each through strict.py (every replace on a page counted; a call site that never found its
+   target fails the build unless optional.txt names it);
+4. the PREVIEW banner removed from every page (it never reaches the build);
+5. linkfix, always last; then the small art3d copies (-320, -160) deleted.
+The scripts run from a scratch copy of this folder, so a script that rewrites one of its JSON files (peplist writes
+_peps.json) never touches the repo. Data snapshots: data_snapshots.py (w2, block D1) runs first when it exists;
+until then the pack's frozen JSON is used.
+"""
+import glob, json, os, re, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SNAPSHOT = False
+ORDER = ["newpairs", "dirs", "pairpage", "patch_pages", "faq_goals", "peplist", "presets", "peppage", "customcmp",
+         "legalpage", "letterspage", "sellerpage", "sellersplit", "clinicpages", "learncopy", "learnbody", "learnpage",
+         "learnurls", "learnindex", "planfilter", "legaldocs", "aboutpages", "goalstep", "navfoot", "newtab",
+         "megaicons", "iconswap"]  # then the banner, then linkfix
+BANNER = [re.compile(r'<div class="pv-banner"[^>]*>.*?</div>', re.S),
+          re.compile(r'<div style="background:#0f1d2b;color:#ffe066;[^"]*"><span class="pvb-l">.*?</div>', re.S)]
+
+
+def die(msg):
+    raise SystemExit("preview layer: " + msg)
+
+
+def args():
+    a = sys.argv[1:]
+    if not a:
+        die("usage: run.py dist/ [--site-json data/site.json] [--log file]")
+    dist, sj, log = os.path.abspath(a[0]), "data/site.json", None
+    if "--site-json" in a:
+        sj = a[a.index("--site-json") + 1]
+    if "--from-snapshot" in a:  # proof only: the pack's base snapshot, whose home already carries _patch.py
+        global SNAPSHOT
+        SNAPSHOT = True
+    if "--log" in a:
+        log = a[a.index("--log") + 1]
+    if not os.path.isfile(os.path.join(dist, "index.html")):
+        die(f"{dist} has no index.html; run build.py first")
+    return dist, os.path.abspath(sj), log
+
+
+def scratch():
+    """A copy of this folder to run from, with the pack's paths from the assistant's machine pointed at it."""
+    w = tempfile.mkdtemp(prefix="preview_layer_")
+    shutil.copytree(HERE, w, dirs_exist_ok=True, ignore=shutil.ignore_patterns("tests", "__pycache__"))
+    fixes = {"patch.py": [('_PV = "/mnt/user-data/outputs/pv"', f'_PV = {w!r}')],
+             "clinicpages.py": [("'/tmp/_cl_data.json'", repr(os.path.join(w, "_cl_data.json"))),
+                                ("'/tmp/_cl_out.json'", repr(os.path.join(w, "_cl_out.json")))]}  # also the two inside the node -e script
+    for f, pairs in fixes.items():
+        p = os.path.join(w, f)
+        s = open(p, encoding="utf-8").read()
+        for old, new in pairs:
+            if old not in s:
+                die(f"{f}: path to fix not found: {old}")
+            s = s.replace(old, new)
+        open(p, "w", encoding="utf-8").write(s)
+    left = [f for f in glob.glob(os.path.join(w, "*.py")) if re.search(r"/mnt/user-data|/home/claude", open(f).read())
+            and os.path.basename(f) not in ("theme_chain.py", "run.py")]  # theme_chain is a CSS tool, not a step
+    if left:
+        die("paths from the assistant's machine left in " + ", ".join(map(os.path.basename, left)))
+    return w
+
+
+def preview_js(w):
+    """js-src/build.sh, first block: the sources joined in place of sections 2 and 3."""
+    s2 = open(os.path.join(w, "js-src", "preview.js.bak"), encoding="utf-8").read()
+    a, b = "  /* ---------- 2. Quiz", "  /* ---------- 4. Footer"
+    if a not in s2 or b not in s2:
+        die("preview.js.bak lost its section marks")
+    A, B = s2.index(a), s2.index(b)
+    part = lambda n: open(os.path.join(w, "js-src", n), encoding="utf-8").read()
+    out = s2[:A] + part("new_quiz.js") + part("new_table.js") + part("new_sellers.js") + s2[B:] + part("new_goalstep.js")
+    open(os.path.join(w, "preview.js"), "w", encoding="utf-8").write(out)
+    subprocess.run(["node", "--check", os.path.join(w, "preview.js")], check=True)
+
+
+def copy_assets(w, dist):
+    a = os.path.join(dist, "assets")
+    for f in ("preview.css", "preview.js", "pv-sources.css", "pv-table.json"):
+        shutil.copy2(os.path.join(w, f), a)
+    for src, dst, pat in (("art3d", "art3d", "*.webp"), ("art3d_new", "art3d", "*.webp"), ("photos", "photos", "*.jpg"),
+                          ("gen", "gen", "*.webp")):
+        os.makedirs(os.path.join(a, dst), exist_ok=True)
+        files = glob.glob(os.path.join(w, src, pat))
+        if not files:
+            die(f"no {pat} in {src}/")
+        for f in files:
+            shutil.copy2(f, os.path.join(a, dst))
+    for f in ("apple-touch-icon.png", "icon-512.png"):
+        shutil.copy2(os.path.join(w, "gen", f), a)
+
+
+def strict(w, name, argv, logs):
+    log = os.path.join(w, f"_strict_{name}.json")
+    r = subprocess.run([sys.executable, os.path.join(w, "strict.py"), os.path.join(w, name + ".py"), log, *argv], cwd=w)
+    if r.returncode:
+        die(f"{name} failed (exit {r.returncode})")
+    logs[name] = json.load(open(log))
+
+
+def unbanner(dist):
+    n = 0
+    for p in glob.glob(os.path.join(dist, "**", "*.html"), recursive=True):
+        s = open(p, encoding="utf-8").read()
+        t = s
+        for rx in BANNER:
+            t = rx.sub("", t)
+        if t != s:
+            open(p, "w", encoding="utf-8").write(t)
+            n += 1
+        if "PREVIEW" in re.sub(r"<script.*?</script>", "", t, flags=re.S) and re.search(r"PREVIEW[^<]{0,40}not the live site", t):
+            die(f"PREVIEW banner left in {os.path.relpath(p, dist)}")
+    return n
+
+
+def check_misses(logs):
+    opt = {}
+    p = os.path.join(HERE, "optional.txt")
+    if os.path.exists(p):
+        for line in open(p, encoding="utf-8"):
+            if line.strip() and not line.startswith("#"):
+                key, _, why = line.partition(" ")
+                opt[key] = why.strip()
+    fail, perpage = [], []
+    for name, sites in logs.items():
+        for site, c in sites.items():
+            key = f"{name}:{site}"
+            if c["hit"] == 0 and c["miss"] and key not in opt:
+                fail.append(f"{key} never found: {c['what']!r}")
+            elif c["hit"] and c["miss"]:
+                perpage.append(f"{key} hit {c['hit']}, missed {c['miss']}: {c['what'][:60]!r}")
+    return fail, perpage
+
+
+def main():
+    dist, sj, logf = args()
+    w = scratch()
+    snap = os.path.join(w, "data_snapshots.py")
+    if os.path.exists(snap):
+        subprocess.run([sys.executable, snap, dist, sj, w], check=True, cwd=w)
+    preview_js(w)
+    copy_assets(w, dist)
+    logs = {}
+    home = open(os.path.join(dist, "index.html"), encoding="utf-8").read()
+    if not SNAPSHOT:
+        if "window.PV_STATS" in home:
+            die("index.html already carries the layer; run build.py again first")
+        strict(w, "_patch", [os.path.join(dist, "index.html"), sj], logs)
+    for name in ORDER:
+        argv = [dist, os.path.join(w, "patch.py")] if name == "patch_pages" else [dist]
+        strict(w, name, argv, logs)
+    nb = unbanner(dist)
+    strict(w, "linkfix", [dist], logs)
+    small = glob.glob(os.path.join(dist, "assets", "art3d", "*-320.webp")) + glob.glob(os.path.join(dist, "assets", "art3d", "*-160.webp"))
+    for f in small:
+        os.remove(f)
+    fail, perpage = check_misses(logs)
+    report = [f"preview layer: {len(ORDER) + 2} steps, banner removed from {nb} pages, {len(small)} small art3d copies deleted",
+              f"per-page replaces (hit on some pages, missed on others): {len(perpage)}"] + ["  " + x for x in perpage]
+    if logf:
+        open(logf, "w", encoding="utf-8").write("\n".join(report + ["never found: %d" % len(fail)] + ["  " + x for x in fail]) + "\n")
+    print(report[0])
+    shutil.rmtree(w, ignore_errors=True)
+    if fail:
+        die("%d replaces never found their target:\n  " % len(fail) + "\n  ".join(fail))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,28 @@
+import asyncio,sys
+exec(open('/home/claude/rootsrv.py').read())
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--ignore-certificate-errors'])
+    for w in [1440,820,390]:
+      pg=await b.new_page(viewport={'width':w,'height':1000},ignore_https_errors=True); await pg.route("**/*",route)
+      errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
+      await pg.goto('https://pv.local/'); await pg.wait_for_timeout(1200)
+      await pg.evaluate("document.querySelectorAll('#cookie,#ck-set').forEach(e=>e.remove())")
+      el=await pg.query_selector('.hero'); await el.screenshot(path=f'/tmp/gs1_{w}.png')
+      s1=await pg.evaluate("[document.querySelectorAll('.gs-opt').length, getComputedStyle(document.querySelector('.pv-quiz')).display, document.querySelector('.gs-eb').textContent]")
+      await pg.click('.gs-opt[data-goal="weight-loss"]'); await pg.wait_for_timeout(700)
+      await pg.evaluate("scrollTo(0,0)"); await pg.wait_for_timeout(300)
+      await el.screenshot(path=f'/tmp/gs2_{w}.png')
+      s2=await pg.evaluate("[document.querySelector('.gs-chip').textContent, document.querySelector('.pv-qmeta').textContent, document.querySelector('.goal-item[aria-pressed=true]').dataset.goal, getComputedStyle(document.querySelector('.gs-card')).display, document.activeElement.className]")
+      await pg.click('.gs-change'); await pg.wait_for_timeout(400)
+      s3=await pg.evaluate("[getComputedStyle(document.querySelector('.gs-card')).display, getComputedStyle(document.querySelector('.pv-quiz')).display, document.activeElement.dataset.goal]")
+      await pg.click('.gs-opt[data-goal="sleep"]'); await pg.wait_for_timeout(500)
+      s4=await pg.evaluate("[document.querySelector('.gs-chip').textContent, document.querySelector('.pv-qmeta').textContent]")
+      ov=await pg.evaluate("document.documentElement.scrollWidth-innerWidth")
+      print(w,s1,s2,s3,s4,'ov',ov,'err',errs)
+      await pg.close()
+    pg=await b.new_page(viewport={'width':1440,'height':1000},ignore_https_errors=True); await pg.route("**/*",route)
+    await pg.goto('https://pv.local/?goal=sleep#quiz'); await pg.wait_for_timeout(1200)
+    print('deep',await pg.evaluate("[document.querySelector('#goals').className, document.querySelector('.gs-chip').textContent, document.querySelector('.pv-qmeta').textContent]"))
+    await b.close()
+asyncio.run(main())

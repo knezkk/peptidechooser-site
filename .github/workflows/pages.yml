@@ -73,6 +73,10 @@ jobs:
             python3 tools/og.py --missing
             python3 build.py
           fi
+      # the preview layer over the last build (release R1, owner "ajmo sada A", 4 Dec 2026): the owner's approved localhost
+      # preview 1:1; every replace that never finds its target stops the run (tools/preview_layer/run.py, optional.txt)
+      - name: preview layer
+        run: python3 tools/preview_layer/run.py dist --log "$RUNNER_TEMP/preview-layer.txt" && cat "$RUNNER_TEMP/preview-layer.txt"
       # after the last build: the words of a title, description or H1 that differ from the live page stop the deploy without the owner's phrase, numbers and data-born pages pass;
       # the full list, old and new, stays in this step's log (owner answer to #94 Q2, 5 Nov 2026)
       - name: tier 1 guard

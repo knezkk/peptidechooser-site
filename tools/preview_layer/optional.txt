@@ -1,0 +1,7 @@
+# Replaces that may find nothing, by design (release R1, 4 Dec 2026). One per line: <script>:<line>:<col> <reason>.
+# run.py fails the build on any other call site whose target is never found.
+dirs:115:8 relinks old /learn/fda-warning-letters-peptides-2026/ links; build.py no longer writes any
+dirs:228:4 drops an ItemList schema above <main> when a build carries one; this build carries none
+letterspage:197:13 drops a breadcrumb inside <main> when there is one; the next line drops the one above <main>
+clinicpages:68:8 drops the robots meta before the layer sets its own; the base page may carry none
+learnpage:48:47 the guide FAQ sits either after "What to do next" (nxt) or in the body; the paired body.replace on the same line takes it
