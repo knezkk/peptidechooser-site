@@ -109,10 +109,10 @@ Sizes by place: table badge 30px in a 34px circle, seller fact 34px (28px under 
 
 `design/shots/dec04/<part>-390.png` and `-1440.png`, taken on localhost on 4 Dec 2026 with the preview bar hidden; `home-top-820.png`, `-1100.png`, `-1360.png` for the in-between widths.
 
-## Rule 7, draft (needs ODOBRENO PRAVILA)
+## Rule 7 (approved: ODOBRENO PRAVILA - Karlo - 4. 12. 2026 - rule 7)
 
-Owner, 4 Dec 2026 (B1 Q1 a): rule 7 in CLAUDE.md and in this book follows the localhost look. Proposed text for CLAUDE.md, "Rules that never bend", item 7; it replaces the current item 7 only when the owner types ODOBRENO PRAVILA with the release:
+Owner, 4 Dec 2026 (B1 Q1 a): rule 7 in CLAUDE.md and in this book follows the localhost look. Proposed text for CLAUDE.md, "Rules that never bend", item 7; the owner approved it in the terminal on 4 Dec 2026, and it is CLAUDE.md's item 7 from PR #253:
 
 > 7. **Not an AI look.** The look is the localhost look of 4 Dec 2026 (`design/pages/localhost-look.md`): raised white cards, the 3D buttons and tiles (a short gradient, a light top edge, a drop shadow), the pale blue page with the generated peptide-chain pictures fading into it, and 3D clay pictures and icons made by `generiraj_slike.py`. Gradients and shadows only as that file lists them; no gradient washes behind text. Kept: no emoji, no stock photos, no icons or arrows in action buttons (a choice tile carries its 3D icon), no left-border cards, no uppercase labels (sentence case), no yellow, orange or red in the interface. Medical cues allowed: the ℞ price pad, the "Checked <date>" stamp, lab-label chips. Never a fake prescription, lab report or letter.
 
-Until the phrase, CLAUDE.md keeps its current rule 7; this book already follows the draft (README, Principles and What not to do).
+This book follows it (README, Principles and What not to do).
