@@ -13,7 +13,7 @@ var TIPS={
  'Legal pages':'It shows terms, privacy and refund pages on its site.',
  'Fresh prices':'We checked its prices recently.',
  let:'FDA warning letters to this clinic that we track. They are about the clinic and its advertising.',
- tp:'Trustpilot score and number of reviews. Coming soon.',
+ tp:'Trustpilot score and number of reviews.',
  lo:'Its cheapest monthly plan, care fee included when the clinic shows one.',
  care:'A monthly fee for doctor visits and messages, on top of or inside the plan price.',
  plans:'Plans on its price page. Brand: the FDA-approved product. Generic: an FDA-approved copy. Compounded: made by a pharmacy, not FDA approved.',
@@ -32,10 +32,10 @@ function ckline(x,tag){tag=tag||'small';return '<'+tag+' class="ccl-ck tt" tabin
 function badge(x,D){return '<span class="sp-badge sp-b-'+x.v[0]+' sp-badge-s">'+(D.icons[x.v[0]]||'')+e(x.v[1])+'</span>';}
 function dw(w,A,txt){return '<span class="sdw sdw-'+(w===A?'a':'b')+'"><span class="sdw-n">'+e(nm(w))+'</span><span class="sdw-d">'+CK+e(txt)+'</span></span>';}
 function same(){return '<span class="sd sd-s">Same</span>';}
-function none(){return '<span class="sd-none">—</span>';}
+function none(){return '<span class="sd-none">No simple difference</span>';}
 function only(x,A,txt){if(!txt)return '<span class="sd sd-o">Only '+e(nm(x))+'</span>';return '<span class="sdw sdw-'+(x===A?'a':'b')+'"><span class="sdw-n">Only '+e(nm(x))+'</span><span class="sd sd-o">'+e(txt)+'</span></span>';}
 function td(x,v,win){return '<td class="sv'+(win?' sv-w':'')+'" data-n="'+e(nm(x))+'">'+v+'</td>';}
-function chips(list,other,map){return list.length?'<span class="cv-fs">'+list.map(function(s){return '<span class="cv-f'+(other&&other.indexOf(s)<0?' cv-f-u':'')+'">'+e(map?map[s]||s:s)+'</span>';}).join('')+'</span>':'<span class="cv-na">—</span>';}
+function chips(list,other,map){return list.length?'<span class="cv-fs">'+list.map(function(s){return '<span class="cv-f'+(other&&other.indexOf(s)<0?' cv-f-u':'')+'">'+e(map?map[s]||s:s)+'</span>';}).join('')+'</span>':'<span class="cv-na">Not listed</span>';}
 function card(x,s,D){
   var price=x.lo?'<p class="cv-p"><b class="tt" tabindex="0" data-tt="'+e(TIPS.lo)+'">'+money(x.lo)+'/mo</b></p>':'<p class="cv-p cv-p-none"><b class="tt" tabindex="0" data-tt="No plan price on its site that we could read.">No price shown</b></p>';
   var act=x.out?'<a class="btn btn-action cv-go" href="'+e(x.out)+'" target="_blank" rel="sponsored noopener" aria-describedby="new-tab" data-ev="paid_link_click" data-ev-seller="'+e(x.sl)+'" data-ev-placement="compare clinics">Visit '+e(nm(x))+' <span aria-hidden="true">↗</span></a><span class="cv-paid">Paid link</span>'
@@ -55,9 +55,9 @@ function render(a,b,D){
   var ck={};A.checks.forEach(function(c){ck[c[0]]=[c[1],null];});B.checks.forEach(function(c){ck[c[0]]=ck[c[0]]||[null,null];ck[c[0]][1]=c[1];});
   Object.keys(ck).forEach(function(k){var x=ck[k][0],y=ck[k][1];
     var sub=function(it,ok){return k==='Found in a state registry'&&it.co?'<small>'+e(it.co)+(it.cst?', '+e(it.cst):'')+'</small>':(k==='No FDA letter'&&!ok&&it.lastlet?'<small>Newest '+e(it.lastlet)+'</small>':'');};
-    var cell=function(it,ok){return ok==null?'<span class="cv-na">—</span>':(ok?YES:NO)+sub(it,ok);};
+    var cell=function(it,ok){return ok==null?'<span class="cv-na">Not listed</span>':(ok?YES:NO)+sub(it,ok);};
     rows+='<tr'+(x===y?' class="s-same"':'')+'>'+lab(k,k)+td(A,cell(A,x))+td(B,cell(B,y))+'<td class="sdc">'+(x===y?same():(x&&!y?only(A,A,''):y&&!x?only(B,A,''):none()))+'</td></tr>';});
-  rows+='<tr class="s-soon">'+lab('Trustpilot','tp')+'<td class="sv" colspan="2"><span class="cv-na">Coming soon</span></td><td class="sdc"></td></tr>';
+  rows+='<tr class="s-soon">'+lab('Trustpilot','tp')+'<td class="sv" colspan="2"><span class="cv-na">Not rated yet</span></td><td class="sdc"></td></tr>';
   // ---- price
   grp('Price');
   var wl=A.lo&&B.lo&&A.lo!==B.lo?(A.lo<B.lo?A:B):null;
@@ -75,7 +75,7 @@ function render(a,b,D){
   var ga=A.g.filter(function(g){return B.g.indexOf(g)<0;}),gb=B.g.filter(function(g){return A.g.indexOf(g)<0;});
   rows+='<tr>'+lab('Treats','g')+td(A,gs(A,B))+td(B,gs(B,A))+'<td class="sdc">'+(!ga.length&&!gb.length?same():[[A,ga],[B,gb]].filter(function(p){return p[1].length;}).map(function(p){return only(p[0],A,p[1].map(function(g){return D.goals[g]||g;}).join(', '));}).join(''))+'</td></tr>';
   var ua=A.u.filter(function(u){return B.u.indexOf(u)<0;}),ub=B.u.filter(function(u){return A.u.indexOf(u)<0;});
-  var us=function(x,o){return x.u.length?'<span class="cv-fs">'+x.u.slice(0,8).map(function(u){return '<span class="cv-f'+(o.u.indexOf(u)<0?' cv-f-u':'')+'">'+e(D.subs[u]||u)+'</span>';}).join('')+'</span>'+(x.u.length>8?'<small>+'+(x.u.length-8)+' more</small>':''):'<span class="cv-na">—</span>';};
+  var us=function(x,o){return x.u.length?'<span class="cv-fs">'+x.u.slice(0,8).map(function(u){return '<span class="cv-f'+(o.u.indexOf(u)<0?' cv-f-u':'')+'">'+e(D.subs[u]||u)+'</span>';}).join('')+'</span>'+(x.u.length>8?'<small>+'+(x.u.length-8)+' more</small>':''):'<span class="cv-na">Not listed</span>';};
   rows+='<tr>'+lab('Medicines','u')+td(A,us(A,B))+td(B,us(B,A))+'<td class="sdc">'+(!ua.length&&!ub.length?same():(function(){var sh=A.u.filter(function(u){return B.u.indexOf(u)>=0;});return sh.length?'<span class="sdw"><span class="sdw-n">Both</span><span class="sd sd-s">'+e(sh.slice(0,4).map(function(u){return D.subs[u]||u;}).join(', '))+'</span></span>':none();})())+'</td></tr>';
   var sa=50-A.nn,sb=50-B.nn,ws=sa===sb?null:(sa>sb?A:B);
   var stv=function(x){return '<b>'+(x.nn?(50-x.nn)+' of 50 states':'All 50 states')+'</b>'+(x.nn?'<small>Not in '+e(x.notin)+'</small>':'');};

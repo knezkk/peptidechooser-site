@@ -169,7 +169,7 @@ def build(pr):
     rows = [('Active ingredient', lk(A), lk(B)),
             ('FDA status', f'<span class="chip {CHIP.get(A["st"][0], "chip-neutral")}">{E(A["st"][1])}</span>', f'<span class="chip {CHIP.get(B["st"][0], "chip-neutral")}">{E(B["st"][1])}</span>'),
             ('Approved for', A['use'], B['use']), ('How you take it', E(A['how']), E(B['how']))]
-    if A['maker'] or B['maker']: rows.insert(1, ('Made by', E(A['maker'] or '—'), E(B['maker'] or '—')))
+    if A['maker'] or B['maker']: rows.insert(1, ('Made by', E(A['maker'] or 'Not listed'), E(B['maker'] or 'Not listed')))
     rows += [(k, x, y) for k, x, y in pr['rows']]
     rows.append(('Online clinics from', (f'<b>{E(A["price"])}</b><small>{E(A["price_note"])}</small>' if A['price'] else f'<small>{E(A["price_note"])}</small>') + '{s:ours}',
                  (f'<b>{E(B["price"])}</b><small>{E(B["price_note"])}</small>' if B['price'] else f'<small>{E(B["price_note"])}</small>')))

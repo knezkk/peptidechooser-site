@@ -20,9 +20,11 @@ import glob, json, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SNAPSHOT = False
 ORDER = ["newpairs", "dirs", "pairpage", "patch_pages", "faq_goals", "peplist", "presets", "peppage", "customcmp",
-         "legalpage", "letterspage", "sellerpage", "sellersplit", "clinicpages", "learncopy", "learnbody", "learnpage",
+         "legalpage", "letterspage", "sellersplit", "clinicpages", "learncopy", "learnbody", "learnpage",
          "learnurls", "learnindex", "planfilter", "legaldocs", "aboutpages", "goalstep", "navfoot", "newtab",
          "megaicons", "iconswap"]  # then the banner, then linkfix
+# sellerpage.py is not run (owner answer Q3 A, 4 Dec 2026: the release undoes nothing live on main): it rewrites every
+# seller page over main's seller head D, wave 1 rating block, Background check card and paid-link rules.
 BANNER = [re.compile(r'<div class="pv-banner"[^>]*>.*?</div>', re.S),
           re.compile(r'<div style="background:#0f1d2b;color:#ffe066;[^"]*"><span class="pvb-l">.*?</div>', re.S)]
 
@@ -99,12 +101,38 @@ def copy_assets(w, dist):
         shutil.copy2(os.path.join(w, "gen", f), a)
 
 
-def strict(w, name, argv, logs):
+KEEP = {}      # page -> its last content while it was a built page (not a redirect stub)
+RESTORED = []  # (step, page) a step turned into a redirect and run.py put back
+
+
+def is_stub(s):
+    return "<title>Moved</title>" in s[:400] or 'http-equiv="refresh"' in s[:800]
+
+
+def keep_pages(dist, step=None):
+    """after each step: a page that was built and is now a redirect stub is put back (owner answers Q3 A and Q4 A,
+    4 Dec 2026: the release turns no live page into a redirect); every other built page's content is remembered"""
+    for p in glob.glob(os.path.join(dist, "**", "*.html"), recursive=True):
+        rel = os.path.relpath(p, dist)
+        if rel.split(os.sep)[0] == "out":
+            continue
+        s = open(p, encoding="utf-8").read()
+        if is_stub(s):
+            if step and rel in KEEP:
+                open(p, "w", encoding="utf-8").write(KEEP[rel])
+                RESTORED.append((step, rel))
+        else:
+            KEEP[rel] = s
+
+
+def strict(w, name, argv, logs, dist=None):
     log = os.path.join(w, f"_strict_{name}.json")
     r = subprocess.run([sys.executable, os.path.join(w, "strict.py"), os.path.join(w, name + ".py"), log, *argv], cwd=w)
     if r.returncode:
         die(f"{name} failed (exit {r.returncode})")
     logs[name] = json.load(open(log))
+    if dist:
+        keep_pages(dist, name)
 
 
 def unbanner(dist):
@@ -150,6 +178,11 @@ def main():
     preview_js(w)
     copy_assets(w, dist)
     logs = {}
+    # the /out/ folder (paid-link redirects) is not the layer's: kept byte for byte (PACK-README, Known traps)
+    out_dir = os.path.join(dist, "out")
+    out_before = {os.path.relpath(p, out_dir): open(p, "rb").read()
+                  for p in glob.glob(os.path.join(out_dir, "**", "*"), recursive=True) if os.path.isfile(p)}
+    keep_pages(dist)
     home = open(os.path.join(dist, "index.html"), encoding="utf-8").read()
     if not SNAPSHOT:
         if "window.PV_STATS" in home:
@@ -157,14 +190,29 @@ def main():
         strict(w, "_patch", [os.path.join(dist, "index.html"), sj], logs)
     for name in ORDER:
         argv = [dist, os.path.join(w, "patch.py")] if name == "patch_pages" else [dist]
-        strict(w, name, argv, logs)
+        strict(w, name, argv, logs, dist)
+    # release fixes (owner answers to R1 Q1, 4 Dec 2026): rule 8, title and description lengths, sitemap, tool canonicals
+    repo = os.path.dirname(os.path.dirname(HERE))
+    changes = os.path.join(os.path.dirname(os.path.abspath(logf)) if logf else w, "release-fixes.json")
+    strict(w, "release_fixes", [dist, repo, changes], logs)
     nb = unbanner(dist)
-    strict(w, "linkfix", [dist], logs)
+    strict(w, "linkfix", [dist], logs, dist)
+    touched = 0
+    for p in glob.glob(os.path.join(out_dir, "**", "*"), recursive=True):
+        if os.path.isfile(p) and os.path.relpath(p, out_dir) not in out_before:
+            os.remove(p); touched += 1
+    for rel, b in out_before.items():
+        f = os.path.join(out_dir, rel)
+        if not os.path.isfile(f) or open(f, "rb").read() != b:
+            os.makedirs(os.path.dirname(f), exist_ok=True)
+            open(f, "wb").write(b); touched += 1
     small = glob.glob(os.path.join(dist, "assets", "art3d", "*-320.webp")) + glob.glob(os.path.join(dist, "assets", "art3d", "*-160.webp"))
     for f in small:
         os.remove(f)
     fail, perpage = check_misses(logs)
     report = [f"preview layer: {len(ORDER) + 2} steps, banner removed from {nb} pages, {len(small)} small art3d copies deleted",
+              f"/out/ files put back as they were: {touched}",
+              f"pages a step turned into a redirect, put back: {len(RESTORED)}"] + [f"  {s}: {p}" for s, p in RESTORED] + [
               f"per-page replaces (hit on some pages, missed on others): {len(perpage)}"] + ["  " + x for x in perpage]
     if logf:
         open(logf, "w", encoding="utf-8").write("\n".join(report + ["never found: %d" % len(fail)] + ["  " + x for x in fail]) + "\n")

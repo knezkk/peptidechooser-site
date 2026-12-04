@@ -27,6 +27,21 @@ TITLE = {
  '/learn/tirzepatide-and-semaglutide-cost/': ('Semaglutide vs tirzepatide: price at online clinics', 'Tirzepatide and semaglutide cost at online clinics',
      'Semaglutide vs tirzepatide: what online clinics charge for each.', 'Tirzepatide and semaglutide: what online clinics charge for each.'),
 }
+# Release R1 (owner Q4 A, 4 Dec 2026): the 8 live /learn/ addresses stay; a slug never changes once live (site rule 3.2).
+# A renamed guide keeps its old address with the new wording; a merged guide stays a page of its own. Only merges of
+# addresses that are not live guides remain.
+LIVE = {'/learn/best-peptides-for-muscle-growth/', '/learn/bpc-157-prescription-online/', '/learn/how-to-check-a-peptide-seller/',
+        '/learn/semaglutide-vs-tirzepatide-price/', '/learn/cheapest-bpc-157-per-mg/', '/learn/compounded-vs-brand-glp-1/',
+        '/learn/injectable-peptides-for-hair-growth/', '/learn/ozempic-vs-wegovy-price/'}
+IN_PLACE = {old: TITLE[new] for old, new in RENAME.items() if old in LIVE}
+RENAME = {o: n for o, n in RENAME.items() if o not in LIVE}
+MERGE = {o: n for o, n in MERGE.items() if o not in LIVE}
+TITLE = {o: t for o, t in IN_PLACE.items()}  # link texts below follow the new wording on the old address
+for old, (ot, nt, oh, nh) in IN_PLACE.items():
+    s_ = open(os.path.join(R, old.strip('/'), 'index.html'), encoding='utf-8').read()
+    if oh not in s_ and ot not in s_:
+        sys.exit('learnurls: neither the old title nor the old heading on ' + old)
+    open(os.path.join(R, old.strip('/'), 'index.html'), 'w', encoding='utf-8').write(s_.replace(oh, nh).replace(ot, nt))
 # stubs that already exist keep pointing straight at the final address (no chains)
 OLD_STUBS = {'/learn/fda-warning-letters-peptides-2026/': '/learn/fda-warning-letters-peptides/',
              '/learn/best-peptides-for-hair-growth/': '/learn/peptides-for-hair-loss-what-works/',

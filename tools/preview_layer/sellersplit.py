@@ -38,7 +38,8 @@ def build(key, P):
     if P['t'] == 's':
         hero += ('<div class="sl-ruo" role="note"><p><b>Research use only.</b> These shops sell peptides for lab tests, not for people. '
                  'They are not FDA approved and we don\'t link to them.</p><a class="sl-ruo-btn" href="/sellers/online-clinics/">See legal online clinics</a></div>')
-    s = re.sub(r'<h1>Peptide sellers we track</h1>\s*<p class="lede">.*?</p>', lambda m: hero, s, 1, re.S)
+    # main's /sellers/ head since wave 1 (live): H1 "Where to buy peptides" and two ledes (release R1, owner Q3 A, 4 Dec 2026)
+    s = re.sub(r'<h1>(?:Peptide sellers we track|Where to buy peptides)</h1>(?:\s*<p class="lede">.*?</p>)+', lambda m: hero, s, 1, re.S)
     st = re.search(r'<p class="letters-stamp"><span class="stamp">(.*?)</span></p>', s)
     if st:
         s = s.replace(st.group(0), '', 1)
@@ -47,7 +48,7 @@ def build(key, P):
     open(f'{R}/sellers/{key}/index.html', 'w').write(s)
 for k, P in PAGES.items(): build(k, P)
 # hub: add the two-way switch under the H1
-hub = src.replace('<h1>Peptide sellers we track</h1>', '<h1>Peptide sellers we track</h1>' + SWITCH(''), 1)
+hub = re.sub(r'<h1>(Peptide sellers we track|Where to buy peptides)</h1>', lambda m: m.group(0) + SWITCH(''), src, 1)
 open(f'{R}/sellers/index.html', 'w').write(hub)
 # internal links
 n = 0

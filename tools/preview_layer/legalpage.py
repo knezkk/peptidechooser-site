@@ -127,5 +127,8 @@ s = re.sub(r'<meta name="description" content="[^"]*"', '<meta name="description
 s = re.sub(r'<meta property="og:title" content="[^"]*"', '<meta property="og:title" content="%s"' % title, s, count=1)
 s = re.sub(r'"headline": "[^"]*"', '"headline": "%s"' % title, s, count=1)
 s = s.replace("</head>", '<script type="application/ld+json">' + ld + "</script>\n</head>", 1)
+# the site's ref format, not "[n]" (release R1: check-words reads "[n]" as a placeholder)
+s, _n = re.subn(r'<a href="#src-(\d+)">\[\1\]</a>', r'<a class="ref" href="#src-\1" data-n="\1">Source</a>', s)
+if not _n: raise SystemExit("legalpage: no [n] refs to convert")
 open(P, "w", encoding="utf-8").write(s)
 print("legal page:", len(rows), count)

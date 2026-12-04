@@ -119,7 +119,7 @@ def item(k):
         cwho = clinic.replace(cfrom, '').strip(' ,') if clinic else ''
         shop = d.get('shop', '')
         return fix_from(dict(k=k, name=x['name'], sub=x['alias'] or ', '.join(GOALN.get(g, g) for g in x['goals'][:2]), st=s0[0], stl=s0[1], stnote=d.get('stnote') or s0[2],
-                    use=(npx or {}).get('use') or d.get('says') or ', '.join(x['extra']) or '—', use_is_label=bool((npx or {}).get('use')), how=(npx or {}).get('how') or d.get('forms', '') or ', '.join(x['forms']),
+                    use=(npx or {}).get('use') or d.get('says') or ', '.join(x['extra']) or 'Not listed', use_is_label=bool((npx or {}).get('use')), how=(npx or {}).get('how') or d.get('forms', '') or ', '.join(x['forms']),
                     cfrom=cfrom, cwho=cwho, ncl=x.get('ncl', 0), shop=(re.match(r'(\$[\d.,]+/mg)', shop) or [None, ''])[1], shopn=shop.split('lowest of ')[-1] if 'lowest of' in shop else '',
                     letters=d.get('letters'), href=f'/peptides/{k}/', buy=f'/peptides/{k}/#sold', fdasrc=d.get('fdasrc', ''), guides=d.get('guides', []), pt=partner(k)), k)
     p = npx
@@ -210,17 +210,17 @@ def cell(it, key, win, diff='', other=None, mx=0, raw=False):
     w = ' class="cv-win"' if win == it['k'] else ''
     if key == 'status': v = (f'<span class="chip {CHIP.get(it["st"], "chip-neutral")} tt" tabindex="0" data-tt="{E(it["stnote"], quote=True)}">{E(it["stl"])}</span>' if it['stnote'] else chip(it))
     elif key == 'use': v = E(re.sub(r'(\d) %', r'\1%', it['use']))
-    elif key == 'forms' and not _forms(it): v = E(it['how'] or '—')
+    elif key == 'forms' and not _forms(it): v = E(it['how'] or 'Not listed')
     elif key == 'forms':
         mine, oth = _forms(it), set(_forms(other)) if other else set()
-        v = ''.join(f'<span class="cv-f{" cv-f-only" if oth and f not in oth else ""}">{E(f)}</span>' for f in mine) or '<span class="cv-na">—</span>'
+        v = ''.join(f'<span class="cv-f{" cv-f-only" if oth and f not in oth else ""}">{E(f)}</span>' for f in mine) or '<span class="cv-na">Not listed</span>'
         only = [f for f in mine if f not in oth] if oth else []
         if only and other: v += f'<small class="cv-only">Only {E(it["name"])}: {E(", ".join(only))}</small>'
         v = f'<span class="cv-fs">{v}</span>' if mine else v
     elif key == 'clinic': v = (f'<b>{E(it["cfrom"])}</b>{bar(num(it["cfrom"]), mx)}' + (f'<small>{E(re.sub(r"\s*\(.*?\)", "", it["cwho"]))}</small>' if it['cwho'] else '')) if it['cfrom'] else '<span class="cv-na">Not sold</span>'
     elif key == 'ncl': v = f'<b>{it["ncl"]}</b>{bar(it["ncl"], mx)}' if it['ncl'] else '<span class="cv-na">None</span>'
-    elif key == 'shop': v = (f'<b>{E(it["shop"])}</b>' + (f'<small>lowest of {E(it["shopn"])}</small>' if it['shopn'] else '')) if it['shop'] else '<span class="cv-na">—</span>'
-    elif key == 'letters': v = f'<b>{it["letters"]}</b>{bar(it["letters"], mx)}' if it['letters'] is not None else '<span class="cv-na">—</span>'
+    elif key == 'shop': v = (f'<b>{E(it["shop"])}</b>' + (f'<small>lowest of {E(it["shopn"])}</small>' if it['shopn'] else '')) if it['shop'] else '<span class="cv-na">Not listed</span>'
+    elif key == 'letters': v = f'<b>{it["letters"]}</b>{bar(it["letters"], mx)}' if it['letters'] is not None else '<span class="cv-na">Not listed</span>'
     else: v = key
     tag = f'<span class="cv-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>{E(diff or "Better")}</span>' if win == it['k'] else ''
     if raw: return v + (f'<span class="mx-d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>{E(diff or "Better")}</span>' if win == it['k'] else '')
@@ -280,7 +280,7 @@ def build(slug, A, B, extra_rows=(), short=None, faq_extra=(), srcs_extra=(), ke
             mx = {'clinic': max(num(A['cfrom']) or 0, num(B['cfrom']) or 0), 'ncl': max(A['ncl'] or 0, B['ncl'] or 0), 'letters': max(A['letters'] or 0, B['letters'] or 0)}.get(key, 0)
             body += f'<tr{" class=cv-r-diff" if wk else ""}><th scope="row">{E(label)}{tip(TIPS[tk])}</th>{cell(A, key, wk, diff, B, mx)}{cell(B, key, wk, diff, A, mx)}</tr>'
         if gname == 'The basics':
-            body += '<tr class="cv-soon"><th scope="row">Side effects' + tip('From each FDA label, with the source. Coming soon.') + '</th><td colspan="2" class="cv-same"><span class="cv-na">Coming soon</span></td></tr>'
+            body += '<tr class="cv-soon"><th scope="row">Side effects' + tip('From each FDA label, with the source.') + '</th><td colspan="2" class="cv-same"><span class="cv-na">Not listed yet</span></td></tr>'
             for k, x, y in extra_rows:
                 xs = re.sub(r'\{s:(\w+)\}', lambda m: ref(m.group(1)), x); ys = re.sub(r'\{s:(\w+)\}', lambda m: ref(m.group(1)), y)
                 cw = ['', '']; tg = ['', '']
@@ -309,10 +309,10 @@ def build(slug, A, B, extra_rows=(), short=None, faq_extra=(), srcs_extra=(), ke
     def val(it, key, win):
         if key == 'clinic': v = (f'<b>{E(it["cfrom"])}</b>' + (f'<small>{E(re.sub(r"\s*\(.*?\)", "", it["cwho"]))}</small>' if it['cwho'] else '')) if it['cfrom'] else '<span class="cv-na">Not sold</span>'
         elif key == 'ncl': v = f'<b>{it["ncl"] or 0}</b>' if it['ncl'] is not None else '<span class="cv-na">Not tracked</span>'
-        elif key == 'letters': v = f'<b>{it["letters"]}</b>' if it['letters'] is not None else '<span class="cv-na">—</span>'
-        elif key == 'shop': v = (f'<b>{E(it["shop"])}</b>' + (f'<small>lowest of {E(it["shopn"])}</small>' if it['shopn'] else '')) if it['shop'] else '<span class="cv-na">—</span>'
+        elif key == 'letters': v = f'<b>{it["letters"]}</b>' if it['letters'] is not None else '<span class="cv-na">Not listed</span>'
+        elif key == 'shop': v = (f'<b>{E(it["shop"])}</b>' + (f'<small>lowest of {E(it["shopn"])}</small>' if it['shopn'] else '')) if it['shop'] else '<span class="cv-na">Not listed</span>'
         elif key == 'forms':
-            v = ('<span class="cv-fs">' + ''.join(f'<span class="cv-f">{E(f)}</span>' for f in _forms(it)) + '</span>') if _forms(it) else E(it['how'] or '—')
+            v = ('<span class="cv-fs">' + ''.join(f'<span class="cv-f">{E(f)}</span>' for f in _forms(it)) + '</span>') if _forms(it) else E(it['how'] or 'Not listed')
         elif key == 'status': v = (f'<span class="chip {CHIP.get(it["st"], "chip-neutral")} tt" tabindex="0" data-tt="{E(it["stnote"], quote=True)}">{E(it["stl"])}</span>' if it['stnote'] else chip(it))
         elif key == 'use': v = E(re.sub(r'(\d) %', r'\1%', it['use']))
         else: v = key
@@ -329,7 +329,7 @@ def build(slug, A, B, extra_rows=(), short=None, faq_extra=(), srcs_extra=(), ke
             elif key == 'forms' and _forms(A) and _forms(B):
                 oa = [f for f in _forms(A) if f not in _forms(B)]; ob = [f for f in _forms(B) if f not in _forms(A)]
                 d = ''.join(f'<span class="sdw sdw-{"a" if it is A else "b"}"><span class="sdw-n">Only {E(it["name"])}</span><span class="sd sd-o">{E(", ".join(o))}</span></span>' for it, o in ((A, oa), (B, ob)) if o) or dpill('Same', 's')
-            else: d = '<span class="sd-none" aria-label="No simple difference">—</span>'
+            else: d = '<span class="sd-none">No simple difference</span>'
             srows += f'<tr{" class=s-same" if same else ""}><th scope="row">{E(label)}{tip(TIPS[tk])}</th>{val(A, key, wk == A["k"])}{val(B, key, wk == B["k"])}<td class="sdc">{d}</td></tr>'
         if gname == 'The basics':
             sa, sb = SE.get(A['k']), SE.get(B['k'])
@@ -355,7 +355,7 @@ def build(slug, A, B, extra_rows=(), short=None, faq_extra=(), srcs_extra=(), ke
                 srows += f'<tr{" class=s-same" if ba == bb else ""}><th scope="row">FDA boxed warning{tip("The strongest warning the FDA puts on a label. For GLP-1 medicines it is about thyroid tumors seen in rodents; it is unknown whether they happen in people.")}</th>{bw(A, ba, sa)}{bw(B, bb, sb)}<td class="sdc">{dpill("Same", "s") if ba == bb else dpill("Only " + E((A if ba else B)["name"]), "o")}</td></tr>'
             for k, x, y in extra_rows:
                 xs = re.sub(r'\{s:(\w+)\}', lambda m: ref(m.group(1)), x); ys = re.sub(r'\{s:(\w+)\}', lambda m: ref(m.group(1)), y)
-                d = '<span class="sd-none">—</span>'; wa = wb = False
+                d = '<span class="sd-none">No simple difference</span>'; wa = wb = False
                 if 'head' in k.lower() and trial:
                     pa_, pb_ = re.search(r'([\d.]+)%', x), re.search(r'([\d.]+)%', y)
                     wa, wb = trial[1] == A['name'], trial[1] == B['name']
@@ -458,7 +458,7 @@ for k, x in IT.items():
     it = item(k)
     se = SE.get(k)
     pt, nall = it.get('pt') or (None, 0)
-    use = it['use'] if it['use'] not in ('—', '') and k in D else (intro(k) or it['use'])
+    use = it['use'] if it['use'] not in ('Not listed', '') and k in D else (intro(k) or it['use'])
     PD[k] = dict(k=k, n=it['name'], sub=it['sub'], st=it['st'], stl=it['stl'], stn=it['stnote'], use=re.sub(r'(\d) %', r'\1%', use), uselbl=bool(it.get('use_is_label')),
                  forms=[f.strip() for f in (it['how'] or '').split(',') if f.strip()], cf=it['cfrom'], cw=re.sub(r'\s*\(.*?\)', '', it['cwho'] or ''), ncl=it['ncl'],
                  shop=it['shop'], shopn=it['shopn'], let=it['letters'], href=it['href'], buy=it['buy'],
