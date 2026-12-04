@@ -1,5 +1,7 @@
 # Seller page
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Seller page (hero, badge, fact tiles with 3D icons, alternatives). Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 Index: [`design/pages.md`](../pages.md).
 
 ## Seller `/sellers/<slug>/`

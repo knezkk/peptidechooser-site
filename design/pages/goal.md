@@ -1,5 +1,7 @@
 # Goal pages
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Where to buy table, Visit buttons, Filters; the goal pictures are the 3D icons (localhost-look.md). Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 Option rows are in `parts.md`. Index: [`design/pages.md`](../pages.md).
 
 ## Category `/hair/`, `/skin/`, `/recovery/`, `/muscle/`, `/libido/`, `/longevity/`, `/weight-loss/`, `/menopause/`
