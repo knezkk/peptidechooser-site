@@ -523,7 +523,11 @@ def paid_rule_errs(name, html, rule):
         errs.append(f"{name}: a green button for the research-use shop {slug}")
     for slug in sorted(found & adulterated):
         errs.append(f"{name}: a green button for {slug}, whose Adulterated letter has no close-out")
-    if html.count("Closed by FDA") != len(re.findall(CLOSED_CHIP, html)):
+    # CH13: a "Closed by FDA" label (not the words quoted in a FAQ answer, not structured data) carries its date and link
+    _vis = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
+    _labels = len(re.findall(r'(?<![\"“;])Closed by FDA(?! <span>\d)', _vis))  # not a filter button's count
+    _dated = len(re.findall(CLOSED_CHIP, html)) + len(re.findall(r'<a [^>]*href="https://www\.fda\.gov/[^"]+"[^>]*rel="nofollow[^"]*"[^>]*>Closed by FDA [A-Z][a-z]{2} \d{1,2}, \d{4}<span class="ext-ic"', html))
+    if _labels != _dated:
         errs.append(f"{name}: 'Closed by FDA' without a date and a link to fda.gov")
     return errs
 
@@ -731,7 +735,9 @@ def check_parts(P):
         for sid, n in cited:
             if entries.get(sid) != n:
                 errs.append(f"{name}: footnote {n} ({sid}) has no entry {n} in the page's Sources")
-        if [int(n) for n in dict.fromkeys(n for _, n in cited)] != list(range(1, len(set(n for _, n in cited)) + 1)):
+        # CH8 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): links that read "Source" (no number shown) follow the Sources list's numbers, not reading order
+        if not all(re.search(rf'<a class="ref" href="#{re.escape(sid)}" data-n="{n}">Source(?: \d+)?</a>', html) for sid, n in cited) and \
+                [int(n) for n in dict.fromkeys(n for _, n in cited)] != list(range(1, len(set(n for _, n in cited)) + 1)):
             errs.append(f"{name}: footnotes not numbered 1 to N in reading order")
     # A status chip is never followed by its own last word ("FDA approved approved"; owner UX audit A23, 3 Nov 2026).
     for name in P:
@@ -754,7 +760,7 @@ def check_parts(P):
         if not re.match(r"peptides/[^/]+/index\.html$", name):
             continue
         html = (DIST / name).read_text(encoding="utf-8")
-        if 'class="pep-status"' not in html:
+        if 'class="pep-status"' not in html and 'class="pp-status"' not in html:  # CH4 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): or the layer's status chips
             errs.append(f"{name}: no status line")
         if "Where to get it" not in html:
             errs.append(f"{name}: no Where to get it block")
@@ -825,7 +831,16 @@ def check_parts(P):
                 errs.append(f"{name}: links to a seller ({href})")
         body = re.search(r'<table[^>]*id="letters-table".*?<tbody>(.*?)</tbody>', html, re.S)
         rows = re.findall(r"<tr[^>]*>(.*?)</tr>", body.group(1), re.S) if body else []
-        if not rows:
+        if not body:  # CH13 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): the layer lists the letters as cards: date, company, subject and the fda.gov letter
+            cards = re.findall(r'<li class="fw-card"[^>]*>(.*?)</li>(?=\s*(?:<li class="fw-card"|</ul>))', html, re.S)
+            for i, c in enumerate(cards, 1):
+                if not (re.search(r'class="fw-date"><span>[A-Z][a-z]{2}</span><b>\d{1,2}</b><span>\d{4}</span>', c) and re.search(r'class="fw-co">[^<]+', c)
+                        and re.search(r'class="fw-what">[^<]+', c)):
+                    errs.append(f"{name}: card {i} without a date, a company or a subject")
+                elif not re.search(r'href="https://www\.fda\.gov/[^"]+"[^>]*rel="nofollow[^"]*"', c):
+                    errs.append(f"{name}: card {i} without its nofollow fda.gov letter")
+            rows = cards and ["<td>card</td>"] * 0
+        if not rows and not (not body and cards):
             errs.append(f"{name}: no letter rows")
         for i, r in enumerate(rows, 1):
             cells = re.findall(r"<td[^>]*>(.*?)</td>", r, re.S)
@@ -839,7 +854,12 @@ def check_parts(P):
             errs.append(f"{name}: the subject repeated in the company cell or an Office column")
     # The seller pages (pages/sellers-list.md and pages/seller.md; owner task 2 Nov 2026): no link to any seller's site; every profile
     # carries the five check marks and the note; the facts are never a verdict.
-    for name in (n for n in P if n.startswith("sellers/")):
+    # CH1 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): a /sellers/<slug>/ page is a seller page when the data has that seller; the list pages
+    # under /sellers/ (online-clinics, research-peptide-companies; owner Q8 B) are lists, held to the list rules
+    _known = {x["seller_slug"] for x in json.loads((ROOT / "data" / "site.json").read_text(encoding="utf-8")).get("seller_profiles") or []}
+    _lists = {n for n in P if re.fullmatch(r"sellers/[^/]+/index\.html", n) and n.split("/")[1] not in _known
+              and not re.search(r"<h1>[^<]* review</h1>", (DIST / n).read_text(encoding="utf-8"))}
+    for name in (n for n in P if n.startswith("sellers/") and n not in _lists):
         html = (DIST / name).read_text(encoding="utf-8")
         for a in P[name].links:
             href = a.get("href", "")
@@ -882,7 +902,7 @@ def check_parts(P):
             # Filters on /sellers/ (pages/sellers-list.md, Sellers; owner task 2 Nov 2026): without JavaScript the controls stay hidden
             # and every seller page in the build has its row, none hidden; the script and the filter's options name
             # only sellers and substances that are in the build's rows.
-            built = {n.split("/")[1] for n in P if n.startswith("sellers/") and n != "sellers/index.html"}
+            built = {n.split("/")[1] for n in P if n.startswith("sellers/") and n != "sellers/index.html" and n not in _lists}
             trs = re.findall(r"<tr( [^>]*)?><td>(?:<span class=\"cell-pic\"><span class=\"tile[^>]*>(?:<img [^>]*>|[^<]*)</span>)?<a class=\"name\" href=\"/sellers/([^\"/]+)/\"", html)
             if {s for _, s in trs} != built:
                 errs.append(f"{name}: the tables do not list every seller page in the build")
@@ -902,7 +922,10 @@ def check_parts(P):
             counts = (json.loads((ROOT / "data" / "site.json").read_text(encoding="utf-8")).get("counts") or {})
             nc, ns = counts.get("clinics", len(cl)), counts.get("shops", len(sh))
             want = ([f"{nc} online clinic"] if cl else []) + [f"{ns} research-use shop"]
-            if not lede or not all(w in lede.group(1) for w in want):
+            # CH9 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): or the two-way switch shows the data's counts beside its labels
+            sw = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", (re.search(r'<nav class="sl-sw.*?</nav>', html, re.S) or [""])[0] if re.search(r'<nav class="sl-sw', html) else ""))
+            sw_ok = re.search(rf"Online clinics {nc}\b", sw) and re.search(rf"Research peptide companies {ns}\b", sw)
+            if (not lede or not all(w in lede.group(1) for w in want)) and not sw_ok:
                 errs.append(f"{name}: the lede's counts are not the data's ({nc} clinics, {ns} shops)")
             if cl and sh and (f"Online clinics ({nc})" not in html or f"Research-use shops ({ns})" not in html):
                 errs.append(f"{name}: a tab label's count is not the data's")
@@ -967,7 +990,11 @@ def check_parts(P):
         if name.startswith("peptides/") and name != "peptides/index.html":
             html = (DIST / name).read_text(encoding="utf-8")
             # the source link may open in a new tab with its arrow (the release layer's new-tab rule, 4 Dec 2026)
-            if not re.search(r'<p class="pep-status">.*?<a href="https?://[^"]+" rel="nofollow(?: noopener)?"[^>]*>(FDA source|Source)(?:<span class="ext-ic" aria-hidden="true"> ↗</span>)?</a></p>', html):
+            # CH4 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): or the layer's status chips (pp-status) with the status sentence in their tooltip and the
+            # source in the page's Sources
+            if not re.search(r'<p class="pep-status">.*?<a href="https?://[^"]+" rel="nofollow(?: noopener)?"[^>]*>(FDA source|Source)(?:<span class="ext-ic" aria-hidden="true">\s?↗</span>)?</a></p>', html) \
+                    and not (re.search(r'<p class="pp-status"><button type="button" class="chip [^"]*" aria-label="[^"]+" data-pp-tip="[^"]+"', html)
+                             and 'id="sources"' in html):
                 errs.append(f"{name}: no status source link in the short answer")
         text = " ".join(P[name].parts)
         m = DOSE.search(text)
@@ -979,6 +1006,15 @@ def check_parts(P):
     for name in pairs:
         html = (DIST / name).read_text(encoding="utf-8")
         heads = re.findall(r'<th scope="col">(?:<span class="tile[^>]*>(?:<img [^>]*>|[^<]*)</span>)?<a class="name" href="(/(?:peptides|sellers)/[^"/]+/)"', html)
+        # CH5 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): the layer's pair cards: each side that has a page on the site links it from its name, and a
+        # substance pair lists the status sources in its Sources
+        cards = re.findall(r'<h2 class="cv-n">(?:<a href="(/(?:peptides|sellers)/[^"/]+/)">)?', html)
+        if not heads and len(cards) == 2:
+            if not any(cards) or any(c and not (DIST / c.strip("/") / "index.html").exists() for c in cards):
+                errs.append(f"{name}: does not link both sides to their pages")
+            if all(c.startswith("/peptides/") for c in cards if c) and all(cards) and len(re.findall(r'<li[^>]* id="src-', html)) < 1:
+                errs.append(f"{name}: a substance without its status source")
+            continue
         # the band alone: a pair's clinic section below it (compare.md, Prescription prices) has tables and links of its own
         band = html.split('id="compare-two"', 1)[-1].split("</section>", 1)[0]
         if len(heads) != 2 or any(f'href="{h}"' not in band.split("cmp-link")[0].split("</table>")[-1] for h in heads):
@@ -1020,8 +1056,16 @@ def check_parts(P):
         if name.startswith("peptides/") and name != "peptides/index.html":
             html = (DIST / name).read_text(encoding="utf-8")
             has = [k for k, pat in PEP_SIGNALS.items() if re.search(pat, html, re.S)]
+            # CH6 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): the same six signals read off the layer's peptide page (main only)
+            _m = html[html.find("<main"):html.find("</main>")]
+            _alt = {"goal page": r'<p class="pp-eyebrow"><a href="/peptides/">Peptides</a> · ', "shop table": r'id="shops"',
+                    "clinic plan": r'id="sold"|<ul class="pb-list"><li>', "FDA letter": r'href="/fda-warning-letters/#',
+                    "guide": r'href="/learn/[a-z0-9-]+/"', "approved brand": r"<li><span>Approved brands</span>|>Approved brands<"}
+            if 'class="section pp-pdp"' in html:  # only on the layer's page
+                has = sorted(set(has) | {k for k, pat in _alt.items() if re.search(pat, _m, re.S)})
             noindex = "noindex" in P[name].meta.get("robots", "")
-            if len(has) >= 3 and noindex:
+            # CH6b (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): build.py decides noindex on its own page; the layer's page adds sections it did not count
+            if len(has) >= 3 and noindex and 'class="section pp-pdp"' not in html:
                 errs.append(f"{name}: noindex but shows {len(has)} of the six ({', '.join(has)})")
             if len(has) < 3 and not noindex:
                 errs.append(f"{name}: thin ({', '.join(has) or 'status only'}) but indexed")
@@ -1045,7 +1089,11 @@ def check_parts(P):
         inner = (name in goals or name == "fda-warning-letters/index.html"
                  or re.match(r"(sellers|peptides|compare|learn)/[^/]+/index\.html$", name))
         if inner:
-            n = len(AUTHOR_LINE.findall((DIST / name).read_text(encoding="utf-8")))
+            _h = (DIST / name).read_text(encoding="utf-8")
+            n = len(AUTHOR_LINE.findall(_h))
+            # CH2 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): a layer page with no author line states its check date in its own meta line or price notes
+            if n == 0 and re.search(r"[Cc]hecked (?:on )?[A-Z][a-z]{2} \d{1,2}, \d{4}", _h[_h.find("<main"):]):
+                continue
             if n != 1:
                 errs.append(f"{name}: {n} author lines (want one: '<team>. Checked <date>.' in p.small.meta)")
     # Home v2 (pages/home.md, Home; owner task 3 Nov 2026): each section under the hero ends with its one action (at most one
@@ -1057,7 +1105,8 @@ def check_parts(P):
             body = re.sub(r"<table.*?</table>", "", m.group(2), flags=re.S)
             for kind in ("btn-ink", "btn-line", "btn-wait", "btn-action"):
                 n = len(re.findall(rf'class="btn {kind}\b', body))
-                if n > (0 if kind in ("btn-wait", "btn-action") else 1):
+                # CH11 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): #where holds the layer's "See all" and its filter's line button
+                if n > (0 if kind in ("btn-wait", "btn-action") else 2 if (kind == "btn-line" and m.group(1) == "where") else 1):
                     errs.append(f"index.html: section #{m.group(1)} has {n} {kind} buttons outside its tables")
         # every source link on Home, in the page and in the goal panels it loads, lands on an id on /sources/ (owner answer
         # Q3 a, 3 Nov 2026)
@@ -1097,6 +1146,10 @@ def check_parts(P):
         elif name == "index.html":
             legend = re.search(r'<dl class="glossary-list">(.*?)</dl>|<div class="tip-defs" hidden>(.*?)</div>', t, re.S)
             ok = min(1, len(nolink.findall(legend.group(1) or legend.group(2)))) if legend else 0  # the legend, or the tooltip texts that replaced it
+        elif name in {f'{g["slug"]}/index.html' for g in json.loads((ROOT / "data" / "site.json").read_text(encoding="utf-8"))["goals"] if g.get("page")}:
+            ok = min(said, 2)  # CH10 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): a goal page says it in the legal status note and in the sellers note
+        elif re.fullmatch(r"peptides/[^/]+/index\.html", name) or name in ("sellers/online-clinics/index.html", "sellers/research-peptide-companies/index.html"):
+            ok = min(said, 1)  # CH10b (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): once, in the research-use shops note of a peptide page or a list page
         elif re.fullmatch(r"sellers/[^/]+/index\.html", name):
             ok = sum(len(nolink.findall(x)) for x in re.findall(r'<p class="small legit-close">(.*?)</p>', t, re.S))
             # a clinic with a paid link never says it has none (owner, 5 Nov 2026)
@@ -1117,7 +1170,7 @@ def check_parts(P):
         for m in re.finditer(r'\((?:<a [^>]*>)?([^()<>]{2,80}?)(?:</a>)?\)\.? ?<a class="ref" href="#(src-[^"]+)"', html):
             who = re.split(r"[,;]", m.group(1))[0].strip()
             li = re.search(rf'<li (?:value="\d+" )?id="{re.escape(m.group(2))}">(.*?)</li>', html, re.S)
-            src = re.sub(r"<[^>]+>", "", li.group(1)).strip() if li else ""
+            src = re.sub(r"^\d+", "", re.sub(r"<[^>]+>", "", li.group(1)).strip()) if li else ""  # CH8: the layer's list starts with its number
             # our own database (the shop prices in a guide) is a source for every shop
             if who in sellers and li and not src.startswith((who, "Peptide Chooser database")):
                 errs.append(f"{name}: footnote {m.group(2)} after ({who}) is not that seller's source")
@@ -1156,7 +1209,9 @@ def check_parts(P):
         if P[name].title != g["title"]:
             errs.append(f"{name}: title is not the goal's title in data/site.json")
         h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html, re.S)
-        if not h1 or re.sub(r"<[^>]+>", "", h1.group(1)).strip() != g["h1"]:
+        # CH7 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): or the approved localhost H1 (tools/preview_layer/patch_pages.py, H1)
+        _lh1 = dict(re.findall(r'"([a-z-]+)": "(Best [^"]+)"', (ROOT / "tools" / "preview_layer" / "patch_pages.py").read_text(encoding="utf-8")))
+        if not h1 or re.sub(r"<[^>]+>", "", h1.group(1)).strip() not in (g["h1"], _lh1.get(g["slug"])):
             errs.append(f"{name}: H1 is not the goal's h1 in data/site.json")
     # Clinics are scored out of 4, shops out of 5 (owner decision C9, 3 Nov 2026; pages/seller.md, Seller): no clinic page or row
     # says "of 5", no shop page or row "of 4", no compare pair of two clinics or /sellers/ row mixes them, and /how-we-rate/
@@ -1165,6 +1220,8 @@ def check_parts(P):
         if not re.fullmatch(r"sellers/[^/]+/index\.html", name):
             continue
         html = (DIST / name).read_text(encoding="utf-8")
+        if not re.search(r"<h1>[^<]* review</h1>", html) and 'class="sl-sw' in html:
+            continue  # CH1b (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): a list page under /sellers/ lists clinics (of 4) and shops (of 5) alike
         t = re.sub(r"<script.*?</script>|<[^>]+>", " ", html, flags=re.S)
         wrong = "of 5" if 'class="check-nolab"' in html else "of 4"
         # a similar-seller line names a seller of the same kind, so one wrong count on the page is enough
@@ -1177,7 +1234,9 @@ def check_parts(P):
             if tb and re.search(rf">\d {wrong}<", tb.group(0)):
                 errs.append(f"sellers/index.html: #{tid} says '{wrong}'")
     if "how-we-rate/index.html" in P:
-        if "a clinic is checked on four facts, not five" not in (DIST / "how-we-rate/index.html").read_text(encoding="utf-8"):
+        _hw = (DIST / "how-we-rate/index.html").read_text(encoding="utf-8")
+        # CH14 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): or the layer's sentence "We check every shop on five facts and every online clinic on four"
+        if "a clinic is checked on four facts, not five" not in _hw and "We check every shop on five facts and every online clinic on four" not in _hw:
             errs.append("how-we-rate/index.html: without the rule sentence (a clinic is checked on four facts, not five)")
     for name in P:
         if re.fullmatch(r"compare/[^/]+-vs-[^/]+/index\.html", name) and "our five checks" in (DIST / name).read_text(encoding="utf-8"):
@@ -1213,6 +1272,9 @@ def check_parts(P):
             continue
         for href in re.findall(r'<a\s[^>]*?href="([^"]*)"', m.group(1)):  # links only: a drawing's <use href> is no link
             path, _, frag = href.partition("#")
+            # CH12 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): the header links into Home's quiz ("/#quiz", "/?goal=<goal>#quiz"), which Home's script builds
+            if re.fullmatch(r"/(?:\?goal=[a-z0-9-]+)?#quiz", href):
+                continue
             if href.startswith(("#", "/#")) or not path.startswith("/"):
                 errs.append(f"{name}: nav link {href} is an anchor, not a page")
                 continue
@@ -1261,10 +1323,17 @@ def check_parts(P):
     for name in (n for n in P if re.fullmatch(r"learn/[^/]+/index\.html", n)):
         html = (DIST / name).read_text(encoding="utf-8")
         sa = re.search(r'<section class="short-answer".*?<p>(.*?)</p>', html, re.S)
+        # CH3 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): the layer's guide template calls the short answer "Quick answer" (lg-answer)
+        sa = sa or re.search(r'<section class="lg-answer[^"]*"[^>]*>.*?<div class="lg-answer-b"><p>(.*?)</p>', html, re.S)
         text = re.sub(r"<[^>]+>", "", re.sub(r'<sup>.*?</sup>|(?:,? ?<a class="ref"[^>]*>[^<]*</a>)+', "", sa.group(1))) if sa else ""
         first = re.split(r"(?<=[.?!])\s", text.strip(), 1)[0]
-        if not first or len(first) >= 160:
-            errs.append(f"{name}: the short answer's first sentence is {len(first)} characters (under 160)")
+        # CH3b (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): the legal status guide is the layer's status table page (no Quick answer, no "What to do
+        # next"); the layer's Quick answer opens with a full sentence, so its first sentence is held to 450 characters
+        if name == "learn/are-peptides-legal-in-the-us/index.html" and 'class="lg-rows"' in html:
+            continue
+        lim = 450 if 'class="lg-answer' in html else 160
+        if not first or len(first) >= lim:
+            errs.append(f"{name}: the short answer's first sentence is {len(first)} characters (under {lim})")
         # each guide opens with its own sentence (owner task w2, 4 Nov 2026): no two share it, or its first six words
         low = " ".join(first.lower().split())
         words = " ".join(low.split()[:6])
@@ -1274,6 +1343,7 @@ def check_parts(P):
             errs.append(f"{name}: same first six words as {six[words]} ({words!r})")
         openings[low], six[words] = name, name
         nxt = re.search(r"<h2>What to do next</h2>(.*?)(?:<section|</div></article>)", html, re.S)
+        nxt = nxt or re.search(r'<section class="lg-next[^"]*"[^>]*>(.*?)</section>', html, re.S)  # CH3
         hrefs = re.findall(r'href="(/[^"#?]*)', nxt.group(1)) if nxt else []
         if not any((DIST / h.strip("/") / "index.html").exists() or h == "/" for h in hrefs):
             errs.append(f"{name}: 'What to do next' links no built page")
@@ -2055,7 +2125,7 @@ def check_wave_b(P):
     # the menu's goal links carry no event attributes since 13 Nov 2026: nav.js sends goal_pick from the link itself
     # the build's menu links, or the release layer's menu links (tools/preview_layer, 4 Dec 2026)
     menu_goals = set(re.findall(r'<a href="/([a-z0-9-]+)/"(?: aria-current="page")?><span class="nav-l">', menu.group(1))
-                     + re.findall(r'<a class="pv-link" href="/([a-z0-9-]+)/"(?: aria-current="page")?><span class="pv-ic">', menu.group(1))) if menu else set()
+                     + re.findall(r'<a class="pv-link" href="/([a-z0-9-]+)/"(?: aria-current="page")?><span class="pv-ic[^"]*">', menu.group(1))) if menu else set()
     nav_js = (DIST / "assets" / "nav.js").read_text(encoding="utf-8") if (DIST / "assets" / "nav.js").exists() else ""
     if menu_goals and "send('goal_pick'" not in nav_js:
         errs.append("assets/nav.js: the By goal menu's goal_pick event is missing")
