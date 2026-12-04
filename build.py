@@ -12,6 +12,7 @@ import re
 from html import escape, unescape
 from urllib.parse import urlparse
 import shutil
+import rating as RATING
 import subprocess
 from datetime import date
 
@@ -724,7 +725,7 @@ def page(path, title, description, body, schema="", crumb=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<meta name="description" content="{description}">{'<meta name="robots" content="noindex">' if path in NOINDEX else ""}
+<meta name="description" content="{description}">{'<meta name="robots" content="noindex,follow">' if path in NOINDEX_FOLLOW else '<meta name="robots" content="noindex">' if path in NOINDEX else ""}
 <link rel="canonical" href="{canonical}">{FEED_LINK if LETTERS_ALL and path in ("/", "/fda-warning-letters/") else ""}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Peptide Chooser">
@@ -1432,6 +1433,23 @@ SELLERS = {r["seller_slug"]: r for r in DATA.get("sellers") or []}
 PROFILES = {r["seller_slug"]: r for r in DATA.get("seller_profiles") or []}
 
 
+def published_paths():
+    """Every page the live site publishes, also one that is not in the sitemap (a noindex,follow comparison of two sellers,
+    queue block 60): the live /pages.json the deploy fetches into LIVE_PAGES (tools/live_sitemap.py), else the last build's
+    dist/pages.json (read before dist is cleared). Without it a live pair that left the sitemap lost its protection and its
+    page left the build with no redirect (23 Nov 2026, w1 report: 32 comparisons on the deploy after block 60)."""
+    for f in (os.environ.get("LIVE_PAGES"), DIST / "pages.json"):
+        if f and Path(f).is_file():
+            try:
+                return {x["path"] for x in json.loads(Path(f).read_text(encoding="utf-8")) if str(x.get("path", "")).endswith("/")}
+            except (ValueError, TypeError, AttributeError):
+                return set()
+    return set()
+
+
+_PUBLISHED = published_paths()
+
+
 def _live_seller_pages():
     """The seller pages already published: the live sitemap the deploy fetches into LIVE_SITEMAP, else the last build's own
     sitemap files (read before dist is cleared)."""
@@ -1450,7 +1468,7 @@ def _read_live_paths():
     f = os.environ.get("LIVE_SITEMAP")
     files = [Path(f)] if f and Path(f).is_file() else [DIST / "sitemap.xml"] + sorted(DIST.glob("sitemap-*.xml"))
     text = "".join(x.read_text(encoding="utf-8") for x in files if x.is_file())
-    return {re.sub(r"^https?://[^/]+", "", u) or "/" for u in re.findall(r"<loc>([^<]+)</loc>", text)}
+    return {re.sub(r"^https?://[^/]+", "", u) or "/" for u in re.findall(r"<loc>([^<]+)</loc>", text)} | _PUBLISHED
 
 
 _LIVE_PATHS = _read_live_paths() if SUCCESSORS else set()
@@ -1659,6 +1677,12 @@ def clinic_button(seller_slug, label, small="Our clinic page", plan=None, paid_o
             f'{"" if in_table else f"""<span class="paid">{small}</span>"""}</span>')
 
 
+def end_dot(text):
+    """A sentence ending in a company name gets one full stop: "Found Health, Inc." stays as it is, never "Inc.." (owner,
+    ODOBRENO SEO - Karlo - 25. 11. 2026 - Inc dot fix)."""
+    return text if text.endswith(".") else text + "."
+
+
 def clinic_link(seller_slug, name, inline=False):
     """A clinic's name as a link to its page on our site when it has one, else plain text; never the clinic's own site.
     `inline` for a name inside a line of text (no name style)."""
@@ -1766,6 +1790,30 @@ def out_of(r):
     return len(seller_checks(r))
 
 
+# the FDA letters matched by address, for the rating (the same rows as SELLER_LETTERS, which is built later in this file;
+# the price windows draw the rating while the module loads)
+RATING_LETTERS = {}
+for _r in DATA.get("seller_letters") or []:
+    if _r.get("match_kind") == "domain_or_address":
+        RATING_LETTERS.setdefault(_r["seller_slug"], []).append(_r)
+
+
+def seller_rating(r):
+    """The seller's "Legit?" rating (rating.py; queue block 59, owner decisions 21 Nov 2026): the only way a page calls a
+    seller "Legit". None for a seller with no score yet."""
+    if not r or score_of(r) is None:
+        return None
+    return RATING.seller_rating(r, RATING_LETTERS.get(r["seller_slug"], []),
+                                [(k, {"score_registered_company": "State registry"}.get(k, t)) for k, t in seller_checks(r)],
+                                r.get("seller_kind") == "S1_RUO", lambda d: nice_date(d) if d else "")
+
+
+def rating_chip(r):
+    """The rating as one chip (existing book chips until w1 draws the rating part; to-w1.md, block 59)."""
+    x = seller_rating(r)
+    return f'<span class="chip {x["chip"]} rating" data-rating="{x["key"]}">{x["label"]}</span>' if x else ""
+
+
 def score_line(r):
     """"N of 5 checks" with the five checks as small marks in one line: met chip-ok, not met chip-neutral with a dashed
     ink-muted border, so the state never rests on colour alone (owner answer Q1 a, 2 Nov 2026; it is also spoken).
@@ -1775,7 +1823,7 @@ def score_line(r):
         return ""
     marks = "".join(f'<span class="chip chip-{"ok" if s.get(k) else "neutral"} mark-{"yes" if s.get(k) else "no"}">'
                     f'<span class="vh">{t}: {"yes" if s.get(k) else "no"}</span><span aria-hidden="true">{t}</span></span>' for k, t in SCORE_CHECKS)
-    return (f'<span class="score"><span class="score-n"><span class="num">{s["score"]}</span> of {len(SCORE_CHECKS)} checks</span>'
+    return (f'{rating_chip(PROFILES.get(r["seller_slug"]))}<span class="score"><span class="score-n"><span class="num">{s["score"]}</span> of {len(SCORE_CHECKS)} checks</span>'
             f'<span class="score-marks">{marks}</span></span>')
 
 
@@ -2025,7 +2073,7 @@ def clinic_window(g, p):
         fee = r.get("membership_fee_monthly")
         prof = PROFILES.get(r["seller_slug"], {})
         base = seller_base(r["seller_name"])
-        checks = f'{score_of(prof) or 0} of {out_of(prof)}' if prof else "not checked"
+        checks = f'{rating_chip(prof)}{score_of(prof) or 0} of {out_of(prof)}' if prof else "not checked"
         trs.append(f'<tr{state_attrs(r["seller_slug"])}><td><span class="cell-pic">{parts.tile(r["seller_slug"], base, 28, seller=prof)}{clinic_link(r["seller_slug"], base)}</span>{not_in_line(r["seller_slug"])}</td>'
                    f'<td data-l="Plan"><span class="cell-pic">{parts.plan_picture(r)}<span>{explain_brand(r["plan_name"], named)}</span></span></td>'
                    f'<td data-l="What it is">{plan_chip(g, r)}</td>'
@@ -2280,7 +2328,71 @@ LEGAL_ALTERNATIVES = {r["substance_slug"]: r for r in DATA.get("legal_alternativ
 NO_LEGAL_OPTION = "No legal option for use in people yet"
 
 
-def legal_option_line(p):
+def goal_legal_plan(g):
+    """The goal's legal option for a research-use row with no row in site.legal_alternatives (queue block 58; owner's
+    answer to data task 64, Q2 A, 20 Nov 2026): of the clinic plans the goal page shows (goal_low's plans, priced per
+    month, at an online clinic), a clinic with a paid link first (windows.md), then the lowest monthly price. None: no plan."""
+    if not g:
+        return None
+    subs = (g.get("clinic_table") or {}).get("substances") or []
+    table = clinic_plans(g) or [r for r in PLANS if on_goal(g, r, subs) and r.get("price_monthly") is not None]
+    shown = [r for r in table + [r for p in g["peptides"] for r in option_plans(g, p)]
+             if r.get("price_monthly") is not None and r.get("seller_slug") in CLINIC_PROFILES]
+    return min(shown, key=lambda r: (not has_paid(r["seller_slug"]), float(r["price_monthly"]), r["seller_name"], r["plan_name"])) if shown else None
+
+
+def goal_legal_text(g, placement="option row", button=True):
+    """ "Legal option for <goal>: <plan> from $X/mo at <Seller>" with "Visit <Seller>" and "Paid link" when the clinic has
+    one (queue block 58): the goal's plan (goal_legal_plan), not one for the substance; "" when the goal has none."""
+    gp = goal_legal_plan(g)
+    if not gp:
+        return ""
+    btn = clinic_button(gp["seller_slug"], "", placement=placement) if button and has_paid(gp["seller_slug"]) else ""
+    return (f'Legal option for {escape(g["name"].lower())}: {escape(clean(gp["plan_name"]))} from <span class="num">{usd(gp["price_monthly"])}/mo</span> '
+            f'at {clinic_link(gp["seller_slug"], seller_base(gp["seller_name"]), True)}{btn}')
+
+
+def legal_plan(r):
+    """The plan row (site.plans) a site.legal_alternatives row names, for its current price: the data copies lowest_monthly
+    into legal_alternatives and that copy can lag (block 59 fix, 23 Nov 2026: Hone Health liraglutide $185 there, $160 on
+    the plan). None: no such plan."""
+    return next((x for x in PLANS if x.get("seller_slug") == r.get("seller_slug") and x.get("plan_slug") == r.get("plan_slug")), None)
+
+
+def legal_price(r):
+    """A legal option's monthly price, from its plan row when there is one (the block 54 "from" rule: the cheapest monthly
+    rate, membership included), else the legal_alternatives copy; and the note "on a 12-month plan; $199/mo on the shortest
+    plan" when that rate needs a longer plan (block 59 fix, 23 Nov 2026: HealthRX BPC-157 $129 is its 12-month rate)."""
+    pl = legal_plan(r)
+    if not pl or pl.get("price_monthly") is None:
+        return r.get("lowest_monthly"), ""
+    note = ""
+    if pl.get("price_standard") is not None and pl.get("lowest_commitment_months"):
+        note = (f' on a {int(pl["lowest_commitment_months"])}\u2011month plan; <span class="num">{usd(pl["price_standard"])}/mo</span>'
+                f' on the shortest plan,')
+    return pl["price_monthly"], note
+
+
+def legal_alt_text(rs, label="Legal option", button=True):
+    """One legal option line from site.legal_alternatives rows that share one option (legal_option_line): a clinic plan
+    "<label>: <option> from $X/mo at <Seller>" with "Visit <Seller>" and "Paid link" when the clinic has one (button), a
+    plan priced per order "<label>: <option> at <Seller>, priced per order", an approved drug "<label>: <brand>
+    (<substance>), FDA approved, on prescription"."""
+    r = rs[0]
+    names = [clean(x.get("option_name") or "") for x in rs]
+    name = escape(names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1])
+    if r.get("option_kind") == "fda_approved_drug":
+        return f'{label}: {name} ({escape(r.get("substance_name") or sub_label(r["substance_slug"]))}), FDA approved, on prescription'
+    who = clinic_link(r["seller_slug"], seller_base(r.get("seller_name") or ""), True) if r.get("seller_slug") else ""
+    price, note = legal_price(r)
+    if price is None:
+        return f"{label}: {name} at {who}, priced per order"
+    btn = (clinic_button(r["seller_slug"], "", placement="option row")
+           if button and r.get("has_paid_link") and has_paid(r["seller_slug"]) else "")
+    return f'{label}: {name} from <span class="num">{usd(price)}/mo</span>{note} at {who}{btn}'
+
+
+def legal_option_line(p, g=None):
     """The research-use row's legal option lines (queue block 56, point 2), one per option, the row's substances that share
     one clinic and price on one line ("BPC-157 and TB-500 from $129/mo at HealthRX", one Visit): "Legal option: <option>
     from $X/mo at <Seller>" with "Visit <Seller>" and "Paid link" when the clinic has one; a plan priced per order
@@ -2295,25 +2407,18 @@ def legal_option_line(p):
         if r.get("option_kind") == "fda_approved_drug":
             key = ("drug", r.get("option_name"), s)
         else:
-            key = ("plan", r.get("seller_slug"), r.get("lowest_monthly"))
+            key = ("plan", r.get("seller_slug"), legal_price(r))
         groups.setdefault(key, []).append(r)
-    lines = []
-    for key, rs in groups.items():
-        r = rs[0]
-        names = [clean(x.get("option_name") or "") for x in rs]
-        name = escape(names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1])
-        if key[0] == "drug":
-            lines.append(f'Legal option: {name} ({escape(r.get("substance_name") or sub_label(r["substance_slug"]))}), FDA approved, on prescription')
-            continue
-        who = clinic_link(r["seller_slug"], seller_base(r.get("seller_name") or ""), True) if r.get("seller_slug") else ""
-        if r.get("lowest_monthly") is not None:
-            btn = (clinic_button(r["seller_slug"], "", placement="option row") if r.get("has_paid_link") and has_paid(r["seller_slug"]) else "")
-            lines.append(f'Legal option: {name} from <span class="num">{usd(r["lowest_monthly"])}/mo</span> at {who}{btn}')
-        else:
-            lines.append(f"Legal option: {name} at {who}, priced per order")
+    lines = [legal_alt_text(rs) for rs in groups.values()]
+    gl = goal_legal_text(g) if not lines else ""
+    if gl:
+        lines = [gl]
     if not lines:
         lines = [NO_LEGAL_OPTION]
-    return '<div class="opt-legal-list">' + "".join(f'<p class="small opt-legal">{x}</p>' for x in lines[:3]) + "</div>"
+    def one(x):  # the sentence in one span, its button beside it (the line is a two-column grid, site.css)
+        t, sep, act = x.partition('<span class="pick-act">')
+        return f'<p class="small opt-legal"><span class="opt-legal-t">{t}</span>{sep}{act}</p>'
+    return '<div class="opt-legal-list">' + "".join(one(x) for x in lines[:3]) + "</div>"
 
 
 def research_row(p):
@@ -2344,7 +2449,7 @@ def option_rows(g, lazy=False):
                           '</div><div><span class="opt-lab">How to get it</span>', "</div></div>")
         rows.append(f'<li class="opt"><details class="opt-more"><summary class="opt-sum">{option_picture(p, rp)}<span class="opt-m" aria-hidden="true"></span>{head}</summary>'
                     f'<div class="opt-body">{opt_line(g, p, rp, "p")}{c0}<p class="opt-does">{p["does"]}{refs(p, slug, price=not pad)}</p>'
-                    f'{c1}<p class="opt-status">{status}</p>{c2}<p class="opt-how">{how}{cost}</p>{c3}{"" if lazy else opt_facts(g, p)}</div></details>{opt_action(g, p, rp, lazy, pad)}{legal_option_line(p) if not lazy and research_row(p) else ""}</li>')
+                    f'{c1}<p class="opt-status">{status}</p>{c2}<p class="opt-how">{how}{cost}</p>{c3}{"" if lazy else opt_facts(g, p)}</div></details>{opt_action(g, p, rp, lazy, pad)}{legal_option_line(p, g) if not lazy and research_row(p) else ""}</li>')
     return rows
 
 
@@ -2887,13 +2992,11 @@ if(!window.pcMotion)return;var on=root.querySelectorAll('.step-panel[data-goal="
 gsap.fromTo(on,{opacity:0},{opacity:1,duration:swapS,ease:'power1.out'});
 gsap.fromTo(root.querySelectorAll('.step-panel[data-goal="'+k+'"] .opt'),{opacity:0,y:4},{opacity:1,y:0,duration:swapS,ease:'power1.out',stagger:0.04});}
 // Every goal choice (pin, list, arrow keys, the menu's #goals-<slug>) tells the page: "pc-goal" on document with
-// detail.goal, and html[data-goal] for scripts that start later (owner, 20 Nov 2026, point 6: the seller filter follows).
-// It fires also for the goal already chosen, after the filter's x cleared it (queue block 55, point 6).
+// detail.goal, and html[data-goal] (also set on load, without the event) for scripts that start later (owner, 20 Nov 2026, point 6: the seller filter follows).
+// It fires also for the goal already chosen (after the filter's × cleared it; queue block 55, .handoff/to-w4.md).
 function tell(k){document.documentElement.setAttribute('data-goal',k);document.dispatchEvent(new CustomEvent('pc-goal',{detail:{goal:k}}));}
-tell(cur);
-function pick(k){
-tell(k);
-if(k===cur)return;cur=k;
+document.documentElement.setAttribute('data-goal',cur);
+function pick(k){tell(k);if(k===cur)return;cur=k;
 root.querySelectorAll('.goal-item,.pin').forEach(function(x){var on=x.getAttribute('data-goal')===k;
 if(x.hasAttribute('aria-pressed'))x.setAttribute('aria-pressed',on?'true':'false');x.classList.toggle('on',on);});
 if(fig&&fig.mark)setTimeout(fig.mark);
@@ -2963,10 +3066,6 @@ HOME = f"""
       <div class="flow-hd fh-compare"><span class="step-n" aria-hidden="true">2</span><h2>Compare the options{GOAL_TITLES}</h2><a class="step-legal" href="#legal"><strong>Is it legal today?</strong></a></div>
       <div class="flow-compare">{STEP_COMPARE}</div>
     </div>
-  </div>
-</section>
-<section class="hero-more">
-  <div class="wrap">
     <div class="tip-defs" hidden>{TIP_DEFS}</div>
   </div>
 </section>
@@ -3060,6 +3159,16 @@ HOW = f"""
 <p>Met when our own price crawl saw at least one price per milligram on the seller's site in the last 30 days. A miss means our prices for this seller are older than that, so read them with care.</p>
 <h3>What the score does not tell you</h3>
 <p>A seller with 5 of 5 can still sell a product that is not approved for any use. A seller with 0 of 5 is one where we found none of the five facts, not one where we found five problems; only a missed "No FDA letter" check means we found something against the seller. Read the checks one by one.</p>
+<h2 id="rating">How we rate sellers</h2>
+<p>Every seller page shows one rating at the top, worked out from the checks above; the sellers list, the goal pages and the comparisons show the same one. It is not a safety grade or medical advice.</p>
+<ul>
+<li><span class="chip chip-neutral rating" data-rating="lab">Lab-use only</span>: every research-use shop, also one that meets all five checks. These shops sell for research use only, not for use in people, so none is rated higher. Its page names the legal option for the peptide it lists most, when one exists.</li>
+<li><span class="chip chip-ok rating" data-rating="legit">Legit</span>: an online clinic, a supplement shop or a cosmetics shop that meets every check it is rated on.</li>
+<li><span class="chip chip-info rating" data-rating="gaps">Legit, with gaps</span>: one check missing, or an FDA warning letter the FDA has closed out with a close-out letter.</li>
+<li><span class="chip chip-warn rating" data-rating="caution">Caution</span>: an FDA warning letter without a close-out letter, or two checks or more missing.</li>
+</ul>
+<p>The state registry check never lowers the rating. We do not search every state's registry yet, so a seller we have not found in one is rated on its other checks, and its page says "Not found in a state business registry yet".</p>
+<p>The fresh prices check never counts toward the rating either: it says how recently we saw the seller's prices, not something the seller does. It stays on the seller's list of checks.</p>
 <h2>How a goal page is built</h2>
 <ul>
 <li>When the FDA has approved a treatment for the goal, it is listed first.</li>
@@ -3620,10 +3729,11 @@ def card_slug(key):
     return key.lower().replace(" ", "-")
 
 
-def decide_card(key, name, chips, price, act, pic=""):
-    # Goal page v2 (goal.md): the Best approved card carries the page's ink button, the Cheapest an outline one
-    act = re.sub(r'\bbtn-wait\b', "btn-ink" if key == "Best approved" else "btn-line", act, count=1)
-    shown = {"Best approved": "On prescription"}.get(key, key)  # no "best" outside title and H1 (owner, queue block 35, 20 Nov 2026)
+def decide_card(key, name, chips, price, act, pic="", label=None, ink=False):
+    # Goal page v2 (goal.md): the Best approved card carries the page's ink button, the Cheapest an outline one; the goal
+    # page's first-screen "Peptide" card (`ink`) the same ink button as "Proven alternative" (owner, PR #242, 23 Nov 2026)
+    act = re.sub(r'\bbtn-wait\b', "btn-ink" if ink or key == "Best approved" else "btn-line", act, count=1)
+    shown = label or {"Best approved": "On prescription"}.get(key, key)  # no "best" outside title and H1 (owner, queue block 35, 20 Nov 2026)
     return (f'<li class="panel-line decide-card" data-card="{card_slug(key)}">{pic}<p class="decide-k">{shown}</p><h2>{name}</h2>'
             f'{f"<span class=chips>{chips}</span>" if chips else ""}<p class="decide-price">{price}</p>{act}</li>')
 
@@ -3721,6 +3831,116 @@ def decide_cards(g):
     return f'<ul class="decide">{"".join(cards)}</ul>' if cards else ""
 
 
+# Goal pages, first screen peptide-first (owner chose option B, 21 Nov 2026; queue block 38, wave 1): a lede that answers
+# the search peptide-first, and two cards, "Peptide" and "Proven alternative". Tier 1 text: each lede waits for the owner's
+# ODOBRENO SEO at the PR. The old first two sentences move to "Is it legal today?" (nothing deleted). The second item is the
+# goal's peptide for its card (substance slug or the row's name); None: no peptide card.
+HERO_FIRST = {
+    "hair": ("ghk-cu", "No peptide is FDA approved for hair loss. The peptide with the most evidence is GHK-Cu, a cosmetic copper "
+             "peptide scalp serum, backed by lab studies, not large trials in people. The FDA-approved options are finasteride and "
+             "minoxidil, which are not peptides."),
+    "skin": ("ghk-cu", "No peptide is FDA approved for skin aging. Peptide creams and serums, like GHK-Cu, Matrixyl and Argireline, "
+             "are cosmetics: legal to sell without approval, judged on small studies of their own. The FDA-approved option for fine "
+             "wrinkles is tretinoin, on prescription, which is not a peptide."),
+    "weight-loss": ("semaglutide", "Three peptides are FDA approved for weight management, all on prescription: semaglutide (Wegovy), "
+                    "tirzepatide (Zepbound) and liraglutide (Saxenda). Online clinics also sell compounded copies, cheaper and not "
+                    "checked by the FDA batch by batch. The approved options that are not peptides are pills: orforglipron (Foundayo), "
+                    "naltrexone-bupropion (Contrave) and orlistat (Alli)."),
+    "muscle": ("sermorelin", "No peptide is FDA approved for building muscle. Online clinics prescribe sermorelin, whose approved "
+               "product left the market years ago, and tesamorelin is approved for one use only, belly fat in people with HIV. The "
+               "FDA-approved option is testosterone (TRT), only for men with low testosterone from a medical condition; it is a "
+               "hormone, not a peptide."),
+    "recovery": ("bpc-157", "No peptide is FDA approved for healing or joints. BPC-157 and TB-500 are the peptides sold for it, with "
+                 "animal studies only; in July 2026 the FDA proposed keeping both off the pharmacy compounding list. Since 30 Oct 2026 "
+                 "an HHS policy lets licensed pharmacies compound them under conditions, which is not FDA approval."),
+    "libido": ("bremelanotide", "One peptide is FDA approved for low desire: bremelanotide, sold as Vyleesi, for premenopausal women, "
+               "on prescription. PT-141 and melanotan II sold online are not approved products. For erections, sildenafil and "
+               "tadalafil are FDA-approved pills, and flibanserin (Addyi) is an approved pill for low desire; none of them is a peptide."),
+    "longevity": ("epitalon", "No peptide is FDA approved for longevity or aging. Epitalon and MOTS-c are the peptides sold for it; in "
+                  "July 2026 the FDA proposed keeping both off the pharmacy compounding list, and since 30 Oct 2026 an HHS policy lets "
+                  "licensed pharmacies compound them under conditions. NAD+, sold at clinics as shots and drips, is not a peptide and "
+                  "not FDA approved."),
+    "menopause": (None, "No peptide is FDA approved for menopause symptoms, and none on our lists is sold for them. The FDA-approved "
+                  "options are estradiol, alone or with progesterone, and one non-hormonal pill, fezolinetant (Veozah); none of them "
+                  "is a peptide."),
+    "growth-hormone": ("tesamorelin", "Tesamorelin (Egrifta) is the growth hormone peptide with FDA approval, only to reduce belly fat "
+                       "in adults with HIV and lipodystrophy. CJC-1295, ipamorelin and IGF-1 LR3 sold online are not approved, and "
+                       "sermorelin's approved product left the market years ago, though online clinics prescribe it. Growth hormone "
+                       "itself (somatropin) is FDA approved, mainly for children and adults with growth hormone deficiency."),
+    "sleep": ("dsip", "No peptide is FDA approved for sleep. DSIP (delta sleep-inducing peptide) is the peptide sold for it; its trials "
+              "in people are small and from the 1980s. Its nomination for pharmacy compounding was withdrawn, and the FDA says it lacks "
+              "the safety information to know whether it would cause harm."),
+    "energy": ("mots-c", "No peptide is FDA approved for energy. MOTS-c is the peptide sold for it, tested in animals only; since "
+               "30 Oct 2026 an HHS policy lets licensed pharmacies compound it under conditions, which is not FDA approval. NAD+ and "
+               "sermorelin are sold for energy at clinics without approval for it, and NAD+ is not a peptide."),
+    "testosterone": ("hCG (Pregnyl, Novarel)", "hCG, a peptide hormone sold as Pregnyl and Novarel, is FDA approved for some men whose "
+                     "low testosterone comes from the pituitary. Gonadorelin and kisspeptin-10 sold online to raise testosterone have no "
+                     "approved product on the market. Testosterone itself (TRT) is FDA approved, on prescription, only for men with low "
+                     "testosterone from a medical condition; it is a hormone, not a peptide."),
+}
+
+
+def hero_peptide_card(g, key):
+    """Card 1, "Peptide" (queue block 38): the goal's peptide, its status, then its legal option from data: an approved
+    peptide's clinic plans (its button as today); else a cosmetic product's lowest price and the clinic plan from
+    site.legal_alternatives with its one button ("Visit <clinic>" and "Paid link" when the clinic pays us, else our page);
+    an approved drug with no plan; none: "No legal option for use in people yet" and no button."""
+    p = next((x for x in g["peptides"] if not is_not_peptide(x) and (x.get("substance") == key or x["name"] == key)), None)
+    if not p:
+        return ""
+    rp = row_plan(g, p)
+    if approved_row(p) and rp and rp.get("product_kind") != "compounded":
+        return decide_card("Peptide", p["name"], status_chip(p), f'At online clinics{plan_src(g, rp)}', clinic_open(g, p, rp),
+                           option_picture(p, rp), ink=True)
+    lines, act = [], ""
+    if has_window(p) and window_kind(p) in COSMETIC_KINDS:
+        low, n = window_low(p)
+        if low is not None:
+            lines.append(f'<strong>{cosmetic_word(p).capitalize()} from {usd(low)}</strong> at {plural(n, "shop")}')
+    la = LEGAL_ALTERNATIVES.get(p.get("substance") or "")
+    if la and la.get("option_kind") != "fda_approved_drug" and la.get("lowest_monthly") is not None and la.get("seller_slug"):
+        lines.append(f'On prescription from <strong>{usd(la["lowest_monthly"])}/mo</strong> at '
+                     f'{clinic_link(la["seller_slug"], seller_base(la.get("seller_name") or ""), True)}')
+        act = clinic_button(la["seller_slug"], "See plans", placement="decision card")
+    elif la and la.get("option_kind") == "fda_approved_drug":
+        brand = clean(la.get("option_name") or "")
+        lines.append(f'FDA approved as {escape(brand.title() if brand.isupper() else brand)}, on prescription')
+    if p.get("substance") in PEPTIDE_SLUGS and not act:
+        act = f'<span class="pick-act"><a class="btn btn-wait btn-sm" href="/peptides/{p["substance"]}/">FDA status and sources</a></span>'
+    if approved_row(p) and not lines:  # an approved peptide with no plan in our data (hCG): its own row's text
+        lines.append(no_listing_text(p))
+    elif not (la and (la.get("lowest_monthly") is not None or la.get("option_kind") == "fda_approved_drug")):
+        lines.append(f'<span class="ru-none">{NO_LEGAL_OPTION}</span>')
+        act = ""
+    return decide_card("Peptide", p["name"], status_chip(p), " · ".join(lines), act, option_picture(p, rp), ink=True)
+
+
+def hero_alt_card(g):
+    """Card 2, "Proven alternative" (queue block 38): the FDA-approved option that is not a peptide, the one with the most
+    clinics on its own plan, with the "Not a peptide" pill and today's button."""
+    alts = [p for p in g["peptides"] if approved_row(p) and is_not_peptide(p) and not off_goal(p)]
+    if not alts:
+        return ""
+    def reach(p):
+        rp = row_plan(g, p)
+        return (plan_clinics(g, p, rp) if rp and rp.get("product_kind") != "compounded" else -1)
+    p = max(alts, key=reach)
+    rp = row_plan(g, p)
+    if rp and rp.get("product_kind") != "compounded":
+        return decide_card("Best approved", p["name"], status_chip(p) + np_chip(p), f'At online clinics{plan_src(g, rp)}',
+                           clinic_open(g, p, rp), option_picture(p, rp), label="Proven alternative")
+    on_page = p.get("substance") in PEPTIDE_SLUGS
+    page, label = (f'/peptides/{p["substance"]}/', "FDA status and sources") if on_page else ("/learn/", "Read the guides")
+    return decide_card("Best approved", p["name"], status_chip(p) + np_chip(p), no_listing_text(p),
+                       f'<span class="pick-act"><a class="btn btn-wait btn-sm" href="{page}">{label}</a></span>',
+                       option_picture(p, None), label="Proven alternative")
+
+
+def hero_cards(g):
+    cards = hero_peptide_card(g, HERO_FIRST[g["slug"]][0]) + hero_alt_card(g)
+    return f'<ul class="decide hero-cards">{cards}</ul>' if cards else ""
+
+
 def intro_split(text):
     """The intro's first two sentences for the first screen, the rest for "Is it legal today?" (owner task 3 Nov 2026:
     nothing deleted, only moved)."""
@@ -3744,6 +3964,9 @@ def category_body(g):
     opt_html = grouped_rows(g, option_rows(g))
     instead = approved_instead(g)
     lead, moved = intro_split(g["short_answer"])
+    hero = g["slug"] in HERO_FIRST
+    if hero:  # queue block 38: the new lede on the first screen, the old first sentences move to "Is it legal today?"
+        lead, moved = HERO_FIRST[g["slug"]][1], g["short_answer"].strip()
     subs = {x for p in g["peptides"] for x in subs_of(p)}
     legal, legal_checked = legal_rows(subs) if g.get("legal_section") else ([], "")
     legal_html = f"""
@@ -3762,7 +3985,7 @@ def category_body(g):
   </div>
 </section>{LEGAL_ACC_JS}""" if legal else (f'<section class="section goal-sec"><div class="wrap"><p>{moved}</p></div></section>' if moved else "")
     plans = table_plans(g)
-    cards = decide_cards(g)
+    cards = hero_cards(g) if hero else decide_cards(g)
     own = {f'src-{s["n"]}' for s in g.get("sources", [])}
     srcs += page_sources(opt_html + legal_html + cards, own)
     if plans or goal_plans(g):
@@ -3783,9 +4006,9 @@ def category_body(g):
     <div class="goal-top"><div>
     <h1>{g["h1"]}</h1>
     {author_line(GOAL_CHECKED)}{SOURCE_LINE}
-    <p class="intro">{lead}</p>
+    <p class="intro{" intro-wide" if hero else ""}">{lead}</p>{cards if hero else ""}
     </div><div class="goal-panel goal-c-{g.get("panel", g["slug"])}">{parts.goal_photo(g.get("panel", g["slug"]), 120)}</div></div>
-    {cards}
+    {"" if hero else cards}
   </div>
 </section>
 <section class="goal-sec goal-opts">
@@ -3904,9 +4127,9 @@ def short_answer(r):
     # pages is not shown (owner answer Q4 a, 2 Nov 2026)
     state = STATES.get(r.get("entity_state") or "")
     if shown_company(r) and r.get("entity_evidence") == "registry":
-        out.append(f"Registered company: {clean(r['entity_name'])}{' (' + state + ')' if state else ''}.")
+        out.append(end_dot(f"Registered company: {clean(r['entity_name'])}{' (' + state + ')' if state else ''}"))
     elif shown_company(r) and r.get("entity_evidence") == "fda_letter":
-        out.append(f"Company named in an FDA letter: {clean(r['entity_name'])}.")
+        out.append(end_dot(f"Company named in an FDA letter: {clean(r['entity_name'])}"))
     else:
         out.append("No registered company found.")
     return out
@@ -3926,16 +4149,14 @@ def seller_title(r):
     kept = RULE8.get(f'/sellers/{r["seller_slug"]}/')
     if kept:
         return kept["title"]
-    name, end = seller_name(r), " | Peptide Chooser"
-    if r["seller_slug"] in CLINIC_PROFILES:
-        base = re.sub(r"\s*\(.*\)", "", name).strip()
-        tries = [f"{n} review{w}{end}" for n in dict.fromkeys((name, base))
-                 for w in (": plans, prices and checks", ": plans, prices, checks", ": plans and prices", "")]
-        last = f"{base} review"
-    else:
-        tries = [f"{name} review{w}{end}" for w in (": prices, lab reports, FDA letters", ": prices, lab reports", ": lab reports", "")]
-        last = f"{name} review"
-    return next((t for t in tries if len(t) <= 60), last)
+    # one pattern for every seller page (queue block 39; Sheet rows 569 and 582): the name first, then "review <year>: is it
+    # legit?", the middle words dropped first when the title runs over 60 characters, then the year; the brand stays
+    end, n = " | Peptide Chooser", search_name(r)
+    mid = "Prices, FDA check" if r["seller_slug"] in CLINIC_PROFILES else "Prices, lab reports"
+    # "reviews", as the title rule allows it (ODOBRENO PRAVILA - Karlo - 14. 11. 2026 - legit in seller titles; tools/check.py)
+    tries = [f"{n} reviews {SEO_YEAR}: is it legit? {mid}{end}", f"{n} reviews {SEO_YEAR}: is it legit?{end}",
+             f"{n} reviews {SEO_YEAR}: is it legit?", f"{n} review{end}"]
+    return next((t for t in tries if len(t) <= 60), f"{n} review")
 
 
 # Affiliate clinics people search as "<brand> reviews" and "is <brand> legit" (owner, ODOBRENO SEO - Karlo - 14. 11. 2026 -
@@ -4110,14 +4331,26 @@ def card_chip(k, t, r):
     return f'<span class="chip chip-{"ok" if on else "neutral"} mark-{"yes" if on else "no"}">{state}{shown}</span>'
 
 
+# The state registry never counts toward the rating (rating.py); a missed one says so (owner, 23 Nov 2026)
+NOT_RATED = " \u00b7 not used in the rating"
+
+
+def check_state(k, r):
+    """A check's state in the Background check card: "Met", "Not met", a missed state registry "Not met · not used in the
+    rating"."""
+    # its own line (the state column does not wrap: /sellers/zealthy/ at 1024, tools/check_layout.js)
+    return "Met" if r.get(k) else "Not met" + (NOT_RATED.replace(" \u00b7 ", " \u00b7<br>") if k == RATING.REGISTRY else "")
+
+
 def check_card(r):
     """Background check card (pages.md, Seller; owner task 3 Nov 2026): a summary in the right column, sticky from 900px.
     The seller's checks as one chip each (a shop's five, a clinic's four), the name only: their facts and dates live in the
-    legit section, once."""
-    rows = "".join(f'<li>{card_chip(k, t, r)}<span class="cc-st" aria-hidden="true">{"Met" if r.get(k) else "Not met"}</span></li>' for k, t in seller_checks(r))
+    legit section, once. The count "N of M checks" stands once, in the checks box at the top (owner, ODOBRENO DIZAJN - Karlo -
+    25. 11. 2026 - background check count once)."""
+    rows = "".join(f'<li>{card_chip(k, t, r)}<span class="cc-st" aria-hidden="true">{check_state(k, r)}</span></li>' for k, t in seller_checks(r))
     return f"""
       <div class="board check-card" aria-labelledby="check-h">
-        <div class="check-head"><h2 id="check-h">Background check</h2><p class="check-n"><span class="num-xl">{score_of(r)}</span> <span class="num-unit">of {out_of(r)} checks</span></p></div>
+        <div class="check-head"><h2 id="check-h">Background check</h2></div>
         <ul class="check-chips">{rows}</ul>{CLINIC_LAB_LINE if r["seller_slug"] in CLINIC_PROFILES else ""}
         <div class="rx-foot"><span class="stamp">Checked {nice_date(r["score_checked_on"])}</span><span class="fine">Checks are facts we hold about the seller, not a safety or quality grade.</span></div>
         <p class="check-how"><a href="/how-we-rate/">How we rate</a></p>
@@ -4309,9 +4542,9 @@ def clinic_answer(r):
     elif n:
         out.append(f"{plural(n, 'FDA warning letter')}, the newest on {nice_date(newest_letter(r))}.")
     if shown_company(r) and r.get("entity_evidence") == "registry":
-        out.append(f"Registered company: {clean(r['entity_name'])}.")
+        out.append(end_dot(f"Registered company: {clean(r['entity_name'])}"))
     elif shown_company(r) and r.get("entity_evidence") == "fda_letter":
-        out.append(f"Company named in an FDA letter: {clean(r['entity_name'])}.")
+        out.append(end_dot(f"Company named in an FDA letter: {clean(r['entity_name'])}"))
     else:
         out.append("No registered company found.")
     if BRAND_NOW.get(r["seller_slug"]):
@@ -4410,12 +4643,14 @@ def off_menu_links(r):
     return "".join(f'\n  <p class="small seller-note">Compared with other clinics: <a href="/{g["slug"]}/">{g["label"]}</a>.</p>' for g in goals)
 
 
-LEGIT_CLOSE = "These are the facts we hold; we do not call any seller legit or safe, and we never link to the shop."
+# the closing sentence under the checks (queue block 59, point 3): "we do not call any seller legit or safe" went when the
+# rating came; the link sentence stays where it was (owner decision C1, 3 Nov 2026)
+RATING_CLOSE = "The rating at the top of this page comes from these facts. We never link to the shop."
 # a clinic is not a research-use shop: no link until a paid one exists, and then it is marked (owner UX audit, 3 Nov 2026)
-LEGIT_CLOSE_CLINIC = ("These are the facts we hold; we do not call any seller legit or safe. We do not link to the clinic "
-                      "until it has a paid link, and we say so when it does.")
+RATING_CLOSE_CLINIC = ("The rating at the top of this page comes from these facts. We do not link to the clinic "
+                       "until it has a paid link, and we say so when it does.")
 # a clinic with a paid link: the no-link sentence goes and nothing replaces it; "Paid link" under its button says it (owner, 5 Nov 2026)
-LEGIT_CLOSE_PAID = "These are the facts we hold; we do not call any seller legit or safe."
+RATING_CLOSE_PAID = "The rating at the top of this page comes from these facts."
 
 
 def legit_heading(r):
@@ -4556,7 +4791,7 @@ def legit_section(r):
 <section class="seller-sec legit" id="legit" aria-labelledby="legit-h">
   <h2 id="legit-h">{legit_heading(r)}</h2>
   <ul class="check-list legit-list">{items}</ul>{legit_more(r)}
-  <p class="small legit-close">{(LEGIT_CLOSE_PAID if r.get("paid_url") else LEGIT_CLOSE_CLINIC) if is_clinic(r) else LEGIT_CLOSE}</p>
+  <p class="small legit-close">{(RATING_CLOSE_PAID if r.get("paid_url") else RATING_CLOSE_CLINIC) if is_clinic(r) else RATING_CLOSE}</p>
 </section>"""
 
 
@@ -4633,6 +4868,8 @@ def seller_action(r):
     return f'<a class="btn btn-line" href="/compare/?a=s.{r["seller_slug"]}"{ev("compare_pick", kind="seller")}>Compare with another shop</a>'
 
 
+
+
 def seller_page(r):
     clinic = r["seller_slug"] in CLINIC_PROFILES
     answer = " ".join(clinic_answer(r) if clinic else short_answer(r))
@@ -4650,15 +4887,13 @@ def seller_page(r):
     <div class="seller-head">
       <div class="seller-id">
         {parts.tile(r["seller_slug"], seller_base(seller_name(r)), 72, shop=not clinic, seller=r)}
-        <div class="seller-id-text">
         <h1>{search_name(r)} review</h1>
-        <p class="seller-kind"><span class="chip chip-{"info" if clinic else "neutral"}">{kind_words(r)[1]}</span></p>
-        {author_line(checked) if checked else ""}
-        <p class="small seller-meta">{meta}</p>{not_in_line(r["seller_slug"], "p")}
+        <div class="seller-id-text">
+        <div class="seller-line"><p class="seller-kind"><span class="chip chip-{"info" if clinic else "neutral"}">{kind_words(r)[1]}</span></p>{author_line(checked) if checked else ""}<p class="small seller-meta"{' role="tooltip"' if checked else ""}>{meta}</p></div>{not_in_line(r["seller_slug"], "p")}
         <p class="intro seller-answer">{answer}</p>
         </div>
       </div>
-      <div class="seller-score"><p class="check-n"><span class="num-xl">{score_of(r)}</span> <span class="num-unit">of {out_of(r)} checks</span></p>{score_bar(r)}{missing_line(r)}{seller_action(r)}</div>
+      <div class="seller-score">{rating_block(r)}<p class="check-n"><span class="num-xl">{score_of(r)}</span> <span class="num-unit">of {out_of(r)} checks</span></p>{score_bar(r)}{missing_line(r, page=True)}{seller_action(r)}</div>
     </div>
   </div>
 </section>
@@ -4871,13 +5106,16 @@ def check_bar(r):
     Sellers), each spoken."""
     marks = "".join(f'<span class="chip chip-{"ok" if r.get(k) else "neutral"} mark-{"yes" if r.get(k) else "no"}">'
                     f'<span class="vh">{t}: {"yes" if r.get(k) else "no"}</span></span>' for k, t in seller_checks(r))
-    return f'<span class="num">{score_of(r)} of {out_of(r)}</span><span class="check-bar">{marks}</span>{missing_line(r)}'
+    # the chip on its own line, so the narrow checks column of /sellers/ keeps its width (Visit stays in view at 1440)
+    chip = rating_chip(r)
+    chip = f'<span class="sub">{chip}</span>' if chip else ""
+    return f'{chip}<span class="num">{score_of(r)} of {out_of(r)}</span><span class="check-bar">{marks}</span>{missing_line(r)}'
 
 
 MISSING_NAME = {"score_registered_company": "State registry"}
 
 
-def missing_line(r):
+def missing_line(r, page=False):
     """ "Missing: <check>" under an "x of y" (queue block 55, point 7; ODOBRENO DIZAJN + SEO + PRAVILA - Karlo - 20.11.2026),
     the second line of the same cell: one check by name; two or more as "Missing: N checks", their names in the HTML
     in the HTML (a title on hover, spoken). Nothing when every check is met or the seller has no score."""
@@ -4889,15 +5127,74 @@ def missing_line(r):
         on = newest_letter(r)
         letter = f'<span class="sub missing">FDA letter{", " + nice_date(on[:10]) if on else ""}</span>'
     # short names, so the line stays narrow in the /sellers/ table (owner: no overflow at 1440)
-    miss = [MISSING_NAME.get(k, t) for k, t in seller_checks(r) if not r.get(k) and k != "score_no_fda_letter"]
+    # on the seller page a missed state registry adds "· not used in the rating" (owner, 23 Nov 2026); lists stay short
+    # (its own line, so the score box keeps its width: /sellers/zealthy/ at 1024, tools/check_layout.js)
+    miss = [MISSING_NAME.get(k, t) + (NOT_RATED.replace(" \u00b7 ", " \u00b7<br>") if page and k == RATING.REGISTRY else "")
+            for k, t in seller_checks(r) if not r.get(k) and k != "score_no_fda_letter"]
     if not miss:
         return letter
     if len(miss) == 1:
         return letter + f'<span class="sub missing">Missing: {miss[0]}</span>'
     # the names on hover (title) and for screen readers; a tap target waits for book part 2f (a <details> summary is
     # under 44px without its CSS, tools/check_layout.js)
-    return letter + (f'<span class="sub missing" title="{", ".join(miss)}">Missing: {len(miss)} checks'
-            f'<span class="vh">: {", ".join(miss)}</span></span>')
+    names = ", ".join(x.replace("<br>", " ") for x in miss)
+    return letter + (f'<span class="sub missing" title="{names}">Missing: {len(miss)} checks'
+            f'<span class="vh">: {names}</span></span>')
+
+
+def shop_top_substance(r):
+    """A research-use shop's most-listed substance (site.seller_substances.listing_count; ties: the name A to Z), for its
+    legal option (owner, block 59 Q2 B, 22 Nov 2026). None: no listings."""
+    rows = [x for x in SELLER_SUBS.get(r["seller_slug"], []) if x.get("substance_slug")]
+    if not rows:
+        return None
+    return min(rows, key=lambda x: (-(x.get("listing_count") or 0), sub_label(x["substance_slug"]).lower()))["substance_slug"]
+
+
+def shop_legal_line(r):
+    """The legal option on a research-use shop's page (owner, block 59 Q2 B, 22 Nov 2026): the site.legal_alternatives row
+    of its most-listed substance, "Legal option: <substance> on prescription at <clinic>, from $X/mo", no button (tools/check.py, paid rule: no green
+    button on a research-use shop's page; the clinic's name opens our page on it). "": that substance has none."""
+    s = shop_top_substance(r)
+    alt = LEGAL_ALTERNATIVES.get(s) if s else None
+    if not alt:
+        return ""
+    if alt.get("option_kind") == "fda_approved_drug":
+        return legal_alt_text([alt], button=False)
+    # owner's words, 23 Nov 2026: "Legal option: <substance> on prescription at <clinic>, from $X/mo on a 12-month plan
+    # ($Y/mo month to month)"; one price only: "..., from $X/mo"
+    sub = escape(alt.get("substance_name") or sub_label(s))
+    who = clinic_link(alt["seller_slug"], seller_base(alt.get("seller_name") or ""), True) if alt.get("seller_slug") else ""
+    head = f"Legal option: {sub} on prescription at {who}"
+    pl = legal_plan(alt)
+    price = pl.get("price_monthly") if pl else alt.get("lowest_monthly")
+    if price is None:
+        return f"{head}, priced per order"
+    num = lambda x: f'<span class="num">{usd(x)}/mo</span>'
+    if pl and pl.get("price_standard") is not None and pl.get("lowest_commitment_months"):
+        return (f'{head}, from {num(price)} on a {int(pl["lowest_commitment_months"])}\u2011month plan '
+                f'({num(pl["price_standard"])} month to month)')
+    return f"{head}, from {num(price)}"
+
+
+def rating_block(r):
+    """The rating at the top of a seller page (queue block 59, point 2): the chip, the one-line reason, "Checked <date>",
+    "Not a safety grade or medical advice" and the link to /how-we-rate/#rating. A research-use shop adds its checks
+    count and the legal option for its most-listed substance (shop_legal_line)."""
+    x = seller_rating(r)
+    if not x:
+        return ""
+    why = x["reason"] + "".join(f" {n}." for n in x["notes"])
+    extra = ""
+    if x["key"] == "lab":
+        why += f" {score_of(r)} of {out_of(r)} checks met."
+        gl = shop_legal_line(r)
+        extra = f'<p class="small opt-legal">{gl}</p>' if gl else ""
+    # Seller head D (wave1.md; ODOBRENO DIZAJN - Karlo - 25. 11. 2026 - seller head D): the block sits in the checks box;
+    # the note is the chip's Tooltip, kept in the HTML; the author line on the left carries the date
+    return (f'<div class="seller-rating"><p class="seller-kind">Is {search_name(r)} legit? {rating_chip(r)}</p>'
+            f'<p class="small rating-note" role="tooltip">Not a safety grade or medical advice. <a href="/how-we-rate/#rating">How we rate</a></p>'
+            f'<p class="small rating-why">{why}</p>{extra}</div>')
 
 
 ACT_TH = '<th scope="col"><span class="vh">Our page</span></th>'
@@ -5009,6 +5306,11 @@ if PROFILES:
 # /search-index.json holds one entry per page, substance with a database status and seller; the header field and /search/
 # filter it in the page. /compare/ puts two clinic plans or two sellers side by side from data embedded in the page.
 NOINDEX = {"/search/"}
+# T4 (queue block 60, owner 22 Nov 2026, wave 1 quality fix after the core update): every comparison of two sellers
+# (/compare/<seller>-vs-<seller>/) carries noindex,follow and leaves sitemap.xml and llms.txt; the page stays live, linked and
+# in the site search. False puts them back in Google's index.
+T4_NOINDEX = True
+NOINDEX_FOLLOW = set()
 # a comparison before a guide of the same name (owner UX audit, 3 Nov 2026: "BPC-157 vs TB-500" listed twice alike)
 TYPE_ORDER = {"Goal": 0, "Peptide": 1, "Seller": 2, "Clinic": 3, "Comparison": 4, "Guide": 5, "Page": 6}
 
@@ -6636,7 +6938,7 @@ def write_sitemaps():
             prev = {}
     marks, files = {}, {t: [] for t in SITEMAP_TYPES}
     for path, out, *_ in PAGES:
-        if path in NOINDEX or path in CANON:
+        if path in NOINDEX or path in NOINDEX_FOLLOW or path in CANON:
             continue
         h = visible_print((DIST / out).read_text(encoding="utf-8"))
         old = prev.get(path) or {}
@@ -6657,14 +6959,14 @@ def write_sitemaps():
 
 def live_paths():
     """The paths already published: the live sitemap the deploy fetches into LIVE_SITEMAP, else the last build's
-    dist/sitemap.xml (read before dist is cleared), else none."""
+    dist/sitemap.xml (read before dist is cleared), else none; plus every page of the live pages.json (published_paths)."""
     for f in (os.environ.get("LIVE_SITEMAP"), DIST / "sitemap.xml"):
         if f and Path(f).is_file():
             # the sitemap index (task 23): the last build's own files; the deploy's live copy is flat (tools/live_sitemap.py)
             files = [Path(f)] + (sorted(DIST.glob("sitemap-*.xml")) if Path(f) == DIST / "sitemap.xml" else [])
             text = "".join(x.read_text(encoding="utf-8") for x in files)
-            return {x for x in re.findall(re.escape(SITE) + r"(/[^<]*)</loc>", text) if not x.endswith(".xml")}
-    return set()
+            return {x for x in re.findall(re.escape(SITE) + r"(/[^<]*)</loc>", text) if not x.endswith(".xml")} | _PUBLISHED
+    return set(_PUBLISHED)
 
 
 LIVE_PATHS = live_paths()
@@ -7084,7 +7386,7 @@ def cmp_clinic_cells(c, subs, other=None):
     return [cmp_form_cell(c, other, s) for s in subs] + [
         "Not known" if fee is None else "None, all-in" if float(fee) == 0 else f"{usd(fee)}/mo, included",
         f'<a class="chip chip-warn chip-link" href="{letter_href(p["seller_slug"])}">FDA letter {nice_date(last)}</a>' if n and last else "None",
-        f'<span class="score"><span class="score-n"><span class="num">{score_of(p)}</span> of {out_of(p)} checks</span>'
+        f'{rating_chip(p)}<span class="score"><span class="score-n"><span class="num">{score_of(p)}</span> of {out_of(p)} checks</span>'
         f'<span class="score-marks">{marks}</span></span>',
         company,
         nice_date(max(r["last_seen"] for r in plans)),
@@ -7214,6 +7516,8 @@ if CLINIC_PROFILES and HAS_COMPARE:
         _t, _d, _body = cmp_clinic_page(_a, _b, _subs)
         _w = len(clinic_plan_rows(PROFILES[_a])) + len(clinic_plan_rows(PROFILES[_b]))
         _p = cmp_path(_a, _b, clinic=True)
+        if T4_NOINDEX:
+            NOINDEX_FOLLOW.add(_p)
         CMP_PAGES.append((_p, f"{cmp_clinic_name(_a)} vs {cmp_clinic_name(_b)}", "clinic", _w, _a, _b))
         PAGES.append((_p, _p.strip("/") + "/index.html", _t, _d, _body, "",
                       [("/compare/", "Compare any two"), (_p, f"{cmp_clinic_name(_a)} vs {cmp_clinic_name(_b)}")]))
@@ -7347,7 +7651,7 @@ def llms_sections():
     goal_paths = {goal_href(g) for g in ALL_GOALS if g.get("page")}
     groups = {"Home and goals": [], **{name: [] for _, name in LLMS_SECTIONS}, "About the site": []}
     for p, _, t, d, *_ in PAGES:
-        if p in NOINDEX or p in CANON:
+        if p in NOINDEX or p in NOINDEX_FOLLOW or p in CANON:
             continue
         name = ("Home and goals" if p in goal_paths or p == "/" else
                 next((n for pre, n in LLMS_SECTIONS if p.startswith(pre)), "About the site"))
