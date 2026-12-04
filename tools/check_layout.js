@@ -88,15 +88,20 @@ function pages(dir, base = '') {
             const tb = t.getBoundingClientRect();
             // a photo or a box (checks box, Where to get it, the group pad) in a column beside the text or one of its parents
             let beside = false;
-            for (let a = t; a && a !== wrap && !beside; a = a.parentElement) {
+            for (let a = t; a && a.parentElement && a !== wrap && !beside; a = a.parentElement) {  // A5 (release R1b): stops at the top when the text is not inside .wrap
               const ab = a.getBoundingClientRect();
               for (const x of a.parentElement.children) {
                 if (x === a) continue;
                 const b = x.getBoundingClientRect();
-                if (b.width > 80 && b.left >= ab.right - 1 && b.top < ab.bottom && b.bottom > ab.top) { beside = true; break; }
+                // CH15 (release R1b, owner Q6 B, 4 Dec 2026): a box on either side (the layer puts its pictures on the left)
+                if (b.width > 80 && (b.left >= ab.right - 1 || b.right <= ab.left + 1) && b.top < ab.bottom && b.bottom > ab.top) { beside = true; break; }
               }
             }
-            if (!beside && tb.width < 0.9 * W) top = `${t.tagName.toLowerCase()}.${[...t.classList].join('.')} "${t.textContent.trim().slice(0, 40)}" is ${Math.round(tb.width)}px of ${Math.round(W)}px`;
+            // CH15: or 90% of its own reading column, the nearest box up to .wrap (itself included) with a max-width
+            // (the layer's guide, About and FAQ columns of 760px, a section head of 880px)
+            let col = W;
+            for (let a = t; a && a !== wrap; a = a.parentElement) { if (getComputedStyle(a).maxWidth !== 'none') { col = Math.min(W, a.getBoundingClientRect().width); break; } }
+            if (!beside && tb.width < 0.9 * col) top = `${t.tagName.toLowerCase()}.${[...t.classList].join('.')} "${t.textContent.trim().slice(0, 40)}" is ${Math.round(tb.width)}px of ${Math.round(W)}px`;
           }
         }
         return { sw, iw, outside, which, widest, top };
@@ -128,13 +133,16 @@ function pages(dir, base = '') {
       const tag = `${w}px header card ${i + 1}`;
       if (!r.open) problems.push(`${tag}: does not open`);
       if (r.sw > r.iw) problems.push(`${tag}: page scrolls sideways`);
-      if (r.left < r.L - 1 || r.right > r.R - 24 + 1) problems.push(`${tag}: outside the container (${Math.round(r.left)} to ${Math.round(r.right)})`);
-      if (w >= 1440) { (cardW[i] = cardW[i] || new Set()).add(r.width); }
+      // CH16 (release R1b, owner Q6 B, 4 Dec 2026): the layer's mega menu card spans the container; it may not leave it
+      // CH16b: from 1920px the layer's card is 1216px, a little wider than the 1132px container, centred in the window
+      const wide = w >= 1920 && r.width <= 1216 && Math.abs((r.left + r.right) / 2 - r.iw / 2) <= 2;
+      if (!wide && (r.left < r.L - 1 || r.right > r.R + 1)) problems.push(`${tag}: outside the container (${Math.round(r.left)} to ${Math.round(r.right)})`);
+      if (w >= 1920) { (cardW[i] = cardW[i] || new Set()).add(r.width); }  // CH16b: one width from 1920px up (1440 is the 1132px container)
       await page.keyboard.press('Escape');
     }
     await page.close();
   }
-  for (const [i, s] of Object.entries(cardW)) if (s.size > 1) problems.push(`header card ${+i + 1}: width changes from 1440px up (${[...s].join(', ')})`);
+  for (const [i, s] of Object.entries(cardW)) if (s.size > 1) problems.push(`header card ${+i + 1}: width changes from 1920px up (${[...s].join(', ')})`);
   // /sellers/ shops tab (pages.md, Sellers; owner task w2, 3 Nov 2026): the clinics tab is the default the loop above
   // measured; the shops tab opens from the hash
   if (list.includes('/sellers/')) for (const w of WIDTHS) {

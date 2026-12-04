@@ -949,7 +949,7 @@ def check_parts(P):
                 if v not in subs:
                     errs.append(f"{name}: the substance filter offers {v}, which no row carries")
             for s in re.findall(r"/sellers/([^\"'/#]+)/", "".join(re.findall(r"<script>(.*?)</script>", html, re.S))):
-                if s not in built:
+                if s not in built and f"sellers/{s}/index.html" not in _lists:  # CH1c: or one of the list pages (owner Q8 B)
                     errs.append(f"{name}: a script names /sellers/{s}/, which is not in the build")
             opts = set(sub_vals)
             for pn in (n for n in P if n.startswith("peptides/")):

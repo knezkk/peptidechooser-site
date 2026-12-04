@@ -301,6 +301,20 @@ def main():
         die(f"title fix for {k} found nothing to fix")
     for k in set(DESC_PAGE) - used_desc:
         die(f"description fix for {k} found nothing to fix")
+    # 12. /sellers/#type=shops (old links, check_layout.js): the shops are on their own list page now; the hub sends the
+    #     hash there before it draws (owner Q8 B keeps the two list pages)
+    if "/sellers/" in pages and "/sellers/research-peptide-companies/" in pages:
+        s = pages["/sellers/"][1]
+        js = '<script>if(/(^#|&)type=shops/.test(location.hash))location.replace("/sellers/research-peptide-companies/"+location.hash);</script>'
+        if js not in s:
+            pages["/sellers/"][1] = s.replace("</title>", "</title>" + js, 1)
+            note("/sellers/", "script", "(none)", "#type=shops opens /sellers/research-peptide-companies/")
+        # on the shops list page the shops section is the open one (the hub's copied tab script would close it)
+        r = pages["/sellers/research-peptide-companies/"][1]
+        keep = ('<script>(function(){var s=document.getElementById("shops");if(!s)return;s.hidden=false;'
+                'new MutationObserver(function(){if(s.hidden)s.hidden=false;}).observe(s,{attributes:true,attributeFilter:["hidden"]});})();</script>')
+        if keep not in r:
+            pages["/sellers/research-peptide-companies/"][1] = r.replace("</body>", keep + "\n</body>", 1)
     # 5. the query-string tools
     for page in ("/compare/clinics/vs/", "/compare/peptides/vs/"):
         if page not in pages:

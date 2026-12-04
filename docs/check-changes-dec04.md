@@ -31,6 +31,16 @@ Two kinds of change:
 | CH12 | check-parts, header nav | a nav link never points at a section of Home | the header may link into Home's quiz (`/#quiz`, `/?goal=<goal>#quiz`), which Home's script builds |
 | CH13 | check-parts, /fda-warning-letters/ | the letters are table rows with date, company, subject and the nofollow fda.gov letter; every "Closed by FDA" is a dated chip link | the layer's letter cards carry the same four; a "Closed by FDA" label (not a filter button, not the words quoted in a FAQ answer) carries its date and fda.gov link |
 | CH14 | check-parts, /how-we-rate/ | the sentence "a clinic is checked on four facts, not five" | or the layer's "We check every shop on five facts and every online clinic on four" |
+| CH1c | check-parts, /sellers/ scripts | a script on /sellers/ names only seller pages that are built | or one of the two list pages (the hub sends `#type=shops` to `/sellers/research-peptide-companies/`) |
+| A5 | check_layout.js, top text | (crashed when the first text is not inside `.wrap`) | the walk up stops at the top of the page |
+| CH15 | check_layout.js, top text | from 1440px the first text under the H1 fills 90% of the content width, unless a box stands to its right | 90% of its own reading column (the nearest box up to `.wrap` with a max-width: the layer's 760px guide, About and FAQ columns, an 880px section head), and a box on either side counts (the layer's peptide picture stands on the left) |
+| CH16 | check_layout.js, header cards | each open category card stays 24px clear of the container's right edge; one width from 1440px up | inside the container; from 1920px the layer's card is 1216px, centred in the window, one width from 1920px up |
+
+Layout fixed on the pages, not in the checks (owner Q2 A), in `tools/preview_layer/release.css` (phones only): every control
+at least 44px tall and no text under 13px (one rule per element kind found on all pages at 390px), rows that scrolled sideways
+wrap (About and legal side menus, guide contents, /learn/ topics, list views, the sellers switch), the contact card's email
+breaks, the swap button 44px. Pack test ctest C6 ("no counts like 56 online clinics" on /sellers/) fails twice on purpose:
+the count line is live on main (owner Q3 A) and check-parts asks for it (CH9).
 
 Not changed, and kept on the pages although they differ from the approved localhost (CLAUDE.md rules that never bend,
 or live rules the release must not undo):

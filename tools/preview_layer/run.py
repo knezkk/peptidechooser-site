@@ -98,6 +98,15 @@ def copy_assets(w, dist):
             shutil.copy2(f, os.path.join(a, dst))
     for f in ("apple-touch-icon.png", "icon-512.png"):
         shutil.copy2(os.path.join(w, "gen", f), a)
+    # release R1b (owner's decisions on w4's open items, 4 Dec 2026): release.css after preview.css, and the footer
+    # mark's right circle in clinic blue (no yellow in the interface)
+    with open(os.path.join(a, "preview.css"), "a", encoding="utf-8") as f:
+        f.write("\n" + open(os.path.join(w, "release.css"), encoding="utf-8").read())
+    logo = os.path.join(a, "logo-dark.svg")
+    t = open(logo, encoding="utf-8").read()
+    if 'fill="#ffe066"' not in t:
+        die("logo-dark.svg: the yellow circle to recolour is not there")
+    open(logo, "w", encoding="utf-8").write(t.replace('fill="#ffe066"', 'fill="#0b5cad"'))
 
 
 KEEP = {}      # page -> its last content while it was a built page (not a redirect stub)
