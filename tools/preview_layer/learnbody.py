@@ -45,4 +45,6 @@ for slug, m in by.items():
             if k not in used: print('MISS', slug, k[:70]); MISSED.append((slug, k))
     open(f, 'w', encoding='utf-8').write(s)
 print('learn body paragraphs rewritten:', done, 'missed:', miss, 'faq schema answers synced:', ld[0])
-if MISSED: sys.exit('learnbody: %d approved paragraphs found no paragraph on the page (listed above)' % len(MISSED))
+# CH47 (owner Q2 A, ODOBRENO PRAVILA - Karlo - 5. 12. 2026): when the data changes a paragraph so an approved rewrite no longer
+# matches (a new clinic plan, a new count), the page keeps the build's own sentence from data; listed here and in the run log, no stop
+if MISSED: print('learnbody: %d approved paragraphs no longer match the data; the build\'s own sentence stays (listed above as MISS)' % len(MISSED))

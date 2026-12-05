@@ -15,7 +15,7 @@ The scripts run from a scratch copy of this folder, so a script that rewrites on
 _peps.json) never touches the repo. Data snapshots: data_snapshots.py (w2, block D1) runs first when it exists;
 until then the pack's frozen JSON is used.
 """
-import glob, json, os, re, shutil, subprocess, sys, tempfile
+import hashlib, glob, json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SNAPSHOT = False
@@ -203,6 +203,15 @@ def loadfix(dist):
             if not m:
                 die("loadfix: home has no preview.js tag")
             t = t[:m.start()] + BOOT + t[m.end():]
+            # Q3 A (owner, 5 Dec 2026): the sellers' check list (window.PV_CHECKS, grows with the data) moves into its own file, so
+            # home stays under 64 KB; defer runs it before "load", so it is there before preview.js starts. Nothing on the page changes.
+            ck = re.search(r'<script>window\.PV_CHECKS=.*?;</script>\n?', t)
+            if not ck:
+                die("loadfix: home has no PV_CHECKS script")
+            body = ck.group(0)[len("<script>"):].rstrip("\n")[:-len("</script>")]
+            open(os.path.join(dist, "assets", "pv-checks.js"), "w", encoding="utf-8").write(body + "\n")
+            v = hashlib.sha1(body.encode()).hexdigest()[:8]
+            t = t[:ck.start()] + f'<script src="/assets/pv-checks.js?v={v}" defer></script>\n' + t[ck.end():]
             n["hero"] += 1
         if t != s:
             open(p, "w", encoding="utf-8").write(t)
