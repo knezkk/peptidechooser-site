@@ -4160,23 +4160,12 @@ def seller_title(r):
 
 
 # Affiliate clinics people search as "<brand> reviews" and "is <brand> legit" (owner, ODOBRENO SEO - Karlo - 14. 11. 2026 -
-# block 30): the title "<Name> reviews <year>: is it legit? Prices and FDA checks" and the approved description per clinic.
-# Each description is fixed words with the facts filled in from data at build time; a missing fact or a text over 160
-# characters falls back to clinic_description. tools/check.py allows "legit" in these titles (w1 block 9).
-# Title only, no new description (ODOBRENO SEO - Karlo - 14. 11. 2026 - block 30: "Shed (formerly ShedRx) reviews 2026:
-# is it legit?" once the database carries the name, done in PR #203).
+# block 30): the title "<Name> reviews <year>: is it legit? Prices and FDA checks". Their description is clinic_description,
+# like every clinic's since the Q4 copy review (6 Dec 2026). tools/check.py allows "legit" in these titles (w1 block 9).
+# Title only (ODOBRENO SEO - Karlo - 14. 11. 2026 - block 30: "Shed (formerly ShedRx) reviews 2026: is it legit?" once the
+# database carries the name, done in PR #203).
 REVIEW_TITLE_ONLY = {"shedrx"}
-REVIEW_DESC = {
-    "wellmedr": "{name} prescribes {subs} online. {letter}; {checks} of our checks met. See its plans and every check.",
-    "direct-meds": "{name} prescribes {subs} online: {plans}. {letter}. See the plans and our {out} checks.",
-    "coreage-rx": "{name} prescribes {subs} online: {plans}. {letter}; {checks} of our checks met. See every plan and check.",
-    "embody": "{name} prescribes {subs} online: {plans}. {letter}; {checks} of our checks met. See the plans and checks.",
-    "wisp": "{name} prescribes {subs} online: {plans}. {letter}; {checks} of our checks met. See the plan, the care fee and every check.",
-    "bmimd": "{name} prescribes {subs} online: {plans}. {letter}; {checks} of our checks met. See every plan and what we could not check.",
-    "curex": "{name} prescribes {subs} online: {plans}, {care}. {letter}; {checks} of our checks met. See the details.",
-    "peter-md": "{name} prescribes {subs} online: {plans}. {letter}; {checks} of our checks met. See every plan and what we could not check.",
-    "skinnyrx": "{name} prescribes {subs} online: {plans}, {care}. {letter}; {checks} of our checks met.",
-}
+REVIEW_DESC = {"wellmedr", "direct-meds", "coreage-rx", "embody", "wisp", "bmimd", "curex", "peter-md", "skinnyrx"}
 # The clinic's own new brand, said once in its short answer (owner, block 30). Empty since the database carries the new
 # name itself ("welludr (formerly WellMedr)", 18 Nov 2026), which would say it twice.
 BRAND_NOW = {}
@@ -4190,57 +4179,63 @@ def search_name(r):
     return SEARCH_NAME.get(r["seller_slug"]) or seller_base(seller_name(r))
 
 
-def review_description(r):
-    t = REVIEW_DESC.get(r["seller_slug"])
-    plans = clinic_plan_rows(r)
-    if not t or not plans or not r.get("score_checked_on") or r.get("fda_letter_count") is None:
-        return None
-    subs = sorted({sub_label(p["substance_slug"]).lower() for p in plans if p["substance_slug"]})
-    if not subs:
-        return None
-    n = r["fda_letter_count"]
-    fee = plans[0].get("membership_fee_monthly")
-    d = t.format(
-        name=seller_name(r),
-        subs=and_list(subs) if len(subs) <= 2 else f"{len(subs)} medicines",
-        plans=(f"1 plan at {usd(plans[0]['price_monthly'])}/mo" if len(plans) == 1
-               else f"{len(plans)} plans from {usd(plans[0]['price_monthly'])}/mo"),
-        care="care fee not known" if fee is None else "no care fee" if float(fee) == 0 else f"{usd(fee)}/mo care included",
-        letter=("No FDA warning letter" if not n else f"1 FDA warning letter ({nice_date(newest_letter(r))})" if n == 1
-                else f"{n} FDA warning letters (newest {nice_date(newest_letter(r))})"),
-        checks=f"{score_of(r)} of {out_of(r)}", out=out_of(r))
-    return d if len(d) <= 160 else None
+def generic_name(label):
+    """A medicine as a sentence writes it: a generic name in lowercase ("semaglutide"), a name with its own capitals as it
+    is ("NAD+", "GHK-Cu", "MOTS-c"), without the label's bracket ("Sildenafil (Viagra)" is "sildenafil")."""
+    label = re.sub(r"\s*\(.*\)$", "", label)
+    return label.lower() if label[:1].isupper() and label[1:] == label[1:].lower() and label[1:].isalpha() else label
+
+
+def clinic_fact(r):
+    """The one fact that should change a reader's decision (Q4 copy review, 6 Dec 2026): the first missing check in this
+    order, an FDA warning letter, the legal pages, the state registry, fresh prices; "" when every check is met."""
+    if not r.get("score_no_fda_letter"):
+        letters = RATING_LETTERS.get(r["seller_slug"], [])
+        n = r.get("fda_letter_count") or len(letters) or 1
+        on = newest_letter(r)
+        closed = bool(letters) and all(x.get("closed_on") for x in letters)
+        said = (f"an FDA warning letter{' on ' + nice_date(on) if on else ''}" if n == 1
+                else f"{n} FDA warning letters{', the newest ' + nice_date(on) if on else ''}")
+        return said + (", closed out" if closed else "")
+    if not r.get("score_legal_pages"):
+        state, _ = legal_state(r)
+        if state == "Not met":
+            pages = [t for k, t in (("terms", "terms"), ("privacy", "privacy"), ("refund", "refund")) if not r.get(f"{k}_seen")]
+            return f"no {and_list(pages).replace(' and ', ' or ')} page found" if pages else "legal pages not found"
+        return "we could not check its legal pages" if state == "Could not check" else "legal pages not checked yet"
+    if not r.get("score_registered_company"):
+        return "not found in a state registry"
+    if not r.get("score_fresh_prices"):
+        return "no price seen in the last 30 days"
+    return ""
+
+
+DESC_MAX = 155  # Google cuts a longer description (Q4 copy review, 6 Dec 2026; seo-page-work 3)
 
 
 def clinic_description(r):
-    """Clinic meta description (owner task 2 Nov 2026: 150 to 160 characters), from data. Facts in a fixed order (the
-    clinic and every medicine it prescribes, the lowest monthly price with its care fee, the FDA letters, the check date,
-    the tracking date); the first version from 150 to 160 characters wins, trying the clinic's short name and "N medicines"
-    before dropping facts from the end. Never a partial list of medicines."""
-    rd = review_description(r)
-    if rd:
-        return rd
-    plans, base = clinic_plan_rows(r), seller_base(seller_name(r))
-    subs = sorted({sub_label(p["substance_slug"]) for p in plans if p["substance_slug"]}, key=str.lower)
-    n = r.get("fda_letter_count") or 0
-    letters = "No FDA warning letter." if not n else f"{plural(n, 'FDA warning letter')}, the newest {nice_date(newest_letter(r))}."
-    fee = plans[0].get("membership_fee_monthly") if plans else None
-    care = "care fee not known" if fee is None else "no care fee" if float(fee) == 0 else f"{usd(fee)}/mo care included"
-    price = f"{plural(len(plans), 'plan')} from {usd(plans[0]['price_monthly'])}/mo, {care}." if plans else ""
-    on = nice_date(r["score_checked_on"]) if r.get("score_checked_on") else ""
-    score = f"{score_of(r)} of {out_of(r)} checks met on {on}." if on else ""
-    checked = f"{score_of(r)} of {out_of(r)} checks met." if on else ""
-    since = f"Tracked since {nice_date(r['first_seen'])}." if r.get("first_seen") else ""
-    whats = ([subs[0] if len(subs) == 1 else ", ".join(subs[:-1]) + " and " + subs[-1], f"{len(subs)} medicines"] if len(subs) > 1
-             else [subs[0]] if subs else [""])
+    """Clinic meta description (Q4 copy review, 6 Dec 2026), from data: "<Name> review: an online clinic for <medicines>,
+    <N> plans from $X/mo. Passes K of our M checks; <the one fact that should change the decision>." At most 155
+    characters: the medicine list goes first, then the clinic's short name, then the closing "No FDA warning letter." of
+    a clinic that meets every check; the decision fact goes last. Never a partial list of medicines."""
+    plans = clinic_plan_rows(r)
+    subs = sorted({generic_name(sub_label(p["substance_slug"])) for p in plans if p["substance_slug"]}, key=str.lower)
+    k, m = score_of(r), out_of(r)
+    fact = clinic_fact(r)
+    price = ("" if not plans else f"1 plan at {usd(plans[0]['price_monthly'])}/mo" if len(plans) == 1
+             else f"{len(plans)} plans from {usd(plans[0]['price_monthly'])}/mo")
+    checks = (f"Passes all {m} of our checks." if k == m else f"Passes {k} of our {m} checks"
+              + (f"; {fact}." if fact else "."))
+    extra = " No FDA warning letter." if k == m and not (r.get("fda_letter_count") or 0) else ""
     tries = []
-    for what in whats:
-        for name in (seller_name(r), base):
-            first = f"{name} is an online clinic{' that prescribes ' + what if what else ''}."
-            for parts in ((first, price, letters, score, since), (first, price, letters, checked, since), (first, price, letters, score),
-                          (first, price, letters, since), (first, price, letters, checked), (first, price, letters)):
-                tries.append(" ".join(x for x in parts if x))
-    return next((t for t in tries if 150 <= len(t) <= 160), next((t for t in tries if len(t) <= 160), tries[-1]))
+    for what in ([and_list(subs)] if subs else []) + [""]:
+        for name in dict.fromkeys((search_name(r), seller_base(seller_name(r)))):
+            clinic = f"{name} review: an online clinic{' for ' + what if what else ''}"
+            first = f"{clinic}, {price}." if price else f"{clinic}."
+            tries += [f"{first} {checks}{extra}", f"{first} {checks}"]
+    for name in dict.fromkeys((search_name(r), seller_base(seller_name(r)))):
+        tries.append(f"{name} review: an online clinic. Passes {k} of our {m} checks.")
+    return next((t for t in tries if len(t) <= DESC_MAX), tries[-1])
 
 
 # Shops whose description leads with what a searcher wants to verify (owner, ODOBRENO SEO - Karlo - 14. 11. 2026 - block 29:
@@ -4660,14 +4655,14 @@ def legit_heading(r):
 
 
 LEGIT_TAIL = " Is it legit? See the five checks."
-LEGIT_TAIL_CLINIC = " Is it legit? See the four checks."
 
 
 def legit_description(d, r):
     """A seller page's description under 150 characters gets LEGIT_TAIL (owner task 2 Nov 2026), when it still fits
     in the 160 characters tools/check.py allows."""
-    tail = LEGIT_TAIL_CLINIC if r["seller_slug"] in CLINIC_PROFILES else LEGIT_TAIL
-    return d + tail if len(d) < 150 and len(d) + len(tail) <= 160 else d
+    if r["seller_slug"] in CLINIC_PROFILES:  # a clinic's description already says its checks (Q4 copy review, 6 Dec 2026)
+        return d
+    return d + LEGIT_TAIL if len(d) < 150 and len(d) + len(LEGIT_TAIL) <= 160 else d
 
 
 def and_list(xs):

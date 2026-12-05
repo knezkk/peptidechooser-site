@@ -13,6 +13,8 @@ is gone; the checks follow the approved picture instead (docs/check-changes-dec0
     lastmod.json agree for every page they list.
 11. structured data says what the page shows: a FAQPage keeps only the questions the page shows as an h3, and a guide
     the commit history does not hold (one the layer writes) carries no Article dates (pages/learn.md, Schema).
+14. a clinic page's meta description is the one main's build.py writes (Q4 copy review, 6 Dec 2026; Tier 1, the owner's
+    ODOBRENO SEO phrase covers each page's new text). Invisible on the page.
 Every changed text goes to <changes.json> (page, field, old, new) for the Tier 1 list. A fix that finds nothing it
 was written for stops the build.
 """
@@ -219,6 +221,9 @@ def main():
     import guides  # noqa: E402 (the commit history's guide dates, as tools/check.py reads them)
     have = guides.guide_dates()
     dated = lambda page: page.strip("/").split("/")[-1] in have
+    import build  # noqa: E402 (14: the clinic description, from main's build.py and this build's data)
+    clinic_desc = {f"/sellers/{k}/": build.legit_description(build.clinic_description(r), r) for k, r in build.CLINIC_PROFILES.items()}
+    n_clinic = 0
     for page, rec in pages.items():
         s = schema(rec[1], page, dated)  # 11. structured data says what the page shows (invisible)
         s, k = paid(s, page)             # 6. what the paid-link event reads (invisible attributes)
@@ -227,7 +232,14 @@ def main():
         if re.search(r'src="/assets/nav\.js', s) and not re.search(r'<body\b[^>]*\bdata-pt=', s):
             t = "seller" if page.startswith("/sellers/") else page.strip("/").split("/")[0] or "home"
             s = re.sub(r"<body(?=[ >])", f'<body data-pt="{t}"', s, count=1) if '<body data-sp="1"' not in s else s.replace('<body data-sp="1"', f'<body data-pt="{t}" data-sp="1"', 1)
+        # 14. a clinic page's meta description is main's (Q4 copy review, 6 Dec 2026): the base build's older template led
+        #     with good news on a Caution page and ran over 155 characters; invisible on the page, Tier 1 for the guard
+        if page in clinic_desc and get_desc(s) is not None:
+            s = set_desc(s, page, clinic_desc[page])
+            n_clinic += 1
         rec[1] = s
+    if clinic_desc and not n_clinic:
+        die("14. no clinic page found for its description")
     for page, (f, new, old) in pages.items():
         if new != old:
             open(f, "w", encoding="utf-8").write(new)
@@ -293,7 +305,7 @@ def main():
             if (marks.get(p) or {}).get("d") != day:
                 marks.setdefault(p, {})["d"] = day; nl += 1
     json.dump(marks, open(lmf, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    print("release fixes: paid-link attributes on", n_paid, "links; lastmod entries", nl)
+    print("release fixes: paid-link attributes on", n_paid, "links; lastmod entries", nl, "; clinic descriptions", n_clinic)
     json.dump(CHANGES, open(OUT, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print("release fixes:", len(CHANGES), "changes;", ", ".join(f"{k} {sum(1 for c in CHANGES if c['field'] == k)}"
                                                               for k in ("schema", "sitemap", "description")))
