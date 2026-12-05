@@ -1,5 +1,7 @@
 # Windows
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Visit buttons; the buttons are the 3D buttons of localhost-look.md. Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 The seller (shop) window and the clinic window. Index: [`design/pages.md`](../pages.md).
 
 ## Seller window (shop window)

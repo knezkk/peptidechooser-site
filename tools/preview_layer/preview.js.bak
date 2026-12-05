@@ -1,0 +1,428 @@
+/* PREVIEW 25 Nov 2026 — quiz, search overlay, shops table. Not part of the build. */
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var ICON_SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+
+  /* ---------- 1. Search overlay (command-palette style) ---------- */
+  function initSearch() {
+    var head = $(".site-head .wrap"); if (!head) return;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "pv-search-btn"; btn.setAttribute("aria-haspopup", "dialog");
+    btn.innerHTML = ICON_SEARCH + '<span class="pv-sl">Search peptides, sellers, goals</span><span class="pv-kbd">⌘K</span>';
+    var cta = $(".head-cta", head); head.insertBefore(btn, cta);
+    var ov = document.createElement("div");
+    ov.className = "pv-overlay"; ov.hidden = true;
+    ov.innerHTML = '<div class="pv-modal" role="dialog" aria-modal="true" aria-label="Search">' +
+      '<form action="/search/" method="get" role="search">' + ICON_SEARCH +
+      '<input name="q" type="search" placeholder="Search a peptide, seller or goal" autocomplete="off" aria-label="Search">' +
+      '<button type="button" class="pv-esc">esc</button></form>' +
+      '<div class="pv-sres" hidden></div><div class="pv-sug"><p>Popular searches</p>' +
+      sug("/peptides/bpc-157/", "BPC-157", "Peptide") + sug("/peptides/semaglutide/", "Semaglutide", "Peptide") +
+      sug("/peptides/ghk-cu/", "GHK-Cu", "Peptide") + sug("/peptides/tirzepatide/", "Tirzepatide", "Peptide") +
+      '<p>Goals</p>' + sug("/weight-loss/", "Best peptides for weight loss", "Goal") + sug("/muscle/", "Best peptides for muscle growth", "Goal") +
+      sug("/hair/", "Best peptides for hair loss", "Goal") + '</div></div>';
+    document.body.appendChild(ov);
+    var inp = $("input", ov), res = $(".pv-sres", ov), sugB = $(".pv-sug", ov), IDX = null;
+    var idx = function () { return IDX || (IDX = fetch("search-index.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return fetch("/search-index.json").then(function (r) { return r.json(); }); }).catch(function () { return []; })); };
+    inp.addEventListener("input", function () {
+      var q = inp.value.trim(); if (!q) { res.hidden = true; sugB.hidden = false; return; }
+      idx().then(function (list) {
+        if (inp.value.trim() !== q) return;
+        var hits = list.filter(function (it) { return fz(q, it.name) || (it.aliases || []).some(function (a) { return fz(q, a); }); });
+        hits.sort(function (a, b) { var na = fzNorm(a.name).indexOf(fzNorm(q)) === 0 ? 0 : fz(q, a.name) ? 1 : 2, nb = fzNorm(b.name).indexOf(fzNorm(q)) === 0 ? 0 : fz(q, b.name) ? 1 : 2; return na - nb || a.name.length - b.name.length; });
+        res.innerHTML = hits.length ? "<p>Results</p>" + hits.slice(0, 8).map(function (it) { return sug(it.url, esc(it.name), it.type); }).join("") : '<p class="pv-none">Nothing found. Try another word.</p>';
+        res.hidden = false; sugB.hidden = true;
+      });
+    });
+    function open() { ov.hidden = false; inp.value = ""; setTimeout(function () { inp.focus(); }, 10); }
+    function close() { ov.hidden = true; btn.focus(); }
+    btn.addEventListener("click", open);
+    $(".pv-esc", ov).addEventListener("click", close);
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    document.addEventListener("keydown", function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); open(); }
+      if (e.key === "Escape" && !ov.hidden) close();
+    });
+    var mob = $(".search-toggle"); if (mob) mob.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); }, true);
+  }
+  function sug(href, t, chip) { return '<a href="' + href + '">' + ICON_SEARCH + t + '<span class="chip chip-neutral">' + chip + '</span></a>'; }
+
+  /* ---------- 2. Quiz with a running story ---------- */
+  var low = function (a) { return a.charAt(0).toLowerCase() + a.slice(1); };
+  var map = function (m) { return function (a) { return m[a]; }; };
+  var AGE = { k: "age", q: "How old are you?", o: ["Under 25", "25–34", "35–44", "45–54", "55–64", "65 or older"] };
+  var SEX = { k: "sex", q: "Are you male or female?", h: "Some options are approved for one sex only.", o: ["Male", "Female", "Prefer not to say"] };
+  var RX = { q: "Are you open to a prescription from an online doctor?", h: "Most proven options need one. A licensed doctor reviews your answers online.", o: ["Yes", "Maybe, if it is cheaper", "No, only over the counter"],
+    say: map({ "Yes": "You are open to a prescription from an online doctor.", "Maybe, if it is cheaper": "You would take a prescription if it costs less.", "No, only over the counter": "You want something you can buy without a prescription." }) };
+  var FORM = { q: "How would you take it?", o: ["Pill", "Cream, serum or spray", "Injection", "No preference"],
+    say: map({ "Pill": "You would take a pill.", "Cream, serum or spray": "You prefer a cream, serum or spray.", "Injection": "You are fine with injections.", "No preference": "You have no preference on how to take it." }) };
+  var BUDGET = { q: "What can you spend per month?", o: ["Under $50", "$50–$100", "$100–$250", "More than $250"], say: function (a) { return "Your budget is " + low(a) + " a month."; } };
+  var DUR = { k: "dur", q: "How long has it been going on?", o: ["Less than 6 months", "6–12 months", "1–3 years", "More than 3 years"] };
+  var Q = {
+    hair: [
+      { k: "main", q: "What is happening with your hair?", o: ["Thinning all over", "Receding hairline", "Bald spot on the crown", "Mostly bald", "Shedding more than usual"],
+        now: map({ "Thinning all over": "your hair is thinning all over", "Receding hairline": "your hairline is receding", "Bald spot on the crown": "you have a bald spot on the crown", "Mostly bald": "you are mostly bald", "Shedding more than usual": "you are shedding more hair than usual" }),
+        past: map({ "Thinning all over": "has had hair thinning all over", "Receding hairline": "has had a receding hairline", "Bald spot on the crown": "has had a bald spot on the crown", "Mostly bald": "has been mostly bald", "Shedding more than usual": "has been shedding more hair than usual" }) },
+      DUR, SEX, AGE,
+      { q: "What is your natural hair color?", h: "Light hair often looks thinner, so results can be easier or harder to see.", o: ["Black", "Brown", "Blond", "Red", "Gray or white"], say: function (a) { return "Your hair is " + low(a) + "."; } },
+      { q: "Do you smoke?", h: "Smoking is linked to faster hair loss.", o: ["Yes", "Sometimes", "No"], say: map({ "Yes": "You smoke.", "Sometimes": "You smoke now and then.", "No": "You don't smoke." }) },
+      { q: "What have you tried already?", o: ["Minoxidil", "Finasteride", "Serums or shampoos", "Nothing yet"], say: function (a) { return a === "Nothing yet" ? "You haven't tried anything yet." : "You have tried " + low(a) + "."; } },
+      RX, BUDGET
+    ],
+    skin: [
+      { k: "main", q: "What bothers you most about your skin?", o: ["Fine lines and wrinkles", "Sagging skin", "Dark spots", "Acne scars", "Dull or dry skin"],
+        now: function (a) { return low(a) + " bother you most"; }, past: function (a) { return "is bothered most by " + low(a); } },
+      AGE, SEX,
+      { q: "What is your skin type?", o: ["Dry", "Oily", "Combination", "Sensitive", "Not sure"], say: function (a) { return a === "Not sure" ? "You are not sure of your skin type." : "Your skin is " + low(a) + "."; } },
+      { q: "Have you used a retinoid (retinol or tretinoin)?", o: ["Yes, now", "Yes, in the past", "No"], say: map({ "Yes, now": "You use a retinoid now.", "Yes, in the past": "You have used a retinoid before.", "No": "You have never used a retinoid." }) },
+      { q: "What would you use?", o: ["Cream or serum", "Prescription cream", "In-clinic treatment", "Open to anything"], say: function (a) { return a === "Open to anything" ? "You are open to anything." : "You would use " + low(a).replace(/^in-/, "an in-") + "."; } },
+      BUDGET
+    ],
+    "weight-loss": [
+      { k: "main", q: "How much weight do you want to lose?", o: ["Under 15 lb", "15–30 lb", "30–60 lb", "More than 60 lb"],
+        now: function (a) { return "you want to lose " + low(a); }, past: function (a) { return "wants to lose " + low(a); } },
+      SEX, AGE,
+      { q: "Have you used a GLP-1 like Wegovy, Ozempic or Zepbound?", o: ["Yes, now", "Yes, in the past", "No"], say: map({ "Yes, now": "You are on a GLP-1 now.", "Yes, in the past": "You have used a GLP-1 before.", "No": "You have never used a GLP-1." }) },
+      { q: "Would insurance cover it?", h: "Brand-name GLP-1s cost far less with coverage.", o: ["Yes", "No", "Not sure"], say: map({ "Yes": "Your insurance would cover it.", "No": "You would pay without insurance.", "Not sure": "You are not sure about insurance." }) },
+      { q: "Pill or weekly injection?", o: ["Pill", "Weekly injection", "No preference"], say: map({ "Pill": "You prefer a pill.", "Weekly injection": "A weekly injection is fine for you.", "No preference": "Pill or injection, either works for you." }) },
+      RX, BUDGET
+    ],
+    muscle: [
+      { k: "main", q: "What is your main goal?", o: ["Build muscle", "Keep muscle as I age", "Recover faster between workouts", "Lose fat, keep muscle"],
+        now: function (a) { return "you want to " + low(a).replace(" I ", " you "); }, past: function (a) { return "wants to " + low(a).replace(" I ", " they "); } },
+      { q: "How often do you train?", o: ["Not yet", "1–2 times a week", "3–4 times a week", "5 or more times a week"], say: function (a) { return a === "Not yet" ? "You don't train yet." : "You train " + a + "."; } },
+      SEX, AGE,
+      { q: "Do you compete in a tested sport?", h: "Most growth peptides are banned by WADA and the NCAA.", o: ["Yes", "No"], say: map({ "Yes": "You compete in a tested sport, so banned substances are out.", "No": "You don't compete in a tested sport." }) },
+      { q: "Would you consider injections?", o: ["Yes", "Only if proven", "No"], say: map({ "Yes": "You would consider injections.", "Only if proven": "Injections only if they are proven.", "No": "No injections for you." }) },
+      RX, BUDGET
+    ]
+  };
+  function generic(label) {
+    return [
+      { k: "main", q: "What do you want most from " + label.toLowerCase() + " help?", o: ["Proven results", "Lowest price", "Fewest side effects", "Fastest start"],
+        now: function (a) { return "you want " + low(a) + " for " + label.toLowerCase(); }, past: function (a) { return "wants " + low(a) + " for " + label.toLowerCase(); } },
+      { k: "dur", q: "How long has this bothered you?", o: DUR.o },
+      SEX, AGE,
+      { q: "Have you tried anything for it?", o: ["A prescription", "Supplements", "Research peptides", "Nothing yet"], say: function (a) { return a === "Nothing yet" ? "You haven't tried anything yet." : "You have tried " + low(a) + "."; } },
+      FORM, RX, BUDGET
+    ];
+  }
+  var DURTXT = { "Less than 6 months": "for less than 6 months", "6–12 months": "for 6 to 12 months", "1–3 years": "for 1 to 3 years", "More than 3 years": "for more than 3 years" };
+  var AGETXT = { "Under 25": "under 25", "25–34": "aged 25 to 34", "35–44": "aged 35 to 44", "45–54": "aged 45 to 54", "55–64": "aged 55 to 64", "65 or older": "65 or older" };
+  function story() {
+    var qs = state.qs, a = state.a, v = {}, extra = [];
+    qs.forEach(function (q, i) { if (a[i] == null) return; if (q.k) v[q.k] = { q: q, a: a[i] }; else if (q.say) extra.push(q.say(a[i])); });
+    if (!v.main) return "";
+    var who = "";
+    if (v.sex) who = v.sex.a === "Male" ? "a man" : v.sex.a === "Female" ? "a woman" : "someone";
+    if (v.age) who = (who || "someone") + " " + AGETXT[v.age.a];
+    var dur = v.dur ? " " + DURTXT[v.dur.a] : "";
+    var first;
+    if (who) first = "You are " + who + " who " + v.main.q.past(v.main.a) + dur + ".";
+    else { var n = v.main.q.now(v.main.a); first = n.charAt(0).toUpperCase() + n.slice(1) + dur + "."; }
+    if (v.dur && !who && /^you are /i.test(first)) first = first.replace(/^You are /, "You have been ");
+    return [first].concat(extra).join(" ");
+  }
+  var quiz, state, lastStory = "";
+  function goalLabel(g) { var b = $('.goal-item[data-goal="' + g + '"]'); return b ? b.firstElementChild.firstChild.textContent.trim() : g; }
+  function initQuiz() {
+    var compare = $(".flow-compare"); if (!compare) return;
+    quiz = document.createElement("div"); quiz.className = "pv-quiz"; quiz.id = "quiz";
+    compare.parentNode.insertBefore(quiz, compare);
+    compare.hidden = true;
+    var start = ($('.goal-item[aria-pressed="true"]') || {}).dataset; start = start ? start.goal : "hair";
+    reset(start);
+    $$(".goal-item").forEach(function (b) { b.addEventListener("click", function () { reset(b.dataset.goal); }); });
+    $$(".pin").forEach(function (p) { p.addEventListener("click", function () { reset(p.dataset.goal); }); });
+    document.addEventListener("keydown", function (e) {
+      if (!state || state.done || e.target.matches("input, select, textarea")) return;
+      var r = quiz.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      var k = e.key.toUpperCase(), i = k.charCodeAt(0) - 65;
+      var opts = $$(".pv-opt", quiz); if (k.length === 1 && i >= 0 && i < opts.length) { opts[i].click(); }
+    });
+    /* start on the full body, not zoomed on the first goal */
+    var t = 0, iv = setInterval(function () { var b = $(".fig3d-back"); t++; if (b && !b.hidden) { b.click(); clearInterval(iv); } if (t > 30) clearInterval(iv); }, 100);
+  }
+  function reset(goal) {
+    var label = goalLabel(goal);
+    state = { goal: goal, label: label, qs: Q[goal] || generic(label), i: 0, a: [], done: false }; lastStory = "";
+    var h = $(".fh-compare h2"); if (h) h.innerHTML = 'Answer a few questions<span class="goal-t">: ' + label + "</span>";
+    var d = $(".pv-res"); if (d) d.remove();
+    quiz.hidden = false; $(".flow-compare").hidden = true;
+    render();
+  }
+  function storyBox(final) {
+    var s = story(); if (!s) return '<div class="pv-story pv-empty"><p class="pv-sl">Your story</p><p>Answer the first question and we start writing it.</p></div>';
+    var old = lastStory && s.indexOf(lastStory) === 0 ? lastStory : "";
+    var html = old ? old + ' <mark class="pv-new">' + s.slice(old.length).trim() + "</mark>" : '<mark class="pv-new">' + s + "</mark>";
+    lastStory = s;
+    var left = state.qs.length - state.i;
+    var tail = final ? "" : '<p class="pv-nudge">' + (left > 1 ? left + " more questions to your best three options." : "Last question. Your three best options are next.") + "</p>";
+    return '<div class="pv-story"><p class="pv-sl">Your story so far</p><p class="pv-st">' + html + "</p>" + tail + "</div>";
+  }
+  function render() {
+    var n = state.qs.length + 1, i = state.i;
+    var bar = '<div class="pv-qbar" aria-hidden="true"><i style="width:' + Math.round(i / n * 100) + '%"></i></div>';
+    if (i < state.qs.length) {
+      var q = state.qs[i];
+      var opts = q.o.map(function (o, k) {
+        return '<button type="button" class="pv-opt" aria-pressed="' + (state.a[i] === o) + '"><span class="pv-key">' + String.fromCharCode(65 + k) + "</span>" + o + "</button>";
+      }).join("");
+      quiz.innerHTML = bar + '<div class="pv-step"><p class="pv-qmeta"><span>' + (i + 1) + " of " + n + '</span><span class="pv-arrow">→</span><span>' + state.label + '</span></p>' +
+        '<h3 class="pv-q">' + q.q + "</h3>" + (q.h ? '<p class="pv-qhelp">' + q.h + "</p>" : '<p class="pv-qhelp">Choose one. You can also press the letter.</p>') +
+        '<div class="pv-opts">' + opts + "</div></div>" + storyBox(false) + nav();
+      $$(".pv-opt", quiz).forEach(function (b, k) {
+        b.addEventListener("click", function () {
+          state.a[i] = q.o[k]; state.a.length = i + 1; $$(".pv-opt", quiz).forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+          setTimeout(function () { state.i++; render(); }, 240);
+        });
+      });
+    } else {
+      quiz.innerHTML = bar.replace(/width:\d+%/, "width:96%") + '<div class="pv-step"><p class="pv-qmeta"><span>' + n + " of " + n + '</span><span class="pv-arrow">→</span><span>Last step</span></p>' +
+        '<h3 class="pv-q">Want your results by email?</h3><p class="pv-qhelp">Optional. Your results show on the next screen either way.</p>' +
+        '<form class="pv-form" onsubmit="return false"><div><label for="pv-name">First name</label><input class="input" id="pv-name" autocomplete="given-name"></div>' +
+        '<div><label for="pv-mail">Email</label><input class="input" id="pv-mail" type="email" autocomplete="email"></div>' +
+        '<label class="pv-consent"><input type="checkbox" id="pv-ok"> Email me my results and price changes for ' + state.label.toLowerCase() + '. Unsubscribe anytime. <a href="/privacy/">Privacy</a></label>' +
+        '<div class="pv-row"><button type="button" class="btn btn-ink" id="pv-send">Show my results</button><button type="button" class="btn btn-line" id="pv-no">Skip, show results</button></div></form></div>' + storyBox(true) + nav(true);
+      $("#pv-send").addEventListener("click", finish); $("#pv-no").addEventListener("click", finish);
+    }
+    var back = $(".pv-back", quiz); if (back) back.addEventListener("click", function () { state.i--; state.a.length = state.i; lastStory = ""; render(); });
+    $(".pv-skip", quiz).addEventListener("click", function (e) { e.preventDefault(); finish(); });
+  }
+  function nav() {
+    return '<div class="pv-qnav">' + (state.i > 0 ? '<button type="button" class="pv-back">← Back</button>' : "") +
+      '<a href="#" class="pv-skip">Skip the questions, show all options</a></div>';
+  }
+
+  /* three options per goal: from the site's own option rows and checked prices (25 Nov 2026) */
+  var OK = "chip-ok", COS = "chip-info", PH = "chip-warn", NA = "chip-neutral";
+  function o(name, sub, chip, status, price, why) { return { name: name, sub: sub, chip: chip, status: status, price: price, why: why }; }
+  var DOC = o("No approved option", "for this goal yet", NA, "Ask a doctor", "", "Nothing here is FDA approved for this use. A doctor can tell you what is proven for your case.");
+  var TIERS = {
+    hair: [o("Minoxidil", "scalp liquid or foam", OK, "FDA approved", "From $10/mo", "No prescription, any pharmacy. Regrows hair in many people."),
+           o("Finasteride", "1 mg daily pill", OK, "FDA approved", "From $25/mo · 2 clinics", "Slows hair loss at the root cause. Online doctor, shipped to you."),
+           o("Compounded minoxidil", "pharmacy-made scalp spray", PH, "Pharmacy-made", "From $45/mo · 5 clinics", "Made for you by a licensed pharmacy, on prescription.")],
+    skin: [o("GHK-Cu", "copper peptide serum", COS, "Cosmetic", "From $12.95", "No prescription. Small lab studies only."),
+           o("Tretinoin", "prescription cream", OK, "FDA approved", "Price not checked yet", "The most studied cream for lines and spots."),
+           o("Matrixyl (palmitoyl pentapeptide-4)", "in creams and serums", COS, "Cosmetic", "Price not checked yet", "Common in premium creams. Nobody checked that it works.")],
+    "weight-loss": [o("Compounded semaglutide or tirzepatide", "weekly shot", PH, "Pharmacy-made", "From $49/mo · 32 clinics", "The lowest monthly price. Not FDA approved; made by a pharmacy."),
+           o("Orforglipron (Foundayo)", "daily pill", OK, "FDA approved", "From $199.99/mo · 4 clinics", "An approved pill, no injections."),
+           o("Tirzepatide (Zepbound)", "weekly shot", OK, "FDA approved", "From $349/mo · 7 clinics", "The brand-name shot with the largest weight loss in trials.")],
+    muscle: [o("CJC-1295 / ipamorelin", "research-use vials", NA, "Not approved", "From $0.099/mg · 14 shops", "Sold for lab use only. Nobody checks what is in the vial."),
+           o("Testosterone (TRT)", "for low testosterone", OK, "FDA approved", "From $115/mo · 1 clinic", "Proven for men with low testosterone, after a blood test."),
+           o("Sermorelin", "growth hormone releaser", NA, "No approved product", "From $1.84/mg · 10 shops", "Was once approved; no approved product is sold now.")],
+    recovery: [o("BPC-157", "research-use vials", NA, "Not approved", "From $1.00/mg · 10 shops", "Popular, but tested in animals, not people."), DOC,
+           o("TB-500", "research-use vials", NA, "Not approved", "From $2.04/mg · 10 shops", "Sold for lab use only. No trials in people.")],
+    libido: [o("Sildenafil (Viagra)", "pill before sex", OK, "FDA approved", "From $25/mo · 1 clinic", "Approved and cheap, works for most men."),
+           o("Tadalafil (Cialis)", "daily or as needed", OK, "FDA approved", "From $30/mo · 1 clinic", "Lasts up to 36 hours, so less planning."),
+           o("Compounded tadalafil and PT-141", "pharmacy-made combo", PH, "Pharmacy-made", "From $45/mo · 6 clinics", "Two drugs in one, on prescription.")],
+    longevity: [o("Epitalon", "research-use vials", NA, "Not approved", "From $0.42/mg · 10 shops", "Studied mostly in animals."),
+           o("NAD+ injections", "pharmacy-made", PH, "Pharmacy-made", "From $0.017/mg · 10 shops", "Sold by pharmacies and clinics; benefits in people are unproven."),
+           o("MOTS-c", "research-use vials", NA, "Not approved", "From $0.50/mg · 10 shops", "Early research only.")],
+    "growth-hormone": [o("CJC-1295", "research-use vials", NA, "Not approved", "From $0.099/mg · 10 shops", "Sold for lab use only."),
+           o("Sermorelin", "growth hormone releaser", NA, "No approved product", "From $1.84/mg · 10 shops", "Was once approved; no approved product is sold now."),
+           o("Growth hormone (somatropin)", "prescription injection", OK, "FDA approved", "Price not checked yet", "Approved only for diagnosed growth hormone deficiency.")],
+    sleep: [o("DSIP", "research-use vials", NA, "Not approved", "From $1.28/mg · 10 shops", "The only sleep peptide we track. Not approved."), DOC],
+    energy: [o("MOTS-c", "research-use vials", NA, "Not approved", "From $0.50/mg · 10 shops", "Early research only."),
+           o("NAD+ injections", "pharmacy-made", PH, "Pharmacy-made", "From $0.017/mg · 10 shops", "From pharmacies and clinics; benefits are unproven."),
+           o("Sermorelin", "growth hormone releaser", NA, "No approved product", "From $1.84/mg · 10 shops", "No approved product is sold now.")],
+    testosterone: [o("Compounded testosterone", "pharmacy-made", PH, "Pharmacy-made", "From $53/mo · 2 clinics", "The lowest monthly price, on prescription."),
+           o("Testosterone (TRT)", "for low testosterone", OK, "FDA approved", "From $115/mo · 1 clinic", "The approved treatment, after a blood test."),
+           o("hCG (Pregnyl, Novarel)", "prescription injection", OK, "FDA approved", "Price not checked yet", "Keeps your own production going; used with or instead of TRT.")]
+  };
+  var TAGS = ["Cheapest", "Recommended", "Premium"];
+  function finish() {
+    state.done = true; quiz.hidden = true;
+    var compare = $(".flow-compare");
+    var h = $(".fh-compare h2"); if (h) h.innerHTML = 'Your best options<span class="goal-t">: ' + state.label + "</span>";
+    var list = TIERS[state.goal] || [], s = story();
+    var tags = list.length === 3 ? TAGS : list.length === 2 ? ["Cheapest", "Recommended"] : ["Recommended"];
+    var cards = list.map(function (x, k) {
+      var isDoc = x === DOC, tag = isDoc ? "Recommended" : tags[k];
+      return '<article class="pv-card' + (tag === "Recommended" ? " pv-rec" : "") + '"><span class="pv-tag pv-tag-' + tag.toLowerCase() + '">' + tag + "</span>" +
+        '<h3>' + x.name + "</h3><p class=\"pv-csub\">" + x.sub + '</p><span class="chip ' + x.chip + '">' + x.status + "</span>" +
+        (x.price ? '<p class="pv-price">' + x.price.split(" · ")[0] + (x.price.indexOf(" · ") > 0 ? "<small>at " + x.price.split(" · ")[1] + "</small>" : "") + "</p>" : "") + '<p class="pv-why">' + x.why + "</p>" +
+        (isDoc ? "" : '<a class="pv-go" href="#where">See where to get it →</a>') + "</article>";
+    }).join("");
+    if (list.length && list[0] !== DOC && list.length < 3 && list.indexOf(DOC) < 0) cards += "";
+    var res = document.createElement("div"); res.className = "pv-res";
+    res.innerHTML = (s ? '<div class="pv-story pv-final"><p class="pv-sl">Your story</p><p class="pv-st">' + s + "</p></div>" : "") +
+      '<p class="pv-resh">Your best ' + (list.length === 3 ? "three options" : "options") + " for " + state.label.toLowerCase() + "</p>" +
+      '<div class="pv-cards pv-n' + list.length + '">' + cards + "</div>" +
+      '<p class="pv-disc">Not medical advice. Prices checked by us and dated; talk to a doctor before you start any treatment.</p>' +
+      '<div class="pv-resact"><a class="btn btn-ink" href="#where" id="pv-all">Show all options</a><button type="button" class="pv-again">Start again</button></div>';
+    quiz.parentNode.insertBefore(res, quiz);
+    $(".pv-again", res).addEventListener("click", function () { reset(state.goal); quiz.scrollIntoView({ behavior: "smooth", block: "center" }); });
+    res.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ---------- 3. Directory table: goal pills + state + filter chips -> options -> plans ---------- */
+  var STATES = "AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,DC District of Columbia,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming".split(",");
+  var RG = { fda_approved: ["chip-ok", "FDA approved"], compounded: ["chip-warn", "Compounded, not FDA approved"], research_use_only: ["chip-neutral", "Not approved for any use"], cosmetic: ["chip-info", "Cosmetic, no approval needed"], supplement: ["chip-info", "Supplement"], not_stated: ["chip-neutral", "Kind not stated"] };
+  var SUBTXT = {"GHK-Cu": "copper peptide serum", "Palmitoyl pentapeptide-4 (Matrixyl)": "wrinkle cream", "Acetyl hexapeptide-8 (Argireline)": "cosmetic cream", "Tretinoin": "nightly cream for fine wrinkles", "Semaglutide (Wegovy)": "weekly shot for weight loss", "Tirzepatide (Zepbound)": "weekly shot for weight loss", "Compounded semaglutide or tirzepatide": "pharmacy-made shot", "Retatrutide": "experimental shot, still in trials", "CagriSema (cagrilintide with semaglutide)": "combination shot, still in trials", "Liraglutide (Saxenda)": "daily shot for weight loss", "Orforglipron (Foundayo)": "daily pill for weight loss, not a peptide", "Naltrexone-bupropion (Contrave)": "pill for weight loss, not a peptide", "Orlistat (Alli)": "capsule without prescription, not a peptide", "Sermorelin": "pharmacy-made growth-hormone shot", "CJC-1295 / ipamorelin": "vials sold for growth hormone", "IGF-1 LR3": "vials sold as IGF-1", "Tesamorelin (Egrifta)": "daily shot for belly fat in HIV", "Testosterone (TRT)": "shot or gel for low testosterone", "BPC-157": "research-use injectable vials", "TB-500": "vials sold for tissue repair", "Compounded tadalafil and PT-141": "pharmacy-made, from online clinics", "PT-141 from online shops": "same molecule as Vyleesi", "Melanotan II": "tanning peptide also sold for libido", "Bremelanotide (Vyleesi)": "shot for low desire in women", "Sildenafil (Viagra)": "pill before sex for erections", "Tadalafil (Cialis)": "pill for erections, before sex or daily", "Enclomiphene": "pharmacy-made pill for low testosterone", "Flibanserin (Addyi)": "daily pill for low desire in women, not a peptide", "Epitalon": "vials sold as an anti-aging shot", "MOTS-c": "vials sold for energy", "NAD+ injections": "clinic shots or drips, not a peptide", "CJC-1295": "vials sold to raise growth hormone", "Ipamorelin": "vials sold to raise growth hormone", "Growth hormone (somatropin)": "approved growth hormone shot", "DSIP": "vials sold for sleep", "hCG and gonadorelin from online shops": "research-use vials sold for testosterone", "Kisspeptin-10": "vials sold for testosterone", "hCG (Pregnyl, Novarel)": "approved shot for pituitary-related low testosterone", "Compounded testosterone": "pharmacy-made cream from online clinics", "Finasteride": "1 mg daily pill that slows hair loss", "Minoxidil": "scalp liquid, foam or pill for regrowth", "TB-500 (thymosin beta-4 fragment 17-23)": "research-use injectable vials"};
+  var T = { data: null, goal: "hair", state: "", f: "all", open: {} };
+  var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  function money(n, unit) { return "$" + (n >= 100 ? Math.round(n) : (Math.round(n * 100) / 100)).toLocaleString("en-US") + "<small>/" + unit + "</small>"; }
+  function formOf(r) { var d = (r.d || "").toLowerCase(); if (/tablet|capsule|oral|pill/.test(d)) return "pills"; if (/inject|vial|pen|syringe/.test(d)) return "shots"; if (/topical|cream|serum|solution|spray|foam|liquid/.test(d)) return "creams"; return ""; }
+  function formTxt(r) { var f = formOf(r); return f === "pills" ? "Tablet" : f === "shots" ? "Injection" : f === "creams" ? "Topical" : ""; }
+  function mk(x, n, sub, rows, rgForce) {
+    var cl = rows.filter(function (r) { return r.k === "clinic"; }), sh = rows.filter(function (r) { return r.k === "shop"; });
+    var groups = rows.map(function (r) { return r.rg; });
+    var rg = rgForce || (groups.indexOf("fda_approved") >= 0 ? "fda_approved" : groups.indexOf("compounded") >= 0 ? "compounded" : groups.indexOf("cosmetic") >= 0 ? "cosmetic" : groups.indexOf("supplement") >= 0 ? "supplement" : groups.indexOf("research_use_only") >= 0 ? "research_use_only" : "not_stated");
+    var forms = {}; rows.forEach(function (r) { var f = formOf(r); if (f) forms[f] = 1; });
+    var how = cl.length ? "On prescription" : rg === "research_use_only" ? "Research use only" : "No prescription";
+    return { x: x, n: n, sub: sub, rg: rg, cl: cl, sh: sh, forms: forms, how: how };
+  }
+  function options(x) {
+    var s = T.data.subs[x], rows = s.r, out = [];
+    var sub = SUBTXT[s.n] || Object.keys(SUBTXT).filter(function (k) { return k.toLowerCase().indexOf(s.n.toLowerCase()) === 0; }).map(function (k) { return SUBTXT[k]; })[0] || "";
+    var appr = rows.filter(function (r) { return r.k === "clinic" && r.rg !== "compounded"; });
+    var comp = rows.filter(function (r) { return r.k === "clinic" && r.rg === "compounded"; });
+    var shops = rows.filter(function (r) { return r.k === "shop"; });
+    if (appr.length) out.push(mk(x + "-a", s.n, sub, appr));
+    if (comp.length) out.push(mk(x + "-c", "Compounded " + (/^[A-Z][a-z]/.test(s.n) ? s.n.charAt(0).toLowerCase() + s.n.slice(1) : s.n), "pharmacy-made, on prescription", comp, "compounded"));
+    if (shops.length) out.push(mk(x + "-s", (appr.length || comp.length) ? s.n + " sold by shops" : s.n, shops[0].rg === "research_use_only" ? "research-use vials" : (appr.length || comp.length) ? "" : sub, shops));
+    return out;
+  }
+  var FILTERS = [["all", "All"], ["fda", "FDA approved"], ["clinic", "Online clinics"], ["norx", "No prescription"], ["comp", "Compounded"], ["shots", "Shots"], ["pills", "Pills"], ["creams", "Creams and serums"]];
+  function pass(o, f) {
+    return f === "all" || (f === "fda" && o.rg === "fda_approved") || (f === "clinic" && o.cl.length) || (f === "norx" && o.how === "No prescription") ||
+      (f === "comp" && o.cl.some(function (r) { return r.rg === "compounded"; })) || o.forms[f];
+  }
+  function initShops() {
+    var old = $("#where"); if (!old) return;
+    old.id = "where-old"; old.hidden = true;
+    var sec = document.createElement("section"); sec.className = "section home-sec pv-where"; sec.id = "where";
+    sec.innerHTML = '<div class="wrap"><div class="sec-hd"><div><h2>Where to Buy Peptides: Best Peptide Companies in 2026</h2>' +
+      '<p>Every option for your goal, then every online clinic plan for it, cheapest first. Pick your state to hide sellers that do not ship to you.</p></div></div>' +
+      '<div class="pv-goals" role="group" aria-label="Goal"></div>' +
+      '<div class="pv-bar"><div class="pv-fchips" role="group" aria-label="Filter"></div><div class="pv-state"><label for="pv-ts">Your state</label><select class="input" id="pv-ts"><option value="">All states</option>' +
+      STATES.map(function (s) { return '<option value="' + s.slice(0, 2) + '">' + s.slice(3) + "</option>"; }).join("") + "</select></div></div>" +
+      '<div class="pv-dir"><p class="pv-load">Loading options…</p></div>' +
+      '<p class="pv-tnote">Green buttons are paid links: we may earn a commission, at no cost to you. Prices checked by us. Lab research shops are not linked.</p></div>';
+    old.parentNode.insertBefore(sec, old);
+    fetch("assets/pv-table.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return fetch("/assets/pv-table.json").then(function (r) { return r.json(); }); })
+      .then(function (d) { T.data = d; draw(); }).catch(function () { $(".pv-dir").innerHTML = '<p class="pv-load">Could not load sellers.</p>'; });
+    $("#pv-ts").addEventListener("change", function () { T.state = this.value; draw(); });
+    document.addEventListener("pc-goal", function (e) { if (e.detail && e.detail.goal) setGoalT(e.detail.goal); });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest('a[href="#where"]'); if (!a) return;
+      e.preventDefault(); if (state && state.goal) setGoalT(state.goal); sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+  function setGoalT(g) { T.goal = g; T.f = "all"; T.open = {}; if (T.data) draw(); }
+  function off(r) { return T.state && r.x.indexOf(T.state) >= 0; }
+  function logoHtml(r) {
+    return r.lg ? '<img class="pv-lg" src="' + esc(r.lg.replace(/^\//, "")) + '" alt="" width="36" height="36" loading="lazy">' :
+      '<span class="pv-lg pv-mono">' + esc(r.n.replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase()) + "</span>";
+  }
+  function scoreHtml(r) {
+    if (!r.sc) return '<span class="pv-muted">Not rated</span>';
+    var dots = ""; for (var k = 0; k < r.sc[1]; k++) dots += "<i" + (k < r.sc[0] ? ' class="on"' : "") + "></i>";
+    return '<span class="pv-score">' + r.sc[0] + "/" + r.sc[1] + '<span class="pv-dots" aria-hidden="true">' + dots + "</span></span>";
+  }
+  function planRow(r) {
+    var o = off(r), btn;
+    if (o) btn = '<span class="pv-na">Not available in ' + esc(T.state) + "</span>";
+    else if (r.o) btn = '<a class="btn btn-action pv-aff" href="' + esc(r.o) + '" target="_blank" rel="sponsored noopener">Visit ' + esc(r.n) + '</a>';
+    else btn = '<a class="btn btn-line pv-see" href="/sellers/' + esc(r.sl) + '/">See plans</a>';
+    var kind = r.rg === "fda_approved" ? (/brand/i.test(r.d) ? "Brand" : "Generic") : r.rg === "compounded" ? "Compounded" : (RG[r.rg] || RG.not_stated)[1];
+    var kc = r.rg === "fda_approved" ? "chip-ok" : (RG[r.rg] || RG.not_stated)[0];
+    var ft = formTxt(r);
+    return '<div class="pv-row' + (o ? " pv-off" : "") + '">' +
+      '<div class="pv-c-seller">' + logoHtml(r) + '<span class="pv-sw"><a class="pv-sn" href="/sellers/' + esc(r.sl) + '/">' + esc(r.n) + '</a><span class="pv-it">' + esc(r.it) + "</span></span></div>" +
+      '<div class="pv-c-type" data-l="Type"><span class="chip ' + kc + '">' + esc(kind) + "</span>" + (ft ? '<span class="pv-it">' + ft + "</span>" : "") + "</div>" +
+      '<div class="pv-c-score" data-l="Legit score">' + scoreHtml(r) + (r.fl ? '<span class="chip chip-warn pv-fl">FDA letter</span>' : "") + "</div>" +
+      '<div class="pv-c-price" data-l="Price">' + (r.p ? '<span class="pv-pr">' + money(r.p, "mo") + "</span>" : '<span class="pv-ask">Price on request</span>') + (r.f ? '<span class="pv-it">' + esc(r.f) + "</span>" : "") + "</div>" +
+      '<div class="pv-c-act">' + btn + "</div></div>";
+  }
+  function shopRow(r) {
+    return '<div class="pv-row pv-shop">' +
+      '<div class="pv-c-seller">' + logoHtml(r) + '<span class="pv-sw"><a class="pv-sn" href="/sellers/' + esc(r.sl) + '/">' + esc(r.n) + '</a><span class="pv-it">' + esc(r.it) + "</span></span></div>" +
+      '<div class="pv-c-type" data-l="Type"><span class="chip ' + (RG[r.rg] || RG.not_stated)[0] + '">' + (r.rg === "research_use_only" ? "Research use only" : (RG[r.rg] || RG.not_stated)[1]) + '</span><span class="pv-it">' + esc(r.d) + "</span></div>" +
+      '<div class="pv-c-score" data-l="Legit score">' + scoreHtml(r) + "</div>" +
+      '<div class="pv-c-price" data-l="Price"><span class="pv-pr">' + esc(r.pd.split(" · ")[0]) + "</span>" + (r.pd.indexOf(" · ") > 0 ? '<span class="pv-it">' + esc(r.pd.split(" · ")[1]) + "</span>" : "") + "</div>" +
+      '<div class="pv-c-act"><a class="pv-ours" href="/sellers/' + esc(r.sl) + '/">Our checks →</a></div></div>';
+  }
+  var HEAD = '<div class="pv-row pv-rh"><div>Seller</div><div>Type</div><div>Legit score</div><div>Price</div><div></div></div>';
+  function draw() {
+    var d = T.data, g = d.goals.filter(function (x) { return x.g === T.goal; })[0]; if (!g) return;
+    $(".pv-goals").innerHTML = d.goals.map(function (x) { return '<button type="button" class="pv-gp" data-g="' + x.g + '" aria-pressed="' + (x.g === T.goal) + '">' + esc(x.l) + "</button>"; }).join("");
+    $$(".pv-gp").forEach(function (b) { b.addEventListener("click", function () { setGoalT(b.dataset.g); }); });
+    var opts = []; g.s.forEach(function (x) { if (d.subs[x] && d.subs[x].r.length) opts = opts.concat(options(x)); });
+    $(".pv-fchips").innerHTML = FILTERS.map(function (f) {
+      var n = opts.filter(function (o) { return pass(o, f[0]); }).length; if (!n && f[0] !== "all") return "";
+      return '<button type="button" class="pv-fc" data-f="' + f[0] + '" aria-pressed="' + (T.f === f[0]) + '">' + f[1] + " <span>" + n + "</span></button>";
+    }).join("");
+    $$(".pv-fc").forEach(function (b) { b.addEventListener("click", function () { T.f = b.dataset.f; draw(); }); });
+    var order = { fda_approved: 0, compounded: 1, not_stated: 2, cosmetic: 3, supplement: 4, research_use_only: 5 };
+    opts.sort(function (a, b) { return (a.cl.length ? 0 : 1) - (b.cl.length ? 0 : 1) || order[a.rg] - order[b.rg]; });
+    var shown = opts.filter(function (o) { return pass(o, T.f); });
+    var html = '<p class="pv-count">' + shown.length + (shown.length === 1 ? " option" : " options") + " for " + esc(g.l.toLowerCase()) + (T.state ? " · showing what ships to " + esc(T.state) : "") + "</p>";
+    html += shown.map(function (o) {
+      var chip = RG[o.rg];
+      var byPrice = function (a, b) { return (a.p || 1e9) - (b.p || 1e9); };
+      var plans = o.cl.filter(function (r) { return !off(r); }), gone = o.cl.filter(off);
+      var paid = plans.filter(function (r) { return r.o; }).sort(byPrice), other = plans.filter(function (r) { return !r.o; }).sort(byPrice);
+      gone.sort(byPrice);
+      var formsTxt = Object.keys(o.forms).map(function (f) { return f === "pills" ? "Pill" : f === "shots" ? "Injection" : "Cream or serum"; }).join(", ");
+      var sum, body = "";
+      if (o.cl.length) {
+        var pool = plans.length ? plans : o.cl, minp = Math.min.apply(null, pool.map(function (r) { return r.p || 1e9; }));
+        var cheapest = pool.filter(function (r) { return r.p === minp; })[0];
+        sum = '<div class="pv-sum"><span class="pv-from">From</span><span class="pv-big">' + (minp < 1e9 ? money(minp, "mo") : "—") + '</span><span class="pv-it">' +
+          plans.length + (plans.length === 1 ? " clinic" : " clinics") + (T.state ? " in " + esc(T.state) : "") + (paid.length ? " · " + paid.length + " partner" + (paid.length > 1 ? "s" : "") : "") + "</span></div>";
+        var open = T.open[o.x], list = [];
+        if (paid.length) list.push('<p class="pv-grp">Our partners <span>· paid links, cheapest first</span></p>' + paid.map(planRow).join(""));
+        if (other.length) list.push('<p class="pv-grp">Other clinics <span>· no paid link, cheapest first</span></p>' + other.map(planRow).join(""));
+        if (gone.length) list.push('<p class="pv-grp">Not available in ' + esc(T.state) + "</p>" + gone.map(planRow).join(""));
+        var rowsAll = list.join("");
+        var total = o.cl.length, LIM = 4;
+        if (!open && total > LIM) {
+          var first = paid.concat(other).concat(gone).slice(0, LIM);
+          var pf = first.filter(function (r) { return r.o && !off(r); }), of = first.filter(function (r) { return !r.o && !off(r); }), gf = first.filter(off);
+          rowsAll = (pf.length ? '<p class="pv-grp">Our partners <span>· paid links, cheapest first</span></p>' + pf.map(planRow).join("") : "") +
+            (of.length ? '<p class="pv-grp">Other clinics <span>· no paid link, cheapest first</span></p>' + of.map(planRow).join("") : "") +
+            (gf.length ? '<p class="pv-grp">Not available in ' + esc(T.state) + "</p>" + gf.map(planRow).join("") : "");
+        }
+        body = '<div class="pv-list">' + HEAD + rowsAll + "</div>" + (total > LIM ? '<button type="button" class="pv-morebtn pv-more" data-x="' + o.x + '">' + (open ? "Show fewer plans" : "Show all " + total + " plans") + "</button>" : "");
+      } else {
+        var ppm = o.sh.filter(function (r) { return r.p; }).map(function (r) { return r.p; });
+        sum = '<div class="pv-sum">' + (ppm.length ? '<span class="pv-from">From</span><span class="pv-big">' + money(Math.min.apply(null, ppm), "mg") + "</span>" : '<span class="pv-ask">No price per mg yet</span>') + '<span class="pv-it">' + o.sh.length + (o.sh.length === 1 ? " shop" : " shops") + " · not linked</span></div>";
+        body = T.open[o.x] ? '<div class="pv-list">' + HEAD.replace(">Price<", ">Price, per mg<") + '<p class="pv-grp">Shops we checked · we do not link to research-use sellers</p>' + o.sh.slice().sort(function (a, b) { return (a.p || 1e9) - (b.p || 1e9); }).map(shopRow).join("") + '</div><button type="button" class="pv-morebtn pv-more" data-x="' + o.x + '">Hide shops</button>'
+          : '<button type="button" class="pv-morebtn pv-more" data-x="' + o.x + '">' + (o.sh.length === 1 ? "Show the shop we checked" : "Show the " + o.sh.length + " shops we checked") + "</button>";
+      }
+      return '<article class="pv-card2"><header class="pv-ch"><div class="pv-ct"><h3>' + esc(o.n) + "</h3>" + (o.sub ? '<p class="pv-it">' + esc(o.sub) + "</p>" : "") +
+        '<div class="pv-tags"><span class="chip ' + chip[0] + '">' + chip[1] + '</span><span class="pv-tag2">' + o.how + "</span>" + (formsTxt ? '<span class="pv-tag2">' + formsTxt + "</span>" : "") + "</div></div>" + sum + "</header>" + body + "</article>";
+    }).join("");
+    $(".pv-dir").innerHTML = html;
+    $$(".pv-more").forEach(function (b) { b.addEventListener("click", function () { T.open[b.dataset.x] = !T.open[b.dataset.x]; draw(); }); });
+  }
+
+  /* ---------- 4. Footer v3 ---------- */
+  function initFooter() {
+    var f = $(".site-foot"); if (!f) return;
+    var img = $(".site-foot .brand img"), logo = img ? img.getAttribute("src") : "assets/logo-dark.svg";
+    var S = window.PV_STATS || {};
+    var col = function (h, links) { return '<nav class="pf-col" aria-label="' + h + '"><h2>' + h + "</h2><ul>" + links.map(function (l) { return '<li><a href="' + l[1] + '">' + l[0] + "</a></li>"; }).join("") + "</ul></nav>"; };
+    var stat = function (n, t) { return '<div class="pf-stat"><span class="pf-n">' + n + '</span><span class="pf-t">' + t + "</span></div>"; };
+    f.innerHTML = '<div class="pf-in">' +
+      '<div class="pf-top"><div class="pf-brand"><a class="pf-logo" href="/"><img src="' + logo + '" alt="" width="50" height="20">Peptide Chooser</a>' +
+      '<p>Independent comparison of peptides and the proven options in the United States. Every price dated, every claim sourced.</p>' +
+      '<div class="pf-alert"><p class="pf-ah" id="pf-sub-h">FDA letters, by email</p><p class="pf-at">One short email when the FDA warns a peptide seller.</p>' +
+      (S.sub || "peptidechooser" ? '<form class="pf-form" action="https://buttondown.com/api/emails/embed-subscribe/' + (S.sub || "peptidechooser") + '" method="post" target="_blank" data-ev="newsletter_submit" aria-labelledby="pf-sub-h"><label class="pf-sr" for="pf-email">Your email</label><input type="email" id="pf-email" name="email" autocomplete="email" placeholder="you@email.com" required><button type="submit">Get the alerts</button></form><p class="pf-fine">We send one email to confirm. Unsubscribe in one click. <a href="/fda-warning-letters/">See all letters</a></p>' : "") + "</div></div>" +
+      '<div class="pf-cols">' +
+      col("Goals", [["Hair loss", "/hair/"], ["Weight loss", "/weight-loss/"], ["Muscle growth", "/muscle/"], ["Sex drive", "/libido/"], ["All 11 goals", "/#goals"]]) +
+      col("Compare", [["Online clinics", "/sellers/#clinics"], ["All sellers", "/sellers/"], ["Peptides A to Z", "/peptides/"], ["Compare any two", "/compare/"], ["FDA warning letters", "/fda-warning-letters/"]]) +
+      col("Learn", [["Are peptides legal?", "/learn/are-peptides-legal-in-the-us/"], ["Are peptides safe?", "/learn/are-peptides-safe/"], ["How to read a COA", "/learn/how-to-read-a-coa/"], ["Compounded vs brand", "/learn/compounded-vs-brand-glp-1/"], ["All guides", "/learn/"]]) +
+      col("Trust", [["How we rate", "/how-we-rate/"], ["How we make money", "/disclosure/"], ["Sources", "/sources/"], ["Corrections", "/corrections/"], ["About and contact", "/about/"]]) +
+      "</div></div>" +
+      '<div class="pf-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><p><strong>Not medical advice.</strong> Talk to a doctor before starting any treatment. Some links on this site pay us a commission at no cost to you; it never changes the order of options or our checks.</p></div>' +
+      '<div class="pf-bottom"><p>© 2026 Peptide Chooser · Flywheel Solutions, LLC</p><ul><li><a href="/privacy/">Privacy</a></li><li><a href="/disclosure/">Disclosure</a></li><li><a href="/corrections/">Corrections</a></li><li><a href="mailto:hello@peptidechooser.com">hello@peptidechooser.com</a></li></ul></div></div>';
+  }
+
+  function go() { initSearch(); initQuiz(); initShops(); initFooter(); if (typeof initSellers === "function") initSellers(); if (typeof initSources === "function") initSources(); if (typeof initLegal === "function") initLegal(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();

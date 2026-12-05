@@ -1,0 +1,418 @@
+{
+ "acetyl-hexapeptide-8": {
+  "name": 3133,
+  "peptide": 47,
+  "benefits": 10,
+  "side": 20,
+  "alias": "argireline",
+  "alias_v": 8700
+ },
+ "afamelanotide": {
+  "name": 827,
+  "peptide": 60,
+  "benefits": null,
+  "side": 13,
+  "alias": "scenesse",
+  "alias_v": 753
+ },
+ "aod-9604": {
+  "name": 14800,
+  "peptide": 20833,
+  "benefits": 1800,
+  "side": 553,
+  "alias": null,
+  "alias_v": null
+ },
+ "ara-290": {
+  "name": 17000,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": null,
+  "alias_v": null
+ },
+ "bpc-157": {
+  "name": 246000,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": null,
+  "alias_v": null
+ },
+ "bremelanotide": {
+  "name": null,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": "vyleesi",
+  "alias_v": 19467
+ },
+ "cagrilintide": {
+  "name": 53167,
+  "peptide": 17000,
+  "benefits": 560,
+  "side": 1500,
+  "alias": null,
+  "alias_v": null
+ },
+ "cjc-1295": {
+  "name": 49500,
+  "peptide": 3867,
+  "benefits": 1400,
+  "side": 2400,
+  "alias": null,
+  "alias_v": null
+ },
+ "dsip": {
+  "name": 15900,
+  "peptide": 23833,
+  "benefits": 323,
+  "side": 323,
+  "alias": null,
+  "alias_v": null
+ },
+ "dihexa": {
+  "name": 15000,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": null,
+  "alias_v": null
+ },
+ "elamipretide": {
+  "name": 3367,
+  "peptide": 553,
+  "benefits": 220,
+  "side": 30,
+  "alias": null,
+  "alias_v": null
+ },
+ "epitalon": {
+  "name": null,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": null,
+  "alias_v": null
+ },
+ "finasteride": {
+  "name": 350667,
+  "peptide": 63,
+  "benefits": 590,
+  "side": 70500,
+  "alias": "propecia",
+  "alias_v": 44200
+ },
+ "ghk-cu": {
+  "name": 165000,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": "copper peptide",
+  "alias_v": 43500
+ },
+ "ghrp-2": {
+  "name": 4400,
+  "peptide": 1200,
+  "benefits": 103,
+  "side": 77,
+  "alias": null,
+  "alias_v": null
+ },
+ "ghrp-6": {
+  "name": 5800,
+  "peptide": 1700,
+  "benefits": 163,
+  "side": 130,
+  "alias": null,
+  "alias_v": null
+ },
+ "glutathione": {
+  "name": 323333,
+  "peptide": 22200,
+  "benefits": 74000,
+  "side": 8700,
+  "alias": null,
+  "alias_v": null
+ },
+ "gonadorelin": {
+  "name": 8700,
+  "peptide": 1933,
+  "benefits": 83,
+  "side": 103,
+  "alias": null,
+  "alias_v": null
+ },
+ "hcg": {
+  "name": 75000,
+  "peptide": 19467,
+  "benefits": 517,
+  "side": 1300,
+  "alias": "pregnyl",
+  "alias_v": 10033
+ },
+ "ibutamoren": {
+  "name": null,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": "mk 677",
+  "alias_v": null
+ },
+ "ipamorelin": {
+  "name": null,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": null,
+  "alias_v": null
+ },
+ "kisspeptin-10": {
+  "name": 5400,
+  "peptide": 730,
+  "benefits": 213,
+  "side": 130,
+  "alias": null,
+  "alias_v": null
+ },
+ "kpv": {
+  "name": 25467,
+  "peptide": null,
+  "benefits": 1900,
+  "side": 1060,
+  "alias": null,
+  "alias_v": null
+ },
+ "liraglutide": {
+  "name": 65000,
+  "peptide": 367,
+  "benefits": 83,
+  "side": 2400,
+  "alias": "saxenda",
+  "alias_v": 23833
+ },
+ "ll-37": {
+  "name": 8200,
+  "peptide": 8200,
+  "benefits": 243,
+  "side": 57,
+  "alias": null,
+  "alias_v": null
+ },
+ "mecasermin": {
+  "name": 487,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": "increlex",
+  "alias_v": 1400
+ },
+ "mgf": {
+  "name": null,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": "mgf",
+  "alias_v": 5200
+ },
+ "melanotan-2": {
+  "name": null,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": "mt 2",
+  "alias_v": 2567
+ },
+ "minoxidil": {
+  "name": 633333,
+  "peptide": null,
+  "benefits": 487,
+  "side": 70500,
+  "alias": "rogaine",
+  "alias_v": 65000
+ },
+ "mots-c": {
+  "name": 79500,
+  "peptide": 85000,
+  "benefits": 10633,
+  "side": 4733,
+  "alias": null,
+  "alias_v": null
+ },
+ "nad-plus": {
+  "name": 135000,
+  "peptide": 29100,
+  "benefits": 11367,
+  "side": 3133,
+  "alias": null,
+  "alias_v": null
+ },
+ "orforglipron": {
+  "name": 27467,
+  "peptide": 1400,
+  "benefits": 130,
+  "side": 1667,
+  "alias": null,
+  "alias_v": null
+ },
+ "oxytocin": {
+  "name": null,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": "pitocin",
+  "alias_v": 60500
+ },
+ "palmitoyl-pentapeptide-4": {
+  "name": 827,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": "matrixyl",
+  "alias_v": 7100
+ },
+ "peg-mgf": {
+  "name": 2900,
+  "peptide": 2067,
+  "benefits": 63,
+  "side": 30,
+  "alias": null,
+  "alias_v": null
+ },
+ "progesterone": {
+  "name": 216000,
+  "peptide": null,
+  "benefits": 5467,
+  "side": 70500,
+  "alias": null,
+  "alias_v": null
+ },
+ "retatrutide": {
+  "name": null,
+  "peptide": null,
+  "benefits": null,
+  "side": 38033,
+  "alias": "reta peptide",
+  "alias_v": 231000
+ },
+ "selank": {
+  "name": 29100,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": null,
+  "alias_v": null
+ },
+ "semaglutide": {
+  "name": 323333,
+  "peptide": 2733,
+  "benefits": 677,
+  "side": 33100,
+  "alias": "wegovy",
+  "alias_v": 591000
+ },
+ "semax": {
+  "name": null,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": null,
+  "alias_v": null
+ },
+ "sermorelin": {
+  "name": 182000,
+  "peptide": 70500,
+  "benefits": 10933,
+  "side": 11533,
+  "alias": null,
+  "alias_v": null
+ },
+ "somatropin": {
+  "name": 15900,
+  "peptide": 1600,
+  "benefits": null,
+  "side": 343,
+  "alias": "hgh",
+  "alias_v": 74000
+ },
+ "tadalafil": {
+  "name": 373000,
+  "peptide": null,
+  "benefits": 2233,
+  "side": 27467,
+  "alias": "cialis",
+  "alias_v": 157000
+ },
+ "tb-500": {
+  "name": 46500,
+  "peptide": 35567,
+  "benefits": 4133,
+  "side": 1500,
+  "alias": "thymosin beta 4 fragment",
+  "alias_v": null
+ },
+ "tesamorelin": {
+  "name": null,
+  "peptide": null,
+  "benefits": null,
+  "side": null,
+  "alias": "egrifta",
+  "alias_v": 3133
+ },
+ "testosterone": {
+  "name": null,
+  "peptide": 8100,
+  "benefits": 2067,
+  "side": 10033,
+  "alias": "trt",
+  "alias_v": 118333
+ },
+ "thymosin-alpha-1": {
+  "name": 23833,
+  "peptide": 7100,
+  "benefits": 1500,
+  "side": 390,
+  "alias": null,
+  "alias_v": null
+ },
+ "thymulin": {
+  "name": 1300,
+  "peptide": 1000,
+  "benefits": null,
+  "side": null,
+  "alias": null,
+  "alias_v": null
+ },
+ "tirzepatide": {
+  "name": 1313333,
+  "peptide": 13000,
+  "benefits": 3867,
+  "side": 103500,
+  "alias": "mounjaro",
+  "alias_v": 782000
+ },
+ "triptorelin": {
+  "name": 2567,
+  "peptide": 390,
+  "benefits": null,
+  "side": null,
+  "alias": null,
+  "alias_v": null
+ },
+ "vardenafil": {
+  "name": 25833,
+  "peptide": null,
+  "benefits": null,
+  "side": 827,
+  "alias": "levitra",
+  "alias_v": 13000
+ },
+ "vip": {
+  "name": 2800,
+  "peptide": null,
+  "benefits": 63,
+  "side": 13,
+  "alias": "vip",
+  "alias_v": 74000
+ }
+}

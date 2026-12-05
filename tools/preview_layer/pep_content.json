@@ -1,0 +1,173 @@
+{
+ "semaglutide": {
+  "checked": "Dec 2, 2026",
+  "what": "Semaglutide is a man-made copy of GLP-1, a gut hormone that tells the brain you are full and slows how fast the stomach empties. The FDA approved it for weight loss as Wegovy, and for type 2 diabetes as Ozempic (shot) and Rybelsus (pill).",
+  "evidence": "Strong",
+  "evidence_line": "FDA approved for weight loss after large trials in thousands of people.",
+  "uses": [
+   {
+    "goal": "weight-loss",
+    "grade": "Strong",
+    "line": "Adults lost about 15% of body weight in 68 weeks, against about 2% on placebo.",
+    "src": 2
+   }
+  ],
+  "studies": [
+   {
+    "name": "STEP 1 trial",
+    "who": "Adults with obesity or overweight, without diabetes",
+    "n": "1,961 people",
+    "time": "68 weeks",
+    "result": "Weekly semaglutide 2.4 mg: about 14.9% of body weight lost. Placebo: about 2.4%.",
+    "src": 2
+   }
+  ],
+  "not_studied": "Most trials last one to two years. When people stop taking it, much of the weight usually comes back.",
+  "safety": {
+   "human_data": true,
+   "common": "Nausea, diarrhea, vomiting, constipation, stomach pain, headache and tiredness.",
+   "serious": "Boxed warning: thyroid C-cell tumors in rodents. Also pancreatitis and gallbladder problems.",
+   "who_not": "People with a personal or family history of medullary thyroid cancer or MEN 2.",
+   "src": 1
+  },
+  "route": "A shot under the skin once a week (Wegovy pen) or a tablet once a day. The dose starts low and goes up over several months, as the label sets out.",
+  "wada": {
+   "text": "Allowed. Not on the WADA list for 2027; WADA monitors it.",
+   "src": 3
+  },
+  "sources": [
+   [
+    "FDA",
+    "Wegovy prescribing information (label), 2026",
+    "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/215256s030lbl.pdf"
+   ],
+   [
+    "NEJM",
+    "Wilding et al., Once-weekly semaglutide in adults with overweight or obesity (STEP 1), 2021",
+    "https://www.nejm.org/doi/full/10.1056/NEJMoa2032183"
+   ],
+   [
+    "Athletics Illustrated",
+    "WADA 2027 Prohibited List: GLP-1 drugs remain permitted, Oct 2026",
+    "https://athleticsillustrated.com/world-anti-doping-agency-published-its-2027-list-of-banned-substances-and-methods/"
+   ]
+  ]
+ },
+ "bpc-157": {
+  "checked": "Dec 2, 2026",
+  "what": "BPC-157 is a lab-made chain of 15 amino acids, based on a protein found in human stomach juice. People take it hoping it speeds up healing of tendons, muscles, joints and the gut.",
+  "evidence": "Animals only",
+  "evidence_line": "Almost all research is in rats. There is no full, published trial in people.",
+  "uses": [
+   {
+    "goal": "recovery",
+    "grade": "Animals only",
+    "line": "Helped tendons, ligaments and muscles heal in rats. Not tested in proper trials in people.",
+    "src": 1
+   }
+  ],
+  "studies": [
+   {
+    "name": "Systematic review, 2025",
+    "who": "All studies of BPC-157 for muscles, tendons and bones",
+    "n": "36 studies",
+    "time": "Up to 2024",
+    "result": "35 were in animals or cells; 1 was in people.",
+    "src": 1
+   },
+   {
+    "name": "Knee pain case review, 2021",
+    "who": "Adults with knee pain, looked at after treatment",
+    "n": "16 people",
+    "time": "Looked back at records",
+    "result": "Most reported less pain. There was no comparison group, so it cannot show BPC-157 caused it.",
+    "src": 2
+   },
+   {
+    "name": "Ulcerative colitis trial, 2005",
+    "who": "Adults with ulcerative colitis, BPC-157 as an enema",
+    "n": "53 people",
+    "time": "2 weeks",
+    "result": "Published only as a short meeting abstract; the FDA called it not enough to judge if it works or is safe.",
+    "src": 3
+   }
+  ],
+  "not_studied": "Injections, capsules and nasal sprays as sold today have not been tested in people.",
+  "safety": {
+   "human_data": false,
+   "common": "No reliable list exists: there are no large studies in people.",
+   "serious": "Unknown. Animal studies reported no organ harm, but that does not show it is safe for people.",
+   "who_not": "Athletes in tested sport: it is banned.",
+   "src": 1
+  },
+  "route": "Research-use shops sell it as powder in a vial to inject, and as capsules or nasal spray. Online clinics sell pharmacy-made versions on a prescription. There is no tested dose for people, and we don't give doses.",
+  "wada": {
+   "text": "Banned at all times (WADA class S0, non-approved substances).",
+   "src": 4
+  },
+  "sources": [
+   [
+    "HSS Journal",
+    "Vasireddi et al., Emerging use of BPC-157 in orthopaedic sports medicine: a systematic review, 2025",
+    "https://pubmed.ncbi.nlm.nih.gov/40756949/"
+   ],
+   [
+    "Alternative Therapies in Health and Medicine",
+    "Lee & Padgett, Intra-articular injection of BPC 157 for knee pain, 2021",
+    "https://pubmed.ncbi.nlm.nih.gov/34324435/"
+   ],
+   [
+    "FDA",
+    "Pharmacy Compounding Advisory Committee briefing on BPC-157",
+    "https://www.fda.gov/media/193343/download"
+   ],
+   [
+    "USADA",
+    "BPC-157: experimental peptide creates risk for athletes",
+    "https://www.usada.org/spirit-of-sport/bpc-157-peptide-prohibited/"
+   ]
+  ]
+ },
+ "selank": {
+  "checked": "Dec 2, 2026",
+  "what": "Selank is a lab-made chain of 7 amino acids, built from tuftsin, a small peptide the immune system makes. It was developed in Russia, where it is sold for anxiety.",
+  "evidence": "Small",
+  "evidence_line": "A few small trials in people, all from Russia.",
+  "uses": [
+   {
+    "goal": "",
+    "label": "Anxiety",
+    "grade": "Small",
+    "line": "In one Russian trial, 62 people with anxiety took Selank or medazepam; the authors report an anti-anxiety effect.",
+    "src": 1
+   }
+  ],
+  "studies": [
+   {
+    "name": "Anxiety trial, 2008",
+    "who": "Adults with generalized anxiety disorder or neurasthenia",
+    "n": "62 people",
+    "time": "Short course",
+    "result": "Selank was compared with the anti-anxiety drug medazepam; the authors report an anti-anxiety effect for Selank.",
+    "src": 1
+   }
+  ],
+  "not_studied": "No large trials, and none outside Russia.",
+  "safety": {
+   "human_data": false,
+   "common": "The Russian authors report it was well tolerated.",
+   "serious": "Unknown. The trials were small and short, and the FDA has never reviewed it.",
+   "who_not": "",
+   "src": 1
+  },
+  "route": "In the Russian studies it was given as nose drops. There is no US-tested dose, and we don't give doses.",
+  "wada": null,
+  "sources": [
+   [
+    "Bulletin of Experimental Biology and Medicine",
+    "Zozulia et al., Efficacy and possible mechanisms of action of selank in generalized anxiety disorder and neurasthenia, 2008",
+    "https://pubmed.ncbi.nlm.nih.gov/18454096/"
+   ]
+  ]
+ }
+}

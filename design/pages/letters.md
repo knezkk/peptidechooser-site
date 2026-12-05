@@ -1,5 +1,7 @@
 # FDA letters page
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), FDA warning letters (cards; tags `ink` on `neutral-tint`, the 3D icon carries the meaning). Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 Index: [`design/pages.md`](../pages.md).
 
 ## Letters `/fda-warning-letters/`

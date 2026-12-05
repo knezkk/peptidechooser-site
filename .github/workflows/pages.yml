@@ -73,6 +73,24 @@ jobs:
             python3 tools/og.py --missing
             python3 build.py
           fi
+      # the preview layer over the last build (release R1, owner "ajmo sada A", 4 Dec 2026): the owner's approved localhost
+      # preview 1:1; every replace that never finds its target stops the run (tools/preview_layer/run.py, optional.txt)
+      # the base under the layer (release R1c, owner 5 Dec 2026: the approved localhost 1:1): preview/nov20's build.py with this
+      # build's data for every page the approved copy has; main's pages only where the approved copy has none
+      - name: preview layer base
+        env: { LIVE_SITEMAP: "${{ runner.temp }}/live-sitemap.xml", LIVE_LASTMOD: "${{ runner.temp }}/live-lastmod.json", LIVE_SELLER_ARCHIVE: "${{ runner.temp }}/live-seller-archive.json", LIVE_PAGES: "${{ runner.temp }}/live-pages.json" }
+        run: python3 tools/preview_layer/base.py dist
+      - name: preview layer
+        run: python3 tools/preview_layer/run.py dist --log "$RUNNER_TEMP/preview-layer.txt" && cat "$RUNNER_TEMP/preview-layer.txt"
+      # the pages the layer makes or renames get their share image here (the step above "draw missing share images" ran before them)
+      - name: share images for the layer's pages
+        run: |
+          python3 tools/preview_layer/og_missing.py dist > "$RUNNER_TEMP/og-layer.json"
+          if [ "$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$RUNNER_TEMP/og-layer.json")" != "0" ]; then
+            pip install -q playwright==1.49.1
+            python3 -m playwright install chromium >/dev/null
+            python3 tools/og.py --pages "$RUNNER_TEMP/og-layer.json" --out dist/assets/og
+          fi
       # after the last build: the words of a title, description or H1 that differ from the live page stop the deploy without the owner's phrase, numbers and data-born pages pass;
       # the full list, old and new, stays in this step's log (owner answer to #94 Q2, 5 Nov 2026)
       - name: tier 1 guard

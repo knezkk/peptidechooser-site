@@ -1,0 +1,7 @@
+{
+  "rule": "Release R1c (owner, 5 Dec 2026): a rule 8 page keeps its live title and H1, or the approved localhost's (homepage-preview-2026-11-25, as it was before the release), which the owner approves with the release phrase. tools/check.py, rule8_errs (CH21).",
+  "pages": {
+    "/sellers/": {"title": "Peptide sellers and their checks | Peptide Chooser", "h1": "Peptide sellers we track"},
+    "/peptides/bremelanotide/": {"title": "Bremelanotide (Vyleesi): Side Effects, Benefits and Price (2026)", "h1": "BremelanotideSide effects, benefits, legal status and price"}
+  }
+}
