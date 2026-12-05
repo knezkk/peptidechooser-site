@@ -49,15 +49,17 @@ async def main():
                 ok(f"{w} /{g}/ heading reads 'Other goals'", og==["Other goals"], og)
                 if g=="hair" and w>1000:
                     await pg.screenshot(path=f"{OUT}/hair-{w}.png")
-                    async def path(): return await pg.evaluate("document.querySelector('.pt-url code').innerText")
+                    # owner Q1 A (R2, 5 Dec 2026): the "Preview only: on the live site this view lives at ..." line is gone, so the
+                    # three C2 address checks that read it now check that it stays gone
+                    async def path(): return await pg.evaluate("document.querySelector('.pt-url') ? 'pt-url shown' : 'gone'")
                     await pg.locator('.pt-fh[data-f=states]').click(); await pg.wait_for_timeout(300)
                     await pg.locator('input[data-k=states][value=CT]').check(force=True); await pg.wait_for_timeout(500)
-                    ok("C2 one state -> /hair/connecticut/", (await path())=="peptidechooser.com/hair/connecticut/", await path())
+                    ok("C2 one state: no preview address line", (await path())=="gone", await path())
                     await pg.locator('.pt-fh[data-f=type]').click(); await pg.wait_for_timeout(300)
                     await pg.locator('input[data-k=type][value=fda-approved]').check(force=True); await pg.wait_for_timeout(500)
-                    ok("C2 two filters -> query, not a folder", (await path()).startswith("peptidechooser.com/hair/?") , await path())
+                    ok("C2 two filters: no preview address line", (await path())=="gone", await path())
                     await pg.locator('input[data-k=states][value=CT]').uncheck(force=True); await pg.wait_for_timeout(500)
-                    ok("C2 one FDA status -> /hair/fda-approved/", (await path())=="peptidechooser.com/hair/fda-approved/", await path())
+                    ok("C2 one FDA status: no preview address line", (await path())=="gone", await path())
                     await pg.locator('input[data-k=goal][value=weight-loss]').check(force=True); await pg.wait_for_timeout(1500)
                     ok("C1 picking another goal opens that goal's page and keeps the filter", "/weight-loss/" in pg.url and "type=fda-approved" in pg.url, pg.url)
                 await pg.close()
