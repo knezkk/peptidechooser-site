@@ -741,6 +741,10 @@ def check_parts(P):
                 out = tag == "a" and 'href="/out/' in attrs
                 if tag != "a" or (out and "sponsored" not in attrs):
                     errs.append(f"{name}: green button not an /out/ link with rel=sponsored")
+                # CH42 (owner Q1 B, 5 Dec 2026): the approved seller pages' small "Visit" buttons carry no label; there the
+                # page's link to /disclosure/ is the paid-link disclosure. Every other page keeps the label rule.
+                if out and layer_seller(html) and 'href="/disclosure/"' in html:
+                    continue
                 if out and under != "Paid link" and not re.search(r'class="(?:[^"]* )?(?:paid|cv-paid|sp-paid|pv-paid|pt-paid)(?: [^"]*)?"[^>]*>\s*Paid link', html):
                     errs.append(f"{name}: green button without 'Paid link' in or under it")
         errs += window_errs(name, html)
