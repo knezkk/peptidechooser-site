@@ -1,5 +1,7 @@
 # Sellers list
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Where to buy table, Filters, Visit buttons. Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 Index: [`design/pages.md`](../pages.md).
 
 ## Sellers `/sellers/`

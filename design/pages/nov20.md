@@ -1,5 +1,7 @@
 # The 20 Nov 2026 set
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Home, Filters (the goal is chosen in the filter column and the goal question; no yellow `mark` chip). Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 The owner's ten points of 20 Nov 2026 (queue block 18; ODOBRENO DIZAJN + ODOBRENO PRAVILA - Karlo - 20.11.2026, with ODOBRENO SEO for points 4 to 10; the list and its conditions: `odobrenja-2026-11-20.md`). Each page file points here. Index: [`design/pages.md`](../pages.md).
 
 ## Parts

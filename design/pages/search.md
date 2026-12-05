@@ -1,5 +1,7 @@
 # Search
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), none; every-page.md item 7 has the search window localhost shows. Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 Index: [`design/pages.md`](../pages.md).
 
 ## Search `/search/` (owner task 2 Nov 2026; ODOBRENO DIZAJN and ODOBRENO SEO - Karlo - 2. 11. 2026)

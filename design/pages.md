@@ -6,6 +6,10 @@ New page types from the site map (`docs/site-map-rules-2026-11-08.md`, owner 8 N
 
 One file per page type (split 5 Nov 2026). An older note saying "pages.md, <section>" means that section in one of these:
 
+- **The owner's localhost wins (4 Dec 2026).** These two files describe what localhost shows; where a page file below says otherwise, they win (CHANGELOG, 4 Dec 2026):
+  - [localhost-look.md](pages/localhost-look.md): Colour, Surfaces, the 3D buttons and tiles, Type, Pictures and icons (the 3D clay set, files, icon map, fades, cache version), the Logo, Shots
+  - [localhost-parts.md](pages/localhost-parts.md): Widths and steps, Header and mega menu, Home, Goal question, Quiz answers, Where to buy table, Visit buttons, Filters, Seller page, About, Compare, Peptide pages, Learn, FDA letters, Footer, Open items
+
 - [every-page.md](pages/every-page.md): Every page (header, footer, cookie notice, header search, jump row), Page anatomy, Schema.org, Rules that apply to every page, 404
 - [home.md](pages/home.md): Home `/`, the two steps, the goal list, Creators
 - [goal.md](pages/goal.md): Category, the goal pages `/hair/`, `/weight-loss/` and the rest

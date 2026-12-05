@@ -1,5 +1,7 @@
 # Home
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Home, Goal question, Quiz answers, Where to buy table; the body figure flow described below is not on localhost Home. Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 Option rows are in `parts.md`; the seller window and the clinic window are in `windows.md`. Index: [`design/pages.md`](../pages.md).
 
 ## Home `/`

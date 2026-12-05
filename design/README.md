@@ -4,7 +4,7 @@ The design system for Peptide Chooser (peptidechooser.com), the human peptide co
 
 **This book is the single source for every design decision on the site.** Every page, button, colour, size and spacing comes from here. Anything not in this book does not exist yet: it is proposed and added here first, then built. The site's CSS is generated from `tokens.json` and `components/bundle.css`. Layout and margin rules are in `layout.md`; what goes on each page type, and which button where, is in `pages.md`.
 
-Logo, the medical cues and page anatomy are in `pages/parts.md` and `pages/every-page.md`. Every change is in `CHANGELOG.md`.
+Logo, the medical cues and page anatomy are in `pages/parts.md` and `pages/every-page.md`. **The owner's localhost is the reference (4 Dec 2026):** `pages/localhost-look.md` and `pages/localhost-parts.md` win wherever an older line differs. Every change is in `CHANGELOG.md`.
 
 ## The job
 
@@ -20,10 +20,10 @@ The site looks like a good clinic's online intake: clean white, calm clinical bl
 
 ## Principles
 
-1. **The answer comes first, read left to right.** Home opens on the flow (owner decision 31 Oct 2026): one white card that reads from left to right: 1 the body figure and the goal list, 2 the chosen goal's options with status, price and where to get them; the top pick's row carries the Visit button. The price is `ink` figures on its option row.
-2. **White cards on a pale band.** Hierarchy comes from white cards with 1px `line` borders on `paper` or `paper-2`, one 1.5px `ink` border on the category price pad, and a 2px `ink` rule above its price. The Home first screen is `white` with no card around the flow (owner, 31 Oct 2026); its option list is one white frame with a 1px `line` border, and the grey `paper-2` band starts where the first screen ends. No shadows on Home. No gradients anywhere.
+1. **The answer comes first.** Home opens on one question, "What do you want help with?", with a tile per goal; a few short questions then pick the products, and the table under it shows every price with its Visit button (localhost-parts.md, Home).
+2. **Raised white cards on a pale blue page.** Cards are white with a 1px `#DCE7F2` line and a soft blue shadow; buttons and choice tiles are 3D (a short gradient, a light top edge, a drop shadow); the page is a pale blue tint with the generated peptide-chain pictures fading into it. Gradients and shadows only as listed in localhost-look.md.
 3. **One typeface.** Public Sans, the US government's open typeface: plain, clinical and very legible. Weight does the work: 800 for headings and numbers, 600 to 700 for labels, 400 for reading.
-4. **Blue is ours, green is paid.** `clinic` blue marks the site's own things: links, the step numbers, the chosen goal row, the body areas and pins, focus rings. `action` green appears only on the paid Visit button (`btn-action`, with "Paid link" under it). Chips keep their status colours. No yellow on Home (owner, 31 Oct 2026). Nothing else is coloured.
+4. **Blue is ours, green is paid.** `clinic` blue marks the site's own things: links, the open menu item, "Question N", the chosen answer, focus rings. `action` green appears only on the paid Visit button (`btn-action`, with "Paid link" under it). Chips keep their status colours. No yellow in the header or the menu; no orange or red in the palette (what localhost still shows is listed in localhost-look.md as open). Nothing else is coloured.
 5. **Honesty is visible.** "Paid link" sits under every paid button in `fine`. A plan name in a price table may be a paid link without its own label (link colour and underline, no icon, `rel="sponsored nofollow"`, placement `plan-name`, paid clinics only); the page's Visit carries it. An FDA letter alone does not block a paid link and stays visible next to every price; a research-use shop, and a seller whose letter is about adulterated drug products with no close-out letter, get none (pages.md, the paid link rule). Sponsored rows carry a chip and never move up. A seller without a named pharmacy gets a grey chip, not a green one.
 6. **Plain words.** Labels use the words people type into Google: "Where to buy", not "Providers". "Is it legal?", not "Regulatory status". No all-caps labels, no abbreviations without the plain name next to them.
 
@@ -31,7 +31,7 @@ The site looks like a good clinic's online intake: clean white, calm clinical bl
 
 The cues, each with its rules, are in `pages/parts.md`, Medical cues.
 
-Not allowed: fake documents (anything that could pass as a real prescription, lab report or letter), stock photos, except the goal photos (parts.md), stock doctors, pills or syringes as decoration, caduceus or cross icons, handwriting fonts, script signatures.
+Not allowed: fake documents (anything that could pass as a real prescription, lab report or letter), stock photos (pictures and icons are the generated 3D clay set, localhost-look.md), stock doctors, pills or syringes as decoration, caduceus or cross icons, handwriting fonts, script signatures.
 
 ## Motion (updated 30 Oct 2026, clinic intake)
 
@@ -39,8 +39,7 @@ Motion confirms; it never entertains. Everything plays once and then the page is
 
 | What | Trigger | Move | Time |
 |---|---|---|---|
-| Body figure (GSAP) | on choosing a goal, and back | the view moves to the goal's part of the body, ease out, plays once and stays still; no idle rotation | `motion-zoom` (700ms) |
-| Body figure close-up and glow (CSS) | when the zoom lands | the sharp close-up and the glow fade in over the same picture; its pin fills blue | `motion-swap` |
+| Buttons and tiles (CSS, localhost) | hover, press | lift 1px (buttons) or 2px (tiles), shadow grows; pressed 1px down; off with reduced motion | 120ms |
 | Checked stamp in column 2 (CSS) | page load, once | lands: fades in from 1.15 scale to 1 | `motion-base` |
 | Goal row (CSS) | on choosing a goal | background cross-fades to `clinic-tint` | `motion-quick` |
 | Pin (CSS) | hover on a pin or a goal row | the ring tints | `motion-quick` |
@@ -55,7 +54,7 @@ Fallbacks: things are pre-hidden only while `html.motion` is set, which a small 
 | Need | Token |
 |---|---|
 | Text | `ink`; secondary `ink-2`; on dark `ink-on-dark` |
-| Backgrounds | `paper` (white); bands and the Home hero's lower edge `paper-2`; cards `white`; the footer `ink` |
+| Backgrounds | the pale blue tint (localhost-look.md); cards `white`; the footer `#0B1622` with its picture |
 | Links, chosen goal, body areas, focus | `clinic`; hover `clinic-hover`; chosen row `clinic-tint` + `clinic-text` |
 | Paid Visit button only | `action` |
 | Approved, named, verified | `action-tint` + `action-text` |
@@ -67,14 +66,14 @@ Every text pair is 6.4:1 or better (ink-2 on paper-2 7.2:1, clinic on paper 6.7:
 
 ## Shape (updated 30 Oct 2026)
 
-- **Soft but firm.** 6px on buttons, inputs, nav items and goal rows; 12px on cards (option list frame, category price pad, table frames, top picks, glossary); 4px on chips and the Home price pad; step circles and pins are round.
+- **Soft but firm (localhost, 4 Dec 2026).** 6px on buttons and inputs, 8px on Visit buttons and quiz answers, 10px on goal tiles, 12px on the menu panel and fact tiles, 14px on FAQ and letter cards, 16px on panels and cards, 18px on tables, 20px on the question card; chips 4px, tags and badges round.
 - No card holds a card.
 
 ## What not to do
 
 - No uppercase labels above headings. The heading is the label.
 - No middle dots between facts. Use commas or separate lines.
-- No icons in buttons. Words do the work.
+- No icons or arrows in action buttons (Visit, `btn-ink`, `btn-line`); a choice tile carries its 3D icon.
 - No cards inside cards.
 - No "→" at the end of links.
 - No green except the paid button and approved chips.

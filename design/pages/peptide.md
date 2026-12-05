@@ -1,5 +1,7 @@
 # Peptide pages
 
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Peptide pages (the product picture, the fact table card). Old → new in `CHANGELOG.md`, 4 Dec 2026.
+
 Index: [`design/pages.md`](../pages.md).
 
 ## Peptide `/peptides/<name>/`
