@@ -4859,13 +4859,13 @@ def seller_action(r):
         return ""
     if r["seller_slug"] in CLINIC_PROFILES:
         plans = clinic_plan_rows(r)
-        compare = (f'<a class="btn btn-line" href="/compare/?a=p.{r["seller_slug"]}.{plans[0]["plan_slug"]}"{ev("compare_pick", kind="plan")}>Compare with another clinic</a>'
+        compare = (f'<a class="btn btn-line" href="/compare/?a=p.{r["seller_slug"]}.{plans[0]["plan_slug"]}" rel="nofollow"{ev("compare_pick", kind="plan")}>Compare with another clinic</a>'
                    if plans else "")
         if not r.get("paid_url"):
             return compare
         return (f'<div class="seller-pair"><span class="pick-act"><a class="btn btn-action" href="{paid_href(r["seller_slug"], r["paid_url"])}"{paid_ev(r["seller_slug"], r["paid_url"], "seller page")}{PAID_ATTRS}>'
                 f'Visit {button_name(seller_name(r))}{NEW_TAB}</a><span class="paid">Paid link</span></span>{compare}</div>')
-    return f'<a class="btn btn-line" href="/compare/?a=s.{r["seller_slug"]}"{ev("compare_pick", kind="seller")}>Compare with another shop</a>'
+    return f'<a class="btn btn-line" href="/compare/?a=s.{r["seller_slug"]}" rel="nofollow"{ev("compare_pick", kind="seller")}>Compare with another shop</a>'
 
 
 
@@ -7744,7 +7744,9 @@ def main():
     (DIST / "_redirects").write_text("# Server redirects on Cloudflare Pages (301), task 4C (site map rules, section 8).\n"
                                      + "".join(f"{o} {n} 301\n" for o, n in sorted(_301.items())))
     (DIST / "_headers").write_text("# Cloudflare Pages only: keep the project's pages.dev address out of Google.\n"
-                                   "https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n")
+                                   "https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n"
+                                   "# data files the pages read: fetched by Google, never indexed (task X1)\n"
+                                   + "".join(f"{p}\n  X-Robots-Tag: noindex\n" for p in ("/*.json", "/windows/*")))
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /out/\nSitemap: {SITE}/sitemap.xml\n")
     (DIST / "llms.txt").write_text(
         "# Peptide Chooser\n\n> An independent US comparison site: peptide products next to FDA-approved alternatives, "
