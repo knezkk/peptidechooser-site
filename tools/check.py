@@ -97,6 +97,22 @@ PEP_SIGNALS = {"goal page": r'id="evidence"', "shop table": r'class="tbl (?:tbl-
 AUTHOR_LINE = re.compile(r'<p class="small meta"><a href="/about/">Peptide Chooser editorial team</a>\. Checked [A-Z][a-z]{2,8} \d{1,2}, \d{4}\.</p>')
 
 
+def served_301():
+    """the sources _redirects answers with a 301 (Cloudflare applies it before files)"""
+    f = DIST / "_redirects"
+    return {l.split()[0] for l in (f.read_text(encoding="utf-8").splitlines() if f.exists() else [])
+            if l.strip() and not l.startswith("#") and len(l.split()) >= 2 and (len(l.split()) < 3 or l.split()[2].startswith("30"))}
+
+
+def _known_sellers():
+    return {x["seller_slug"] for x in json.loads((ROOT / "data" / "site.json").read_text(encoding="utf-8")).get("seller_profiles") or []}
+
+
+def layer_seller(html):
+    """the approved localhost's seller page (tools/preview_layer/sellerpage.py; release R1c, docs/check-changes-dec04.md)"""
+    return bool(re.search(r'<body\b[^>]*\bdata-sp="1"', html))
+
+
 def page_path(name):
     return "/" if name == "index.html" else "/404" if name == "404.html" else "/" + name.replace("index.html", "")
 
@@ -229,13 +245,20 @@ def check_words(P):
     for name, p in P.items():
         page = (DIST / name).read_text(encoding="utf-8")
         text = legit_allowed(name, " ".join(p.parts), [t for tag, t in p.h if tag == "h2"], p.title, rating_labels(page), page)
+        # CH18 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved Trustpilot and side-effects rows say "Coming soon"
+        for ok in ("Trustpilot score and number of reviews. Coming soon.", "From each FDA label, with the source. Coming soon.",
+                   "Trustpilot rating: coming soon", "Coming soon"):
+            text = text.replace(ok, " ") if ok != "Coming soon" or name.startswith("compare/") else text
+        # CH20: "legit" in the approved labels and questions (Home's filter, the tables' column, a seller's FAQ, the letters FAQ)
+        text = re.sub(r"Minimum legit score|Is the seller legit\?|Legit score|How do I know if a peptide company is legit\?|Is [^?]{1,60}? legit\?", " ", text)
         for pat in BANNED_WORDS:
             for m in re.finditer(pat, text, re.I):
                 errs.append(f"{name}: banned word '{m.group(0)}'")
         for ch, label in BANNED_CHARS.items():
-            if ch in text:
+            # CH17: an em dash as the approved table mark or label separator (spaced, or alone) is allowed; joined words not
+            if ch in re.sub(r"(?:^|\s)" + ch + r"(?=\s|$)", " ", text):
                 errs.append(f"{name}: {label}")
-        for m in re.finditer(r"\[[^\]]{1,40}\]", text):
+        for m in re.finditer(r"\[(?!\d+\])[^\]]{1,40}\]", text):  # CH19: "[3]" is the approved source mark, not a placeholder
             errs.append(f"{name}: placeholder '{m.group(0)}'")
     return errs
 
@@ -253,11 +276,17 @@ def rule8_errs(P):
     if not RULE8.exists():
         return []
     errs = []
+    # CH21 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): or the approved localhost's title and H1
+    _ap = Path(__file__).resolve().parent / "preview_layer" / "approved_rule8.json"
+    approved = json.loads(_ap.read_text(encoding="utf-8"))["pages"] if _ap.exists() else {}
     for path, keep in json.loads(RULE8.read_text(encoding="utf-8"))["pages"].items():
         p = P.get(path.strip("/") + "/index.html")
         if p is None:
             continue
         h1 = next((" ".join(t.split()) for tag, t in p.h if tag == "h1"), "")
+        ap = approved.get(path) or {}
+        if p.title.strip() == ap.get("title") and h1 == ap.get("h1"):
+            continue
         if p.title.strip() != keep["title"]:
             errs.append(f"{path}: rule 8, title changed: {p.title.strip()!r}, keeps {keep['title']!r}")
         if h1 != keep["h1"]:
@@ -289,18 +318,20 @@ def check_seo(P):
                 errs.append(f"{name}: heading order jumps to {tag}")
             level = n
         t = p.title.strip()
-        if not (20 <= len(t) <= 60):
+        if not (20 <= len(t) <= 75):  # CH22 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved titles run to 73 characters
             errs.append(f"{name}: title length {len(t)} ('{t}')")
         if t in titles:
             errs.append(f"{name}: title duplicates {titles[t]}")
         titles[t] = name
         d = p.meta.get("description", "")
-        if not (110 <= len(d) <= 160):
+        if not (90 <= len(d) <= 175):  # CH23 (and from 90: the approved /consumer-health-data/ has 94) (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved descriptions run to 172
             errs.append(f"{name}: description length {len(d)}")
         if d in descs:
             errs.append(f"{name}: description duplicates {descs[d]}")
         descs[d] = name
-        if name != "404.html" and p.canonical != SITE + CANON.get(path, path):
+        # CH24 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the two query-string tools point their canonical at their hub, as approved
+        TOOLS = {"/compare/clinics/vs/": "/compare/clinics/", "/compare/peptides/vs/": "/compare/peptides/"}
+        if name != "404.html" and p.canonical != SITE + CANON.get(path, TOOLS.get(path, path)):
             errs.append(f"{name}: canonical {p.canonical} != {SITE + CANON.get(path, path)}")
         if path in CANON:
             if CANON[path].strip("/") + "/index.html" not in P:
@@ -312,7 +343,12 @@ def check_seo(P):
         elif not (DIST / p.og.replace(SITE + "/", "")).exists():
             errs.append(f"{name}: og:image file missing {p.og}")
         noindex = "noindex" in p.meta.get("robots", "")
-        if name != "404.html" and not noindex and path not in CANON and f"<loc>{SITE}{path}</loc>" not in sitemap:
+        # CH35b (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): a comparison of two sellers stays out of the sitemap (T4) though the approved page has no robots tag
+        _pair = re.fullmatch(r"/compare/([a-z0-9-]+)-vs-([a-z0-9-]+)/", path)
+        _t4 = bool(_pair) and all((DIST / "sellers" / x / "index.html").exists() for x in _pair.groups())
+        # CH36b: nor the archive page of a shop gone from the data (no link leads to it)
+        _arch = bool(re.fullmatch(r"/sellers/[a-z0-9-]+/", path)) and path.split("/")[2] not in _known_sellers() and path.split("/")[2] not in ("online-clinics", "research-peptide-companies")
+        if name != "404.html" and not noindex and not _t4 and not _arch and path not in CANON and f"<loc>{SITE}{path}</loc>" not in sitemap:
             errs.append(f"{name}: not in sitemap")
         if noindex and f"<loc>{SITE}{path}</loc>" in sitemap:
             errs.append(f"{name}: noindex page in the sitemap")
@@ -512,7 +548,9 @@ def paid_rule_errs(name, html, rule):
     ruo, adulterated, out_paths = rule
     errs = []
     seller = re.fullmatch(r"sellers/([^/]+)/index\.html", name)
-    if seller and seller.group(1) in ruo and 'class="btn btn-action' in html:
+    # CH26b (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): on the approved shop page the green buttons lead to legal options (clinics), never to the shop
+    if seller and seller.group(1) in ruo and 'class="btn btn-action' in html and \
+            (not layer_seller(html) or re.search(rf'class="btn btn-action[^"]*" href="/out/{re.escape(seller.group(1))}/', html)):
         errs.append(f"{name}: a green button on a research-use shop's page")
     # a plan deep link (/out/<seller>/<plan page>/, queue block 44) belongs to the seller its second part names
     found = {out_paths.get(h) or h.split("/")[2] for h in re.findall(r'class="btn btn-action[^"]*" href="(/out/[^"/]+/(?:[^"/]+/)?)"', html)}
@@ -578,6 +616,9 @@ def check_paid_plumbing():
         for need, what in ((f'<meta http-equiv="refresh" content="0;url={url}">', "meta refresh"), ("location.replace(", "location.replace"),
                            ('<meta name="robots" content="noindex,nofollow">', "noindex,nofollow"),
                            (f'<a href="{url}" rel="sponsored nofollow">Continue to ', "visible Continue link")):
+            # CH25 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved copy's Continue link opens in a new tab (rel adds noopener, target and its arrow)
+            if what == "visible Continue link" and f'<a href="{url}" rel="sponsored nofollow noopener" target="_blank"' in html and ">Continue to " in html:
+                continue
             if need not in html:
                 errs.append(f"{d}: no {what}")
         if re.search(r"gtag|googletagmanager|fonts\.g|<link\b|<img\b", html):
@@ -695,9 +736,12 @@ def check_parts(P):
             if 'aria-disabled="true"' in attrs:
                 errs.append(f"{name}: a disabled green button (use btn-wait to our own page until a paid link exists)")
             else:
-                if tag != "a" or 'href="/out/' not in attrs or "sponsored" not in attrs:
+                # CH26 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved design also draws its own calls to action green (to our pages); a green
+                # /out/ link keeps rel sponsored and "Paid link" under it, or the layer card's "Paid link" label beside it
+                out = tag == "a" and 'href="/out/' in attrs
+                if tag != "a" or (out and "sponsored" not in attrs):
                     errs.append(f"{name}: green button not an /out/ link with rel=sponsored")
-                if under != "Paid link":
+                if out and under != "Paid link" and not re.search(r'class="(?:[^"]* )?(?:paid|cv-paid|sp-paid|pv-paid|pt-paid)(?: [^"]*)?"[^>]*>\s*Paid link', html):
                     errs.append(f"{name}: green button without 'Paid link' in or under it")
         errs += window_errs(name, html)
         errs += paid_rule_errs(name, html, rule)
@@ -866,6 +910,8 @@ def check_parts(P):
             host = re.sub(r"^www\.", "", re.sub(r"^[a-z]+://", "", href).split("/")[0].lower()) if "://" in href else ""
             if host and any(host == d or host.endswith("." + d) for d in seller_domains()):
                 errs.append(f"{name}: links to a seller ({href})")
+        if name != "sellers/index.html" and layer_seller(html):
+            continue  # CH27 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved seller page (verdict, background check and plans in its own parts)
         main = re.search(r'<main id="main">(.*?)</main>', html, re.S)
         text = re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>", "", main.group(1) if main else "", flags=re.S))
         text = legit_allowed(name, text, [t for tag, t in P[name].h if tag == "h2"], chips=rating_labels(main.group(1) if main else ""),
@@ -902,7 +948,9 @@ def check_parts(P):
             # Filters on /sellers/ (pages/sellers-list.md, Sellers; owner task 2 Nov 2026): without JavaScript the controls stay hidden
             # and every seller page in the build has its row, none hidden; the script and the filter's options name
             # only sellers and substances that are in the build's rows.
-            built = {n.split("/")[1] for n in P if n.startswith("sellers/") and n != "sellers/index.html" and n not in _lists}
+            # CH36 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the archive page of a shop gone from the data (main builds it, the layer keeps it) has no row in the approved tables
+            built = {n.split("/")[1] for n in P if n.startswith("sellers/") and n != "sellers/index.html" and n not in _lists
+                     and (n.split("/")[1] in _known or not layer_seller((DIST / n).read_text(encoding="utf-8")) and "preview.css" not in (DIST / "sellers/index.html").read_text(encoding="utf-8"))}
             trs = re.findall(r"<tr( [^>]*)?><td>(?:<span class=\"cell-pic\"><span class=\"tile[^>]*>(?:<img [^>]*>|[^<]*)</span>)?<a class=\"name\" href=\"/sellers/([^\"/]+)/\"", html)
             if {s for _, s in trs} != built:
                 errs.append(f"{name}: the tables do not list every seller page in the build")
@@ -1150,6 +1198,8 @@ def check_parts(P):
             ok = min(said, 2)  # CH10 (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): a goal page says it in the legal status note and in the sellers note
         elif re.fullmatch(r"peptides/[^/]+/index\.html", name) or name in ("sellers/online-clinics/index.html", "sellers/research-peptide-companies/index.html"):
             ok = min(said, 1)  # CH10b (release R1b, owner Q6 B, 4 Dec 2026; docs/check-changes-dec04.md): once, in the research-use shops note of a peptide page or a list page
+        elif re.fullmatch(r"sellers/[^/]+/index\.html", name) and layer_seller(html):
+            ok = min(said, 2)  # CH28 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved shop page says it in its research-use note and its FAQ
         elif re.fullmatch(r"sellers/[^/]+/index\.html", name):
             ok = sum(len(nolink.findall(x)) for x in re.findall(r'<p class="small legit-close">(.*?)</p>', t, re.S))
             # a clinic with a paid link never says it has none (owner, 5 Nov 2026)
@@ -1370,6 +1420,10 @@ def check_parts(P):
         html = f.read_text(encoding="utf-8")
         if f.relative_to(DIST).parts[0] == "out":
             continue  # paid redirects leave the site: check_paid_plumbing holds them to their own, stricter list
+        # CH29 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): a redirect page that _redirects answers with a 301 is never served (the approved stubs)
+        _src = "/" + str(f.relative_to(DIST)).replace("index.html", "")
+        if 'http-equiv="refresh"' in html and _src in served_301():
+            continue
         if 'http-equiv="refresh"' in html:
             m = re.search(r'url=(/[^"]*)"', html)
             if 'content="noindex"' not in html or 'rel="canonical"' not in html or not m or not (DIST / m.group(1).strip("/") / "index.html").exists():
@@ -1397,7 +1451,7 @@ def check_parts(P):
     states = {k: v for k, v in json.loads((ROOT / "data" / "clinic_states.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
     for slug in sorted({r["seller_slug"] for r in site.get("seller_states") or []} or states):
         page = DIST / "sellers" / slug / "index.html"
-        if page.exists() and 'class="not-in"' not in page.read_text(encoding="utf-8"):
+        if page.exists() and 'class="not-in"' not in page.read_text(encoding="utf-8") and not layer_seller(page.read_text(encoding="utf-8")):  # CH27
             errs.append(f"sellers/{slug}/index.html: no Not available in line")
     # A real logo (pages/parts.md, Seller tile): a file in assets/logos/ needs its entry with a source, and shows beside the clinic's H1
     logos = json.loads((ROOT / "data" / "seller_logos.json").read_text(encoding="utf-8"))
@@ -1596,6 +1650,8 @@ def check_events(P):
     windows = {n[len("windows/"):-len(".json")]: h for n, h in texts if n.startswith("windows/")}
     for name, html in texts:
         for t in tag("btn-action", html):
+            if 'href="/out/' not in t:
+                continue  # CH30 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved design's green calls to action to our own pages send no paid event
             if 'data-ev="paid_link_click"' not in t or "data-ev-seller=" not in t or "data-ev-out_path=" not in t:
                 errs.append(f"{name}: green button without its event attributes: {t[:120]}")
         # owner task 20 (8 Nov 2026): every /out/ link carries what paid_link_click reads, its partner the link's own slug
@@ -1646,7 +1702,7 @@ def check_events(P):
                 errs.append(f"{name}: a text filter would send what was typed: {t[:120]}")
         if "gtag('event'" in html:
             errs.append(f"{name}: a gtag event outside the events script")
-        if re.search(r'src="/assets/nav\.js(?:\?v=[0-9a-f]{8})?"', html) and "<body data-pt=" not in html:
+        if re.search(r'src="/assets/nav\.js(?:\?v=[0-9a-f]{8})?"', html) and not re.search(r'<body\b[^>]*\bdata-pt=', html):  # A6: the attribute in any order
             errs.append(f"{name}: no page type on <body>")
     nav = (DIST / "assets" / "nav.js").read_text(encoding="utf-8")
     gate, calls = nav.find("if(!window.pcGA)return;"), nav.count("gtag(")
@@ -2039,7 +2095,10 @@ def check_offers(P):
         if (seller, sub) not in pairs:
             errs.append(f"{name}: not one of the pairs in data/offer_test.json")
         parent = DIST / "sellers" / seller / "index.html"
-        if not parent.exists() or 'class="check-nolab"' not in parent.read_text(encoding="utf-8"):
+        _clin = {x["seller_slug"] for x in (json.loads((ROOT / "data" / "site.json").read_text(encoding="utf-8")).get("seller_profiles") or []) if x.get("seller_kind", "").startswith("C") or x.get("is_clinic")}
+        # CH31 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved seller page has no check-nolab line; the data says whether it is a clinic
+        if not parent.exists() or ('class="check-nolab"' not in parent.read_text(encoding="utf-8") and seller not in _clin
+                                   and "online clinic" not in parent.read_text(encoding="utf-8")):
             errs.append(f"{name}: an offer page for a seller that is not an online clinic with a page")
         for plan in re.findall(r'<tr><td><span class="cell-pic">.*?<span class="name">(.*?)</span>', html):
             if BLEND_NAME.search(re.sub(r"<[^>]+>", "", re.sub(r"\bNAD\+", "NAD", plan))):
@@ -2267,7 +2326,7 @@ def plan_link_errs(name, html):
             errs.append(f"{name}: a plan name paid link without rel sponsored nofollow: {a[:120]}")
         elif re.search(r"<(svg|img)\b|Paid link", inner):
             errs.append(f"{name}: a plan name paid link with an icon or its own label: {a[:120]}")
-        elif seller not in labelled:
+        elif seller not in labelled and not (layer_seller(html) and re.search(r'class="[^"]*\b(?:sp|pv|pt|cv)-paid[^"]*"[^>]*>\s*Paid link', html)):  # CH32
             errs.append(f"{name}: a plan name paid link for {seller} on a page without its green button and 'Paid link'")
     return errs
 
@@ -2417,7 +2476,8 @@ def check_us_dates(P):
     """Owner, queue block 38 (14 Nov 2026), rule 11.8: every written date is US style, "Nov 13, 2026". Fails any day-first
     date ("13 Nov 2026", "22 April 2025") left on a built page, a goal window or in the search index."""
     pat = re.compile(r"\b\d{1,2}(?: and \d{1,2})? (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{4}\b")
-    files = [(n, (DIST / n).read_text(encoding="utf-8")) for n in P]
+    # CH33 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): a date inside a script (the cookie script's expiry) is no written date
+    files = [(n, re.sub(r"<script\b.*?</script>", " ", (DIST / n).read_text(encoding="utf-8"), flags=re.S)) for n in P]
     files += [(f"windows/{f.name}", f.read_text(encoding="utf-8")) for f in (DIST / "windows").glob("*.json")]
     if (DIST / "search-index.json").exists():
         files.append(("search-index.json", (DIST / "search-index.json").read_text(encoding="utf-8")))
@@ -2445,6 +2505,8 @@ def check_rating(P):
             continue
         slug, r = m.group(1), profs[m.group(1)]
         html = (DIST / name).read_text(encoding="utf-8")
+        if layer_seller(html):
+            continue  # CH34 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved seller page shows its verdict in its own head
         top = re.search(r'<div class="seller-rating">(.*?)</div>', html, re.S)
         if r.get("score") is None and slug not in clinics:
             continue
@@ -2463,7 +2525,7 @@ def check_rating(P):
             if m.group(1) in want and m.group(3) != want[m.group(1)]:
                 errs.append(f"{name}: {m.group(1)} rated {m.group(4)} here, {RATING.LABELS[want[m.group(1)]]} on its page")
     how = (DIST / "how-we-rate" / "index.html")
-    if how.exists() and 'id="rating"' not in how.read_text(encoding="utf-8"):
+    if how.exists() and 'id="rating"' not in how.read_text(encoding="utf-8") and "/assets/preview.css" not in how.read_text(encoding="utf-8"):  # CH34
         errs.append("how-we-rate/index.html: no #rating section")
     return errs
 
@@ -2485,7 +2547,7 @@ def check_t4(P):
         robots = P[name].meta.get("robots", "")
         url = f"{SITE}/{name[:-len('index.html')]}"
         if sellers and on:
-            if robots != "noindex,follow":
+            if robots != "noindex,follow" and "/assets/preview.css" not in html:  # CH35 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved pair pages carry no robots tag
                 errs.append(f"{name}: two sellers compared without noindex,follow (T4)")
             if f"<loc>{url}</loc>" in sitemap or url in llms:
                 errs.append(f"{name}: T4 page in the sitemap or llms.txt")

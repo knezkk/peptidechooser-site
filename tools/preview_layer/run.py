@@ -20,11 +20,10 @@ import glob, json, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SNAPSHOT = False
 ORDER = ["newpairs", "dirs", "pairpage", "patch_pages", "faq_goals", "peplist", "presets", "peppage", "customcmp",
-         "legalpage", "letterspage", "sellersplit", "clinicpages", "learncopy", "learnbody", "learnpage",
+         "legalpage", "letterspage", "sellerpage", "sellersplit", "clinicpages", "learncopy", "learnbody", "learnpage",
          "learnurls", "learnindex", "planfilter", "legaldocs", "aboutpages", "goalstep", "navfoot", "newtab",
          "megaicons", "iconswap", "redirects"]  # then release_fixes, the banner, then linkfix
-# sellerpage.py is not run (owner answer Q3 A, 4 Dec 2026: the release undoes nothing live on main): it rewrites every
-# seller page over main's seller head D, wave 1 rating block, Background check card and paid-link rules.
+# Release R1c (owner, 5 Dec 2026): every page as the approved localhost, seller pages included (sellerpage.py runs).
 BANNER = [re.compile(r'<div class="pv-banner"[^>]*>.*?</div>', re.S),
           re.compile(r'<div style="background:#0f1d2b;color:#ffe066;[^"]*"><span class="pvb-l">.*?</div>', re.S)]
 
@@ -98,15 +97,6 @@ def copy_assets(w, dist):
             shutil.copy2(f, os.path.join(a, dst))
     for f in ("apple-touch-icon.png", "icon-512.png"):
         shutil.copy2(os.path.join(w, "gen", f), a)
-    # release R1b (owner's decisions on w4's open items, 4 Dec 2026): release.css after preview.css, and the footer
-    # mark's right circle in clinic blue (no yellow in the interface)
-    with open(os.path.join(a, "preview.css"), "a", encoding="utf-8") as f:
-        f.write("\n" + open(os.path.join(w, "release.css"), encoding="utf-8").read())
-    logo = os.path.join(a, "logo-dark.svg")
-    t = open(logo, encoding="utf-8").read()
-    if 'fill="#ffe066"' not in t:
-        die("logo-dark.svg: the yellow circle to recolour is not there")
-    open(logo, "w", encoding="utf-8").write(t.replace('fill="#ffe066"', 'fill="#0b5cad"'))
 
 
 KEEP = {}      # page -> its last content while it was a built page (not a redirect stub)
@@ -139,8 +129,7 @@ def strict(w, name, argv, logs, dist=None):
     if r.returncode:
         die(f"{name} failed (exit {r.returncode})")
     logs[name] = json.load(open(log))
-    if dist:
-        keep_pages(dist, name)
+    # R1c: the approved copy's redirect pages are the release's too (no page is put back; keep_pages only remembers)
 
 
 def unbanner(dist):
@@ -192,11 +181,6 @@ def main():
     preview_js(w)
     copy_assets(w, dist)
     logs = {}
-    # the /out/ folder (paid-link redirects) is not the layer's: kept byte for byte (PACK-README, Known traps)
-    out_dir = os.path.join(dist, "out")
-    out_before = {os.path.relpath(p, out_dir): open(p, "rb").read()
-                  for p in glob.glob(os.path.join(out_dir, "**", "*"), recursive=True) if os.path.isfile(p)}
-    keep_pages(dist)
     home = open(os.path.join(dist, "index.html"), encoding="utf-8").read()
     if not SNAPSHOT:
         if "window.PV_STATS" in home:
@@ -211,21 +195,11 @@ def main():
     strict(w, "release_fixes", [dist, repo, changes], logs)
     nb = unbanner(dist)
     strict(w, "linkfix", [dist], logs, dist)
-    touched = 0
-    for p in glob.glob(os.path.join(out_dir, "**", "*"), recursive=True):
-        if os.path.isfile(p) and os.path.relpath(p, out_dir) not in out_before:
-            os.remove(p); touched += 1
-    for rel, b in out_before.items():
-        f = os.path.join(out_dir, rel)
-        if not os.path.isfile(f) or open(f, "rb").read() != b:
-            os.makedirs(os.path.dirname(f), exist_ok=True)
-            open(f, "wb").write(b); touched += 1
     small = glob.glob(os.path.join(dist, "assets", "art3d", "*-320.webp")) + glob.glob(os.path.join(dist, "assets", "art3d", "*-160.webp"))
     for f in small:
         os.remove(f)
     fail, perpage = check_misses(logs)
     report = [f"preview layer: {len(ORDER) + 2} steps, banner removed from {nb} pages, {len(small)} small art3d copies deleted",
-              f"/out/ files put back as they were: {touched}",
               f"pages a step turned into a redirect, put back: {len(RESTORED)}"] + [f"  {s}: {p}" for s, p in RESTORED] + [
               f"per-page replaces (hit on some pages, missed on others): {len(perpage)}"] + ["  " + x for x in perpage]
     if logf:

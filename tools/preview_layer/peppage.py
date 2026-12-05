@@ -157,7 +157,7 @@ for slug in sorted(os.listdir(os.path.join(root, "peptides"))):
     approved = any(k == "ok" for k, _, _ in it["st"])
     nsrc = len(re.findall(r"<li\b", old_src))
     def ref(n):  # content source n (1-based) -> footnote after the old sources
-        return ' <a class="ref" href="#src-%d" data-n="%d">Source</a>' % (nsrc + n, nsrc + n) if n else ""  # the site's ref format (release R1: "[n]" reads as a placeholder)
+        return ' <a class="ref" href="#src-%d">[%d]</a>' % (nsrc + n, nsrc + n) if n else ""
     def tip(text, label="What does this mean?"):
         text = re.sub(r"^(By injection|As a cream or serum): \1:", r"\1:", text, flags=re.I)
         text = re.sub(r"^(By injection): By injection:", r"\1:", text)

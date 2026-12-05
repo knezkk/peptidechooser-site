@@ -97,7 +97,7 @@ def tp_html(sl, name):
     t = TP.get(sl)
     if not t:
         return ('<span class="sp-tp sp-tp-empty" title="Trustpilot rating will show here"><span class="sp-tp-stars">' + STAR * 5 + '</span>'
-                '<span>Trustpilot rating: not rated yet</span></span>')
+                '<span>Trustpilot rating: coming soon</span></span>')
     full = int(round(t['score'] * 2)) / 2
     stars = ''.join(f'<i class="{"on" if i + 1 <= full else "half" if i + .5 == full else ""}">{STAR}</i>' for i in range(5))
     return (f'<a class="sp-tp" href="{t["url"]}" target="_blank" rel="nofollow noopener"><span class="sp-tp-stars">{stars}</span>'
@@ -165,14 +165,14 @@ for f in sorted(glob.glob(f'{R}/sellers/*/index.html')):
     if clinic:
         T.append(tile('price', 'Lowest plan', f'${lo:,.0f}/mo' if lo else 'Not shown', (f'Cheaper than {pct}% of clinics' if pct is not None and pct >= 50 else f'Pricier than {100 - pct}% of clinics' if pct is not None else ''), 'sp-good' if pct and pct >= 50 else ''))
         T.append(tile('fee', 'Care fee', H.escape(care.replace(' a month for care included', '/mo, included')) if care else 'Not shown', 'Doctor visits and messages' if care else 'Ask before you pay', '' if care else 'sp-warn'))
-        T.append(tile('rx', 'What you get', f'{np_} plan{"s" if np_ != 1 else ""}' if np_ else 'None', ', '.join(x for x in [f'{nbr} brand' if nbr else '', f'{ngen} generic' if ngen else '', f'{ncm} compounded' if ncm else ''] if x)))
+        T.append(tile('rx', 'What you get', f'{np_} plan{"s" if np_ != 1 else ""}' if np_ else '—', ', '.join(x for x in [f'{nbr} brand' if nbr else '', f'{ngen} generic' if ngen else '', f'{ncm} compounded' if ncm else ''] if x)))
         T.append(tile('map', 'Ships to', f'{50 - nn} of 50 states' if nn else 'All 50 states', 'Check your state below' if nn else '', 'sp-warn' if nn > 10 else 'sp-good' if not nn else ''))
         T.append(tile('fda', 'FDA letters', f'{nlet} letter{"s" if nlet != 1 else ""}' if r['let'] else 'None', f'Newest {lastlet}' if r['let'] else f'As of {checked}', 'sp-bad' if r['let'] else 'sp-good'))
         reg = ck.get('Found in a state registry', (False,))[0]
         T.append(tile('co', 'Company', H.escape(company) if company else 'Not found', (H.escape(cstate) + (', state registry' if reg else ', named by the FDA')) if company else 'Not in a state registry', 'sp-good' if reg else 'sp-warn'))
     else:
         T.append(tile('price', 'Lowest price', f'${lo:g}/mg' if lo else 'Not shown', f'Cheaper than {pct}% of shops' if pct is not None and pct >= 50 else '', 'sp-good' if pct and pct >= 50 else ''))
-        T.append(tile('box', 'Products', npd or 'None', f'{nsub} substances' if nsub else ''))
+        T.append(tile('box', 'Products', npd or '—', f'{nsub} substances' if nsub else ''))
         T.append(tile('lab', 'Lab reports', nlab or 'None', f'Newest {newest}' if newest else 'None found', 'sp-good' if nlab else 'sp-warn'))
         T.append(tile('fda', 'FDA letters', f'{nlet} letter{"s" if nlet != 1 else ""}' if r['let'] else 'None', f'Newest {lastlet}' if r['let'] else f'As of {checked}', 'sp-bad' if r['let'] else 'sp-good'))
         T.append(tile('co', 'Company', H.escape(company) if company else 'Not found', H.escape(cstate) if company else 'Not in a state registry', '' if company else 'sp-warn'))
@@ -201,7 +201,7 @@ for f in sorted(glob.glob(f'{R}/sellers/*/index.html')):
           '<div class="sp-pc-b"><p class="sp-pc-h">Watch out for</p><ul>' + (''.join(f'<li>{x}</li>' for x in bad) or '<li class="sp-none">Nothing we found</li>') + '</ul></div></div>')
     # ----- hero: name and verdict left, price and action right
     if clinic:
-        buy = (f'<div class="sp-buy"><p class="sp-buy-k">Plans from</p><p class="sp-buy-p">' + (f'${lo:,.0f}<small>/mo</small>' if lo else 'Not listed') + '</p>'
+        buy = (f'<div class="sp-buy"><p class="sp-buy-k">Plans from</p><p class="sp-buy-p">' + (f'${lo:,.0f}<small>/mo</small>' if lo else '—') + '</p>'
                f'<p class="sp-buy-n">{"Care fee " + H.escape(care.replace(" a month for care included", "/mo included")) if care else "Care fee not shown"}{tip(EXPL["Care fee"])}</p>'
                + (f'<a class="btn btn-action sp-go" href="{r["out"]}" data-ev="paid_link_click" data-ev-seller="{sl}" data-ev-placement="seller hero" target="_blank" rel="sponsored noopener">Visit {nm}</a><span class="sp-paid">Paid link. It does not change our verdict.</span>' if r['out'] else '<p class="sp-paid">We have no link to this clinic.</p>')
                + (f'<a class="sp-buy-l" href="{cmp_href}">Compare with another clinic</a>' if cmp_href else '') + '</div>')
@@ -253,7 +253,7 @@ for f in sorted(glob.glob(f'{R}/sellers/*/index.html')):
         alt_html = (f'<section class="sp-sec" id="alternatives" aria-labelledby="alt-h"><h2 id="alt-h">Similar shops</h2>'
                     '<ul class="sp-alts">' + ''.join(crow(x) for x in alts) + '</ul></section>')
     # ----- FAQ: the questions people search, answered from our facts
-    QS = [(f'Does {name} pass our checks?', f'{name} passes {r["s"]} of our {r["max"]} checks' + (f'; it is missing {", ".join(missing).lower()}' if missing else '') + '. '
+    QS = [(f'Is {name} legit?', f'{name} passes {r["s"]} of our {r["max"]} checks' + (f'; it is missing {", ".join(missing).lower()}' if missing else '') + '. '
            + ('The FDA has sent it a warning letter. ' if r['let'] else 'We found no FDA warning letter to it. ') + f'Our verdict: {v[1]}.'
            + (' Its vials are sold for lab use only, not for people.' if ruo else ''))]
     if clinic:

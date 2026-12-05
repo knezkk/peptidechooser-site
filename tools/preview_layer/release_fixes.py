@@ -3,21 +3,14 @@ weakened. Runs after the layer's last page script, before the banner step and li
 
 python3 release_fixes.py <dist> <repo root> <changes.json>
 
-1. rule 8: a page in data/rule8.json keeps its live title and H1 (owner: /peptides/bremelanotide/ keeps both); a layer
-   subtitle inside the H1 moves out under it, same class.
-2. titles within 20-60 characters: the shortenings in TITLE_STEPS, in order, until one fits; og:title, twitter:title
-   and an Article headline that equal the title follow it.
-3. descriptions within 110-160 characters: DESC_STEPS, and DESC_PAGE for a page that needs its own words.
+Release R1c (owner, 5 Dec 2026: "data may change, but we must not touch anything of the design that is on localhost"):
+only what is invisible is fixed here. Every step that changed the approved look or words (rule 8 titles, shortened titles
+and descriptions, T4 robots, tool canonicals, ink for green buttons, "Paid link" added, the /sellers/#type=shops script)
+is gone; the checks follow the approved picture instead (docs/check-changes-dec04.md).
 4. the sitemap: every built page that is indexable, self-canonical and in no sitemap goes into its sitemap file.
-5. the query-string tools /compare/clinics/vs/ and /compare/peptides/vs/: canonical to themselves and noindex, follow.
-6. paid buttons (CLAUDE.md rule 6, check-parts, check-events): a green button that is not an /out/ link becomes btn-ink;
-   every /out/ link carries paid_link_click, its seller, partner, an allowed placement and out_path, rel sponsored, and a
-   green button with plain text gets "Paid link" right under it.
-7. (dropped in R1b: the compare pages keep the approved picture; check-parts reads their check date, CH2)
-8. T4 (ODOBRENO SEO - Karlo - 22. 11. 2026 - block 60): a comparison of two sellers is noindex, follow and stays out of
-   the sitemap and llms.txt.
-9. (dropped in R1b: the header keeps "/#quiz"; check-parts allows links into Home's quiz, CH12)
-10. /learn/ says in words how many guides it lists; sitemap lastmod and lastmod.json agree for every page they list.
+6. paid links: the attributes paid_link_click reads, and rel sponsored, on every /out/ link (no visible change).
+10. /learn/ says in words how many guides it lists (a count: the 8 live guides stay, owner Q4 A); sitemap lastmod and
+    lastmod.json agree for every page they list.
 11. structured data says what the page shows: a FAQPage keeps only the questions the page shows as an h3, and a guide
     the commit history does not hold (one the layer writes) carries no Article dates (pages/learn.md, Schema).
 Every changed text goes to <changes.json> (page, field, old, new) for the Tier 1 list. A fix that finds nothing it
@@ -143,16 +136,9 @@ PLACE = {"compare": "decision card", "peptides": "clinic table", "sellers": "sel
 
 
 def paid(s, page):
-    """6: the paid-link rules on one page; returns the page and how many buttons changed"""
+    """6: what paid_link_click reads, on every /out/ link (attributes only, nothing visible): seller, partner, an allowed
+    placement, out_path and rel sponsored (CLAUDE.md rule 6); returns the page and how many links changed"""
     n = [0]
-
-    def nonpaid(m):
-        t = m.group(0)
-        if 'href="/out/' in t:
-            return t
-        n[0] += 1
-        return t.replace("btn btn-action", "btn btn-ink", 1)
-    s = re.sub(r'<(a|button)\b[^>]*class="btn btn-action[^"]*"[^>]*>', nonpaid, s)
 
     def attrs(m):
         t = m.group(0)
@@ -181,12 +167,6 @@ def paid(s, page):
         return u
     s = re.sub(r'<a [^>]*href="/out/[^"]*"[^>]*>', attrs, s)
 
-    def under(m):
-        if m.group(3) or m.group(4):
-            return m.group(0)
-        n[0] += 1
-        return m.group(0) + '<span class="paid">Paid link</span>'
-    s = re.sub(r'<(\w+)([^>]*class="btn btn-action[^"]*"[^>]*)>[^<]*(?:<span class="paid">([^<]*)</span>)?</\1>(?:<span class="paid">([^<]*)</span>)?', under, s)
     return s, n[0]
 
 
@@ -232,102 +212,22 @@ def main():
         if "<title>Moved</title>" in s[:400] or 'http-equiv="refresh"' in s[:600]:
             continue
         pages[path_of(f)] = [f, s, s]
-    used_title, used_desc = set(), set()
+    n_paid = 0
     sellers = {d for d in os.listdir(os.path.join(R, "sellers")) if os.path.isfile(os.path.join(R, "sellers", d, "index.html"))}
-    site = json.load(open(os.path.join(ROOT, "data", "site.json"), encoding="utf-8"))
-    pulled = (site.get("pulled_at") or "")[:10]
-    pulled_txt = (MON[int(pulled[5:7]) - 1] + " " + str(int(pulled[8:10])) + ", " + pulled[:4]) if pulled else None
-    n_paid = n_author = n_t4 = 0
+    known = {x["seller_slug"] for x in json.load(open(os.path.join(ROOT, "data", "site.json"), encoding="utf-8")).get("seller_profiles") or []}
     sys.path.insert(0, ROOT)
     import guides  # noqa: E402 (the commit history's guide dates, as tools/check.py reads them)
     have = guides.guide_dates()
     dated = lambda page: page.strip("/").split("/")[-1] in have
-    t4 = set()
     for page, rec in pages.items():
-        s = rec[1]
-        # 11. structured data
-        s = schema(s, page, dated)
-        # 6. paid buttons
-        s, k = paid(s, page)
+        s = schema(rec[1], page, dated)  # 11. structured data says what the page shows (invisible)
+        s, k = paid(s, page)             # 6. what the paid-link event reads (invisible attributes)
         n_paid += k
-        # 8. T4: two sellers compared
-        m = re.fullmatch(r"/compare/([a-z0-9-]+)-vs-([a-z0-9-]+)/", page)
-        if m and m.group(1) in sellers and m.group(2) in sellers:
-            rob = re.search(r'<meta name="robots" content="([^"]*)"', s)
-            if not rob or "noindex" not in rob.group(1):
-                s = re.sub(r'<meta name="robots"[^>]*>\n?', "", s).replace("</head>", '<meta name="robots" content="noindex,follow">\n</head>', 1)
-                note(page, "robots", rob.group(1) if rob else "(index)", "noindex,follow (T4, as live)")
-                n_t4 += 1
-            t4.add(page)
-        # 1. rule 8
-        if page in rule8:
-            keep = rule8[page]
-            if keep.get("title") and get_title(s) != keep["title"]:
-                s = set_title(s, page, keep["title"])
-            m = re.search(r"<h1([^>]*)>(.*?)</h1>", s, re.S)
-            if m and keep.get("h1"):
-                inner = m.group(2)
-                sub = re.search(r'<span class="pp-h1s">(.*?)</span>', inner, re.S)
-                bare = re.sub(r'<span class="pp-h1s">.*?</span>', "", inner, flags=re.S)
-                text = H.unescape(re.sub(r"<[^>]+>", "", bare)).strip()
-                if sub and text == keep["h1"]:
-                    s = s[:m.start()] + f"<h1{m.group(1)}>{bare.strip()}</h1>" + f'<p class="pp-h1s">{sub.group(1)}</p>' + s[m.end():]
-                    note(page, "h1", H.unescape(re.sub(r"<[^>]+>", "", inner)), keep["h1"] + " (subtitle under the H1)")
-                elif text != keep["h1"]:
-                    s = s[:m.start()] + f"<h1{m.group(1)}>{H.escape(keep['h1'], quote=False)}</h1>" + s[m.end():]
-                    note(page, "h1", H.unescape(re.sub(r"<[^>]+>", "", inner)), keep["h1"])
-        # 2. title
-        t = get_title(s)
-        if t and page not in rule8:
-            if page in TITLE_PAGE and len(t) > 60:
-                s = set_title(s, page, TITLE_PAGE[page]); used_title.add(page)
-            elif len(t) > 60:
-                n = fit_title(t)
-                if not n:
-                    die(f"no shorter title for {page}: {t!r}")
-                s = set_title(s, page, n)
-        # 3. description
-        d = get_desc(s)
-        if d is not None and not (110 <= len(d) <= 160):
-            if page in DESC_PAGE:
-                s = set_desc(s, page, DESC_PAGE[page]); used_desc.add(page)
-            else:
-                n = fit_desc(d)
-                if not n:
-                    die(f"no description within 110-160 for {page} ({len(d)}): {d!r}")
-                s = set_desc(s, page, n)
+        # 13. the page type the events script reads, on a page that loads it and has none (invisible)
+        if re.search(r'src="/assets/nav\.js', s) and not re.search(r'<body\b[^>]*\bdata-pt=', s):
+            t = "seller" if page.startswith("/sellers/") else page.strip("/").split("/")[0] or "home"
+            s = re.sub(r"<body(?=[ >])", f'<body data-pt="{t}"', s, count=1) if '<body data-sp="1"' not in s else s.replace('<body data-sp="1"', f'<body data-pt="{t}" data-sp="1"', 1)
         rec[1] = s
-    for k in set(TITLE_PAGE) - used_title:
-        die(f"title fix for {k} found nothing to fix")
-    for k in set(DESC_PAGE) - used_desc:
-        die(f"description fix for {k} found nothing to fix")
-    # 12. /sellers/#type=shops (old links, check_layout.js): the shops are on their own list page now; the hub sends the
-    #     hash there before it draws (owner Q8 B keeps the two list pages)
-    if "/sellers/" in pages and "/sellers/research-peptide-companies/" in pages:
-        s = pages["/sellers/"][1]
-        js = '<script>if(/(^#|&)type=shops/.test(location.hash))location.replace("/sellers/research-peptide-companies/"+location.hash);</script>'
-        if js not in s:
-            pages["/sellers/"][1] = s.replace("</title>", "</title>" + js, 1)
-            note("/sellers/", "script", "(none)", "#type=shops opens /sellers/research-peptide-companies/")
-        # on the shops list page the shops section is the open one (the hub's copied tab script would close it)
-        r = pages["/sellers/research-peptide-companies/"][1]
-        keep = ('<script>(function(){var s=document.getElementById("shops");if(!s)return;s.hidden=false;'
-                'new MutationObserver(function(){if(s.hidden)s.hidden=false;}).observe(s,{attributes:true,attributeFilter:["hidden"]});})();</script>')
-        if keep not in r:
-            pages["/sellers/research-peptide-companies/"][1] = r.replace("</body>", keep + "\n</body>", 1)
-    # 5. the query-string tools
-    for page in ("/compare/clinics/vs/", "/compare/peptides/vs/"):
-        if page not in pages:
-            die(f"{page} is not built")
-        s = pages[page][1]
-        s2 = re.sub(r'(<link rel="canonical" href=")[^"]*', lambda m: m.group(1) + SITE + page, s, count=1)
-        s2 = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + SITE + page, s2, count=1)
-        s2 = re.sub(r'<meta name="robots"[^>]*>\n?', "", s2)
-        s2 = s2.replace("</head>", '<meta name="robots" content="noindex, follow">\n</head>', 1)
-        if s2 == s:
-            die(f"{page}: nothing changed")
-        note(page, "canonical", "the hub page", SITE + page + " with noindex, follow (a tool page)")
-        pages[page][1] = s2
     for page, (f, new, old) in pages.items():
         if new != old:
             open(f, "w", encoding="utf-8").write(new)
@@ -336,6 +236,11 @@ def main():
     allmaps = "".join(maps.values())
     add = {}
     for page, (f, s, _) in pages.items():
+        if re.fullmatch(r"/compare/[a-z0-9-]+-vs-[a-z0-9-]+/", page) and all(x in sellers for x in page.strip("/").split("/")[1].split("-vs-")):
+            continue  # T4: a comparison of two sellers stays out of the sitemap
+        m_ = re.fullmatch(r"/sellers/([a-z0-9-]+)/", page)
+        if m_ and m_.group(1) not in known and m_.group(1) not in ("online-clinics", "research-peptide-companies"):
+            continue  # an archive page of a shop gone from the data: kept and reachable, but no link leads to it, so no sitemap entry
         if page in ("/404.html",) or page in canon or "noindex" in (re.search(r'<meta name="robots" content="([^"]*)"', s) or [None, ""])[1]:
             continue
         c = re.search(r'<link rel="canonical" href="([^"]*)"', s)
@@ -351,18 +256,20 @@ def main():
         maps[fn] = x
         for p in ps:
             note(p, "sitemap", "(not listed)", fn)
-    # 8. T4 pages leave the sitemaps and llms.txt
+    # 8. T4 (ODOBRENO SEO - Karlo - 22. 11. 2026 - block 60): comparisons of two sellers stay out of the sitemaps and llms.txt
+    #    (invisible; the base build lists some of them)
+    pairs = {p for p in pages if re.fullmatch(r"/compare/[a-z0-9-]+-vs-[a-z0-9-]+/", p)
+             and all(x in sellers for x in p.strip("/").split("/")[1].split("-vs-"))}
     for fn, x in list(maps.items()):
         y = x
-        for p in t4:
+        for p in pairs:
             y = re.sub(r"<url><loc>" + re.escape(SITE + p) + r"</loc>.*?</url>", "", y, flags=re.S)
         if y != x:
             open(os.path.join(R, fn), "w", encoding="utf-8").write(y); maps[fn] = y
     llms = os.path.join(R, "llms.txt")
     if os.path.isfile(llms):
-        t = open(llms, encoding="utf-8").read(); u = t
-        for p in t4:
-            u = "\n".join(l for l in u.split("\n") if SITE + p not in l and "(" + p + ")" not in l)
+        t = open(llms, encoding="utf-8").read()
+        u = "\n".join(l for l in t.split("\n") if not any(SITE + p in l or "(" + p + ")" in l for p in pairs))
         if u != t:
             open(llms, "w", encoding="utf-8").write(u)
     # 10. /learn/ counts its guides in words
@@ -386,10 +293,10 @@ def main():
             if (marks.get(p) or {}).get("d") != day:
                 marks.setdefault(p, {})["d"] = day; nl += 1
     json.dump(marks, open(lmf, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    print("release fixes: paid buttons", n_paid, "author lines", n_author, "T4 noindex", n_t4, "lastmod entries", nl)
+    print("release fixes: paid-link attributes on", n_paid, "links; lastmod entries", nl)
     json.dump(CHANGES, open(OUT, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print("release fixes:", len(CHANGES), "changes;", ", ".join(f"{k} {sum(1 for c in CHANGES if c['field'] == k)}"
-                                                              for k in ("title", "description", "h1", "canonical", "sitemap")))
+                                                              for k in ("schema", "sitemap", "description")))
 
 
 main()

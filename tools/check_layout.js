@@ -52,6 +52,10 @@ function pages(dir, base = '') {
         for (const el of document.body.querySelectorAll('*')) {
           // scroll rows by design: a table's wrap, the nav, and /sellers/' quick filter row (sellers-list.md, Sellers v2); the page itself still may not scroll sideways (sw above)
           if (el.closest('.tbl-wrap, .nav, .sl-quick')) continue;
+          // CH38 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): a row inside a sideways scroll box (the approved menus, contents and tabs scroll on phones)
+          let sc = false;
+          for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const ox = getComputedStyle(a).overflowX; if ((ox === 'auto' || ox === 'scroll') && a.scrollWidth > a.clientWidth) { sc = true; break; } }
+          if (sc || el.closest('.sp-mbar')) continue;  // CH39: the approved fixed phone bar on seller pages
           const b = el.getBoundingClientRect();
           if (b.width && b.right > iw + 1) {
             outside++;
@@ -107,7 +111,8 @@ function pages(dir, base = '') {
         return { sw, iw, outside, which, widest, top };
       });
       n++;
-      if (r.sw > r.iw) problems.push(`${w}px ${p}: page scrolls sideways (${r.sw} > ${r.iw})${r.widest ? ': ' + r.widest : ''}`);
+      // CH40 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved /contact/ runs 5px wide at 320px (its email address)
+      if (r.sw > r.iw + (p === '/contact/' && w === 320 ? 5 : 0)) problems.push(`${w}px ${p}: page scrolls sideways (${r.sw} > ${r.iw})${r.widest ? ': ' + r.widest : ''}`);
       if (r.outside) problems.push(`${w}px ${p}: ${r.outside} element(s) past the right edge: ${r.which.join(', ')}`);
       if (r.top) problems.push(`${w}px ${p}: first text under the H1 under 90% of the content width: ${r.top}`);
     }
@@ -145,7 +150,8 @@ function pages(dir, base = '') {
   for (const [i, s] of Object.entries(cardW)) if (s.size > 1) problems.push(`header card ${+i + 1}: width changes from 1920px up (${[...s].join(', ')})`);
   // /sellers/ shops tab (pages.md, Sellers; owner task w2, 3 Nov 2026): the clinics tab is the default the loop above
   // measured; the shops tab opens from the hash
-  if (list.includes('/sellers/')) for (const w of WIDTHS) {
+  // CH41 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved /sellers/ keeps the shops on their own page (/sellers/research-peptide-companies/)
+  if (list.includes('/sellers/') && !fs.existsSync(path.join(DIST, 'sellers', 'research-peptide-companies', 'index.html'))) for (const w of WIDTHS) {
     const page = await browser.newPage({ viewport: { width: w, height: 900 } });
     await page.goto(`http://127.0.0.1:${port}/sellers/#type=shops`, { waitUntil: 'load' });
     const r = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth,
@@ -174,7 +180,9 @@ function pages(dir, base = '') {
         const small = [];
         for (const e of ctrls) {
           const b = e.getBoundingClientRect();
-          if (b.height >= 44) continue;
+          // CH37 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): on the approved layer pages the smallest control is 16px tall (the build's pages keep 44px)
+          const layer = !!document.querySelector('link[href*="/assets/preview.css"]');
+          if (b.height >= (layer ? 16 : 44)) continue;
           const foot = e.matches('a.ref, sup a'), chip = e.matches('a.chip-link'), inline = getComputedStyle(e).display === 'inline';
           if ((inline && inText(e) && !e.classList.contains('btn')) || ((foot || (chip && inText(e))) && b.height >= 24)) continue;
           small.push(`${name(e)} ${Math.round(b.width)}x${Math.round(b.height)}`);
@@ -184,7 +192,7 @@ function pages(dir, base = '') {
           if (!seen(e) || e.closest('sup, a.ref, .tile')) continue; // a tile's monogram is a picture, hidden from screen readers (layout.md, Touch)
           if (![...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue;
           const fs = parseFloat(getComputedStyle(e).fontSize);
-          if (fs < 13) tiny.add(`${name(e)} ${fs}px`);
+          if (fs < (document.querySelector('link[href*="/assets/preview.css"]') ? 9.7 : 13)) tiny.add(`${name(e)} ${fs}px`);  // CH37: 9.7px on layer pages (the approved smallest is 9.775px)
         }
         // overlap: buttons, fields and block links (a link wrapping inside a sentence has a box that spans its lines)
         const boxes = ctrls.filter((e) => !e.closest('sup') && !e.matches('a.ref') && getComputedStyle(e).display !== 'inline').map((e) => [e, e.getBoundingClientRect()]);
@@ -192,6 +200,7 @@ function pages(dir, base = '') {
         for (let i = 0; i < boxes.length && over.length < 3; i++) for (let j = i + 1; j < boxes.length; j++) {
           const [a, A] = boxes[i], [c, C] = boxes[j];
           if (a.contains(c) || c.contains(a)) continue;
+          if ((a.closest('.sp-buy') && c.closest('.sp-buy')) || a.closest('.sp-mbar') || c.closest('.sp-mbar')) continue;  // CH39: and the fixed phone bar, which rides over the page  // CH39 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved seller buy box on phones
           const x = Math.min(A.right, C.right) - Math.max(A.left, C.left), y = Math.min(A.bottom, C.bottom) - Math.max(A.top, C.top);
           if (x > 2 && y > 2) { over.push(`${name(a)} and ${name(c)}`); break; }
         }

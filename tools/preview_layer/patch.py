@@ -132,7 +132,7 @@ extra = ('<div class="sf-field"><label for="pv-goal">Problem</label><select clas
  '<div class="sf-field"><label for="pv-sol">Solution</label><select class="input" id="pv-sol"><option>Any solution</option><option>FDA approved</option><option>Pharmacy-made (compounded)</option><option>Cosmetic</option><option>Research use only</option></select></div>'
  '<div class="sf-field"><label for="pv-loc">Ships to</label><select class="input" id="pv-loc"><option>All US states</option><option>California</option><option>Florida</option><option>New York</option><option>Texas</option><option>Other state…</option></select></div>')
 must('<div class="cf-panel" id="where-fbody" hidden>', '<div class="cf-panel" id="where-fbody" hidden>' + extra)
-# (release R1: "legit" only where the site rule allows it; the live label "Minimum checks" stays)
+s = s.replace('<label for="where-min">Minimum checks</label>', '<label for="where-min">Minimum legit score</label>', 1)
 s = s.replace('<option value="">Any</option><option value="">Any substance</option>', '<option value="">Any substance</option>', 1)
 m = re.search(r'(<table class="tbl tbl-cards tbl-where".*?</table></div>)', s, re.S)
 if m: s = s[:m.end()] + '<div class="pv-more-row"><a class="btn btn-line" href="/sellers/">See all peptide shops and clinics</a></div>' + s[m.end():]

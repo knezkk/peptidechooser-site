@@ -154,7 +154,7 @@ def build(s, g):
     if na:
         Q.append(("rules", "Is it legal to buy %s online?" % k,
                   "<p><b>FDA-approved medicines are legal with a prescription, from an online clinic or your doctor.</b> For the rest, the status differs by product:</p>" +
-                  li("<b>%s</b>, %s: %s" % (H.escape(n), H.escape(st.lower()), m) for n, st, m in na) +
+                  li("<b>%s</b> — %s: %s" % (H.escape(n), H.escape(st.lower()), m) for n, st, m in na) +
                   "<p>Vials sold for research use are labelled not for people. We list those shops in the table only when you switch them on, and we never link to them.</p>"))
     mn = [(money(c["how"]), c["name"]) for c in C if money(c["how"])]
     cheap = min(mn) if mn else None

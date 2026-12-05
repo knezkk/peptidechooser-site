@@ -39,6 +39,22 @@ def fields(path):
     }
 
 
+# Owner Q4 A (4 Dec 2026): the 8 live guides keep their old address; the approved copy moved or merged them. A build link
+# to an old address counts as the approved copy's link to its new one.
+Q4 = {"/learn/best-peptides-for-muscle-growth/": "/learn/peptides-for-muscle-growth/",
+      "/learn/bpc-157-prescription-online/": "/learn/peptide-clinics-online/",
+      "/learn/how-to-check-a-peptide-seller/": "/learn/where-to-buy-peptides/",
+      "/learn/semaglutide-vs-tirzepatide-price/": "/learn/tirzepatide-and-semaglutide-cost/",
+      "/learn/cheapest-bpc-157-per-mg/": "/peptides/bpc-157/",
+      "/learn/compounded-vs-brand-glp-1/": "/learn/compounded-semaglutide-price/",
+      "/learn/injectable-peptides-for-hair-growth/": "/learn/peptides-for-hair-loss-what-works/",
+      "/learn/ozempic-vs-wegovy-price/": "/compare/ozempic-vs-wegovy/"}
+
+
+def q4(links):
+    return sorted({(Q4.get(h.split("#")[0], h.split("#")[0]) + ("#" + h.split("#", 1)[1] if "#" in h and h.split("#")[0] not in Q4 else "")) for h in links})
+
+
 def blind(x):
     return TOK.sub("#", json.dumps(x, ensure_ascii=False))
 
@@ -47,12 +63,16 @@ def main():
     dist, tgt, out = sys.argv[1:4]
     a, b = files(dist), files(tgt)
     only_t, only_d = sorted(b - a), sorted(a - b)
-    same, numbers_only, other = 0, [], []
+    same, numbers_only, other, q4pages = 0, [], [], []
     nums = 0
     for rel in sorted(a & b):
         if not rel.endswith(".html"):
             continue
+        if "/" + rel[: -len("index.html")] in Q4:
+            q4pages.append(rel)  # the guide itself: a page on its old address, the approved copy's redirect stub
+            continue
         fd, ft = fields(os.path.join(dist, rel)), fields(os.path.join(tgt, rel))
+        fd["links"] = q4(fd["links"]); ft["links"] = q4(ft["links"])
         if fd == ft:
             same += 1
             continue
@@ -72,7 +92,7 @@ def main():
     L = [f"# 1:1 proof, {os.path.basename(os.path.normpath(dist))} against {os.path.basename(os.path.normpath(tgt))}", "",
          f"- files: build {len(a)}, approved {len(b)}; only in approved {len(only_t)}; only in build {len(only_d)}",
          f"- HTML pages in both: {sum(1 for r in a & b if r.endswith('.html'))}; identical {same}; numbers and dates only {len(numbers_only)} "
-         f"({nums} values); other differences {len(other)}", ""]
+         f"({nums} values); other differences {len(other)}; the 8 live guides on their old address (Q4) {len(q4pages)}", ""]
     L += ["## Only in the approved copy", ""] + [f"- {x}" for x in only_t] + [""]
     L += ["## Only in the build", ""] + [f"- {x}" for x in only_d] + [""]
     L += ["## Other differences (approved = -, build = +; numbers shown as #)", ""]

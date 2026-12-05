@@ -1,0 +1,89 @@
+"""The layer's base build (release R1c, owner, 5 Dec 2026: "data may change, but we must not touch anything of the
+design that is on localhost").
+
+python3 tools/preview_layer/base.py dist
+
+The approved localhost is the layer over build.py of preview/nov20 (commit BASE). Main's build.py has changed words and
+parts since (wave 1 titles, seller head D, ...), so this step builds that commit's code with this build's data and puts
+it under the layer:
+1. a git worktree of BASE (the deploy checks out the full history), with this build's data/site.json and data/paid.json;
+2. its build.py, with the same LIVE_* inputs, gives the base pages;
+3. dist/ (main's build) gives only what the base does not build: main's pages since, and the archive pages of shops gone
+   from the data, put into the base as main builds them (the layer then gives them its frame);
+4. _redirects: the base's rules, then main's rules for sources the base has no rule for.
+dist/ is then the composed base, ready for run.py.
+"""
+import os, re, shutil, subprocess, sys, tempfile
+
+BASE = "2c97c9c"  # preview/nov20, the build under the owner's approved localhost (homepage-preview-2026-11-25)
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+
+
+def die(m):
+    raise SystemExit("preview layer base: " + m)
+
+
+def approved_files():
+    out = set()
+    for line in open(os.path.join(HERE, "target-manifest.sha256"), encoding="utf-8"):
+        p = line.split(None, 1)
+        if len(p) == 2:
+            out.add(p[1].strip().lstrip("./"))
+    if not out:
+        die("target-manifest.sha256 lists no files")
+    return out
+
+
+def main():
+    dist = os.path.abspath(sys.argv[1])
+    if not os.path.isfile(os.path.join(dist, "index.html")):
+        die("run build.py first")
+    tmp = tempfile.mkdtemp(prefix="pl_base_")
+    wt = os.path.join(tmp, "base")
+    r = subprocess.run(["git", "worktree", "add", "--detach", wt, BASE], cwd=ROOT, capture_output=True, text=True)
+    if r.returncode:
+        die("cannot check out " + BASE + ": " + r.stderr.strip())
+    try:
+        for f in ("site.json", "paid.json"):
+            src = os.path.join(ROOT, "data", f)
+            if os.path.isfile(src):
+                shutil.copy2(src, os.path.join(wt, "data", f))
+        r = subprocess.run([sys.executable, "build.py"], cwd=wt, capture_output=True, text=True)
+        if r.returncode:
+            die("the base build failed:\n" + (r.stdout + r.stderr)[-2000:])
+        base = os.path.join(wt, "dist")
+        approved = approved_files()
+        added = []
+        for d, _, fs in os.walk(dist):
+            for f in fs:
+                rel = os.path.relpath(os.path.join(d, f), dist).replace(os.sep, "/")
+                if os.path.exists(os.path.join(base, rel)):
+                    continue
+                # main's file the base does not build: a page the approved copy does not have (main's pages since), or one
+                # the base cannot build any more (a shop gone from the data keeps main's archive page), kept as main builds it
+                if True:
+                    os.makedirs(os.path.dirname(os.path.join(base, rel)), exist_ok=True)
+                    shutil.copy2(os.path.join(d, f), os.path.join(base, rel))
+                    if rel.endswith("index.html"):
+                        added.append("/" + rel[: -len("index.html")] + ("" if rel not in approved else "  (approved copy has it; the base no longer builds it)"))
+        # redirects: the base's, then main's for sources the base has no rule for
+        rb, rm = os.path.join(base, "_redirects"), os.path.join(dist, "_redirects")
+        lines = open(rb, encoding="utf-8").read().rstrip("\n").split("\n") if os.path.isfile(rb) else []
+        have = {l.split()[0] for l in lines if l.strip() and not l.startswith("#")}
+        more = [l for l in (open(rm, encoding="utf-8").read().split("\n") if os.path.isfile(rm) else [])
+                if l.strip() and not l.startswith("#") and l.split()[0] not in have]
+        open(rb, "w", encoding="utf-8").write("\n".join(lines + more) + "\n")
+        shutil.rmtree(dist)
+        shutil.copytree(base, dist)
+        open(os.path.join(tmp, "added.txt"), "w").write("\n".join(sorted(added)))
+        print(f"preview layer base: {BASE} built with this data; main's pages the approved copy does not have: {len(added)}")
+        for p in sorted(added):
+            print("  ", p)
+    finally:
+        subprocess.run(["git", "worktree", "remove", "--force", wt], cwd=ROOT, capture_output=True)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()

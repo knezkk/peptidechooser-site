@@ -33,7 +33,6 @@ for d in sorted(os.listdir(cdir)):
     m = re.search(r'http-equiv="refresh" content="0;\s*url=([^"]+)"', h)
     if m:
         rule(f'/compare/{d}/', m.group(1).replace('&amp;', '&')); n_cmp += 1
-# since Q3 A the seller-vs-seller pages stay built pages (run.py puts back any a step turned into a redirect), so finding
-# none is the expected case; a refresh page left in compare/ still gets its 301 above
+if n_cmp == 0: raise SystemExit('redirects: no compare refresh pages found')
 open(red_p, 'w').write('\n'.join(lines + add) + '\n')
 print(f'redirects: +{len(add)} rules ({n_cmp} compare pages)')

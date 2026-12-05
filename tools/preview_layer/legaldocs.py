@@ -119,7 +119,7 @@ PANEL = ('<div class="ck-set" id="ck-set" hidden role="dialog" aria-modal="true"
          'document.getElementById("ck-save").addEventListener("click",function(){var v=sw.checked?"yes":"no";try{localStorage.setItem("pc-consent",v);}catch(e){}'
          'var b=document.getElementById("cookie");if(b)b.hidden=true;'
          'if(v==="yes"){if(window.pcLoadGA)pcLoadGA();}else{if(window.gtag)gtag("consent","update",{analytics_storage:"denied"});'
-         'document.cookie.split(";").forEach(function(c){var n=c.split("=")[0].trim();if(/^_ga/.test(n)){var h=location.hostname.split(".");for(var i=0;i<h.length;i++){var d=h.slice(i).join(".");document.cookie=n+"=;max-age=0;path=/;domain="+d;}document.cookie=n+"=;max-age=0;path=/";}});}'
+         'document.cookie.split(";").forEach(function(c){var n=c.split("=")[0].trim();if(/^_ga/.test(n)){var h=location.hostname.split(".");for(var i=0;i<h.length;i++){var d=h.slice(i).join(".");document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain="+d;}document.cookie=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";}});}'
          'close();});})();</script>')
 n = 0
 for f in glob.glob(f'{R}/**/*.html', recursive=True):

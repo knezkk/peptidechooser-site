@@ -35,16 +35,16 @@ function winner(A,B,key){
 }
 function dw(w,A){return '<span class="sdw sdw-'+(w[0]===A?'a':'b')+'"><span class="sdw-n">'+e(w[0].n)+'</span><span class="sdw-d">'+CK+e(w[1])+'</span></span>';}
 function same(){return '<span class="sd sd-s">Same</span>';}
-function none(){return '<span class="sd-none">No simple difference</span>';}
+function none(){return '<span class="sd-none">—</span>';}
 function val(x,key,win){
   var v;
   if(key==='status')v=chip(x);
-  else if(key==='use')v=e(x.use||'Not listed');
-  else if(key==='forms')v=x.forms.length?'<span class="cv-fs">'+x.forms.map(function(f){return '<span class="cv-f">'+e(f)+'</span>';}).join('')+'</span>':'<span class="cv-na">Not listed</span>';
+  else if(key==='use')v=e(x.use||'—');
+  else if(key==='forms')v=x.forms.length?'<span class="cv-fs">'+x.forms.map(function(f){return '<span class="cv-f">'+e(f)+'</span>';}).join('')+'</span>':'<span class="cv-na">—</span>';
   else if(key==='clinic')v=x.cf?'<b>'+e(x.cf)+'</b>'+(x.cw?'<small>'+e(x.cw)+'</small>':''):'<span class="cv-na">Not sold</span>';
   else if(key==='ncl')v='<b>'+(x.ncl||0)+'</b>';
-  else if(key==='shop')v=x.shop?'<b>'+e(x.shop)+'</b>'+(x.shopn?'<small>lowest of '+e(x.shopn)+'</small>':''):'<span class="cv-na">Not listed</span>';
-  else if(key==='let')v=x.let!=null?'<b>'+x.let+'</b>':'<span class="cv-na">Not listed</span>';
+  else if(key==='shop')v=x.shop?'<b>'+e(x.shop)+'</b>'+(x.shopn?'<small>lowest of '+e(x.shopn)+'</small>':''):'<span class="cv-na">—</span>';
+  else if(key==='let')v=x.let!=null?'<b>'+x.let+'</b>':'<span class="cv-na">—</span>';
   return '<td class="sv'+(win?' sv-w':'')+'" data-n="'+e(x.n)+'">'+v+'</td>';
 }
 function seCell(x,o){
@@ -62,7 +62,7 @@ function render(a,b){
   grp('The basics');
   var w=winner(A,B,'status');
   rows+='<tr'+(A.stl===B.stl?' class="s-same"':'')+'>'+lab('FDA status','status')+val(A,'status',w&&w[0]===A)+val(B,'status',w&&w[0]===B)+'<td class="sdc">'+(A.stl===B.stl?same():w?dw(w,A):none())+'</td></tr>';
-  var su=A.use&&A.use!=='Not listed'&&A.use===B.use;
+  var su=A.use&&A.use!=='—'&&A.use===B.use;
   rows+='<tr>'+lab(A.uselbl||B.uselbl?'Approved for':'What it does','use')+val(A,'use')+val(B,'use')+'<td class="sdc">'+(su?same():none())+'</td></tr>';
   var fa=A.forms,fb=B.forms,oa=fa.filter(function(f){return fb.indexOf(f)<0;}),ob=fb.filter(function(f){return fa.indexOf(f)<0;}),fd;
   if(!fa.length||!fb.length)fd=none();else if(!oa.length&&!ob.length)fd=same();
