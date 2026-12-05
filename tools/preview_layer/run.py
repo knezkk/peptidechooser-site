@@ -211,6 +211,49 @@ def loadfix(dist):
     return n
 
 
+# Task X1 (owner "napravi", 5 Dec 2026): Google stops following our own filter links and stops indexing data files.
+# 1. Every link to /compare/?a=, /compare/?b= or /fda-warning-letters/?sub= gets rel="nofollow" (any rel it has kept); the
+#    look and the links stay as they are, and robots.txt blocks none of it (Google still sees their canonical).
+# 2. _headers: X-Robots-Tag: noindex on every .json file the site serves (Google may still fetch them to render pages).
+FILTER_A = re.compile(r'<a\b([^>]*?\bhref="/(?:compare/\?[ab]=|fda-warning-letters/\?sub=)[^"]*"[^>]*)>')
+
+
+def _nofollow(m):
+    attrs = m.group(1)
+    r = re.search(r'\brel="([^"]*)"', attrs)
+    if r:
+        if "nofollow" in r.group(1).split():
+            return m.group(0)
+        attrs = attrs[:r.start()] + 'rel="' + (r.group(1) + " nofollow").strip() + '"' + attrs[r.end():]
+    else:
+        attrs += ' rel="nofollow"'
+    return "<a" + attrs + ">"
+
+
+def crawlfix(dist):
+    n = {}
+    for p in glob.glob(os.path.join(dist, "**", "*.html"), recursive=True):
+        s = open(p, encoding="utf-8").read()
+        t, k = FILTER_A.subn(_nofollow, s)
+        if t != s:
+            open(p, "w", encoding="utf-8").write(t)
+            kind = os.path.relpath(p, dist).split(os.sep)[0]
+            n[kind] = n.get(kind, 0) + len(FILTER_A.findall(s))
+    js = sorted("/" + os.path.relpath(f, dist).replace(os.sep, "/") for f in glob.glob(os.path.join(dist, "**", "*.json"), recursive=True))
+    win = os.path.join(dist, "windows")
+    whole = os.path.isdir(win) and all(f.endswith(".json") for f in os.listdir(win))
+    rules = (["/windows/*"] if whole else []) + [f for f in js if not (whole and f.startswith("/windows/"))]
+    h = os.path.join(dist, "_headers")
+    old = open(h, encoding="utf-8").read() if os.path.isfile(h) else ""
+    if "X-Robots-Tag" not in old:
+        die("crawlfix: _headers lost its pages.dev rule")
+    open(h, "w", encoding="utf-8").write(old.rstrip("\n") + "\n# data files the pages read: fetched by Google, never indexed (task X1)\n"
+                                        + "".join(f"{r}\n  X-Robots-Tag: noindex\n" for r in rules))
+    if not js:
+        die("crawlfix: no .json file found")
+    return n, len(rules)
+
+
 def check_misses(logs):
     opt = {}
     p = os.path.join(HERE, "optional.txt")
@@ -259,6 +302,7 @@ def main():
     strict(w, "release_fixes", [dist, repo, changes], logs)
     nb = unbanner(dist)
     lf = loadfix(dist)
+    cf = crawlfix(dist)
     strict(w, "linkfix", [dist], logs, dist)
     small = glob.glob(os.path.join(dist, "assets", "art3d", "*-320.webp")) + glob.glob(os.path.join(dist, "assets", "art3d", "*-160.webp"))
     for f in small:
@@ -269,7 +313,7 @@ def main():
               f"per-page replaces (hit on some pages, missed on others): {len(perpage)}"] + ["  " + x for x in perpage]
     if logf:
         open(logf, "w", encoding="utf-8").write("\n".join(report + ["never found: %d" % len(fail)] + ["  " + x for x in fail]) + "\n")
-    print(report[0]); print("loadfix:", lf)
+    print(report[0]); print("loadfix:", lf); print("crawlfix (nofollow links per page type, header rules):", cf)
     shutil.rmtree(w, ignore_errors=True)
     if fail:
         die("%d replaces never found their target:\n  " % len(fail) + "\n  ".join(fail))
