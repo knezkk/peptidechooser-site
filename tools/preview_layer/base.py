@@ -67,6 +67,17 @@ def main():
                     shutil.copy2(os.path.join(d, f), os.path.join(base, rel))
                     if rel.endswith("index.html"):
                         added.append("/" + rel[: -len("index.html")] + ("" if rel not in approved else "  (approved copy has it; the base no longer builds it)"))
+        # a shop gone from the data keeps main's archive page (the live one), also where the base builds its own older archive
+        # page from the live archive (the deploy's live inputs make it do so; R2, 5 Dec 2026)
+        import json
+        sj = json.load(open(os.path.join(ROOT, "data", "site.json"), encoding="utf-8"))
+        known = {s.get("seller_slug") for s in sj.get("sellers") or []} | {p.get("seller_slug") for p in sj.get("seller_profiles") or []}
+        sd = os.path.join(dist, "sellers")
+        for slug in (sorted(os.listdir(sd)) if os.path.isdir(sd) else []):
+            page = os.path.join(sd, slug, "index.html")
+            if slug not in known and os.path.isfile(page) and "No longer in our data" in open(page, encoding="utf-8").read() and os.path.isfile(os.path.join(base, "sellers", slug, "index.html")):
+                shutil.copy2(page, os.path.join(base, "sellers", slug, "index.html"))
+                added.append(f"/sellers/{slug}/  (gone from the data: main's archive page over the base's)")
         # redirects: the base's, then main's for sources the base has no rule for
         rb, rm = os.path.join(base, "_redirects"), os.path.join(dist, "_redirects")
         lines = open(rb, encoding="utf-8").read().rstrip("\n").split("\n") if os.path.isfile(rb) else []
