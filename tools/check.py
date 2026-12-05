@@ -956,8 +956,12 @@ def check_parts(P):
             built = {n.split("/")[1] for n in P if n.startswith("sellers/") and n != "sellers/index.html" and n not in _lists
                      and (n.split("/")[1] in _known or not layer_seller((DIST / n).read_text(encoding="utf-8")) and "preview.css" not in (DIST / "sellers/index.html").read_text(encoding="utf-8"))}
             trs = re.findall(r"<tr( [^>]*)?><td>(?:<span class=\"cell-pic\"><span class=\"tile[^>]*>(?:<img [^>]*>|[^<]*)</span>)?<a class=\"name\" href=\"/sellers/([^\"/]+)/\"", html)
-            if {s for _, s in trs} != built:
-                errs.append(f"{name}: the tables do not list every seller page in the build")
+            rows = {s for _, s in trs}
+            # CH43 (R2, 5 Dec 2026): a row may also lead to the archive page of a shop gone from the data (the approved base
+            # lists it with the deploy's live inputs); the page must exist
+            rows_ok = rows - built <= {s for s in rows if f"sellers/{s}/index.html" in P}
+            if not (built <= rows and rows_ok):
+                errs.append(f"{name}: the tables do not list every seller page in the build (no row: {sorted(built - rows)}; row without page: {sorted(rows - built)})")
             # two tabs, clinics first (owner task w2, 3 Nov 2026): each seller in exactly one table, the clinics table
             # first in the HTML, the lede's counts and the tab labels equal to the rows, no old jargon chip label
             def tbl_rows(tid):

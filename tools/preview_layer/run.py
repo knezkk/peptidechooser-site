@@ -79,6 +79,16 @@ def preview_js(w):
     A, B = s2.index(a), s2.index(b)
     part = lambda n: open(os.path.join(w, "js-src", n), encoding="utf-8").read()
     out = s2[:A] + part("new_quiz.js") + part("new_table.js") + part("new_sellers.js") + s2[B:] + part("new_goalstep.js")
+    # owner Q1 A (R2, 5 Dec 2026): the preview leftover "Preview only: on the live site this view lives at ..." goes, as the
+    # banner did; and the page shows what the script rebuilds only once it has run (loadfix below)
+    for cut in ("+\n      '<p class=\"pt-url\">Preview only: on the live site this view lives at <code></code></p></div></div></div>';",
+                '\n    $(".pt-url code").textContent = "peptidechooser.com" + livePath();'):
+        if out.count(cut) != 1:
+            die("preview.js: the pt-url line to remove not found once: " + cut[:60])
+        out = out.replace(cut, "+ '</div></div></div>';" if cut.startswith("+") else "")
+    if "pt-url" in out:
+        die("preview.js: pt-url left")
+    out += '\n/* release R2: what the script rebuilt is ready; the waiting rule (loadfix) lets go */\nrequestAnimationFrame(function () { document.documentElement.classList.remove("pv-wait"); });\n'
     open(os.path.join(w, "preview.js"), "w", encoding="utf-8").write(out)
     subprocess.run(["node", "--check", os.path.join(w, "preview.js")], check=True)
 
@@ -147,6 +157,53 @@ def unbanner(dist):
     return n
 
 
+# Release R2 (owner Q1 A, 5 Dec 2026): the page must not jump while preview.js rebuilds the chooser and the goal table, and the
+# home hero picture loads first. Nothing changes once the script has run: the waiting rule needs html.pv-wait, which the
+# script removes at its end (and which lets go by itself after 3 s if the script never runs).
+WAIT = '<script>document.documentElement.classList.add("pv-wait")</script>'
+WAIT_CSS = ('\n/* release R2 (loadfix): nothing jumps while preview.js rebuilds the page; only with html.pv-wait, which the script removes */\n'
+            '@keyframes pv-go{to{visibility:visible}}'
+            'html.pv-wait main *,html.pv-wait footer,html.pv-wait footer *{visibility:hidden;animation:pv-go 0s 3s forwards}'
+            'html.pv-wait main h1,html.pv-wait main h1 *,html.pv-wait main .hero-clinic{visibility:visible;animation:none}'
+            '.pt-table:has(>.pv-load:only-child){min-height:150vh}\n')  # the goal table keeps its room while its rows load
+HERO = '<link rel="preload" as="image" href="/assets/gen/hero.webp?v=g5" fetchpriority="high">'
+PV_TAG = re.compile(r'<script src="/assets/preview\.js[^"]*" defer></script>')
+GSAP = '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/'
+
+
+def loadfix(dist):
+    n = {"wait": 0, "hero": 0, "order": 0}
+    css = open(os.path.join(dist, "assets", "preview.css"), encoding="utf-8").read()
+    if "/assets/gen/hero.webp?v=g5" not in css:
+        die("loadfix: the hero picture address changed in preview.css")
+    open(os.path.join(dist, "assets", "preview.css"), "w", encoding="utf-8").write(css + WAIT_CSS)
+    for p in glob.glob(os.path.join(dist, "**", "*.html"), recursive=True):
+        s = open(p, encoding="utf-8").read()
+        t = s
+        tag = PV_TAG.search(t)
+        if tag and GSAP in t and t.index(GSAP) < tag.start():
+            # preview.js does not use gsap: it runs before the two CDN files instead of waiting for them (defer keeps order)
+            t = t[:tag.start()] + t[tag.end():]
+            i = t.index(GSAP)
+            t = t[:i] + tag.group(0) + t[i:]
+            n["order"] += 1
+        if tag and ('id="where"' in t or 'id="goals"' in t):
+            t = t.replace("</head>", WAIT + "</head>", 1)
+            n["wait"] += 1
+            # the goal page's first H1 (built, then hidden by the script under its own .pt-h1 copy) takes the same size, so
+            # the first paint already shows the page's largest text (it is hidden once the script has run)
+            t = t.replace('<section class="section home-sec" id="where"><div class="wrap"><h1>',
+                          '<section class="section home-sec" id="where"><div class="wrap"><h1 class="pt-h1">', 1)
+        if 'class="hero hero-clinic"' in t:
+            t = t.replace("</head>", HERO + "</head>", 1)
+            n["hero"] += 1
+        if t != s:
+            open(p, "w", encoding="utf-8").write(t)
+    if not (n["wait"] and n["hero"] and n["order"]):
+        die(f"loadfix found nothing to do somewhere: {n}")
+    return n
+
+
 def check_misses(logs):
     opt = {}
     p = os.path.join(HERE, "optional.txt")
@@ -194,6 +251,7 @@ def main():
     changes = os.path.join(os.path.dirname(os.path.abspath(logf)) if logf else w, "release-fixes.json")
     strict(w, "release_fixes", [dist, repo, changes], logs)
     nb = unbanner(dist)
+    lf = loadfix(dist)
     strict(w, "linkfix", [dist], logs, dist)
     small = glob.glob(os.path.join(dist, "assets", "art3d", "*-320.webp")) + glob.glob(os.path.join(dist, "assets", "art3d", "*-160.webp"))
     for f in small:
@@ -204,7 +262,7 @@ def main():
               f"per-page replaces (hit on some pages, missed on others): {len(perpage)}"] + ["  " + x for x in perpage]
     if logf:
         open(logf, "w", encoding="utf-8").write("\n".join(report + ["never found: %d" % len(fail)] + ["  " + x for x in fail]) + "\n")
-    print(report[0])
+    print(report[0]); print("loadfix:", lf)
     shutil.rmtree(w, ignore_errors=True)
     if fail:
         die("%d replaces never found their target:\n  " % len(fail) + "\n  ".join(fail))
