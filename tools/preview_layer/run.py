@@ -159,14 +159,16 @@ def unbanner(dist):
 
 # Release R2 (owner Q1 A, 5 Dec 2026): the page must not jump while preview.js rebuilds the chooser and the goal table, and the
 # home hero picture loads first. Nothing changes once the script has run: the waiting rule needs html.pv-wait, which the
-# script removes at its end (and which lets go by itself after 3 s if the script never runs).
+# script removes at its end (and which lets go by itself after 5 s if the script never runs); the hidden parts load their pictures once shown.
 WAIT = '<script>document.documentElement.classList.add("pv-wait")</script>'
 WAIT_CSS = ('\n/* release R2 (loadfix): nothing jumps while preview.js rebuilds the page; only with html.pv-wait, which the script removes */\n'
             '@keyframes pv-go{to{visibility:visible}}'
-            'html.pv-wait main *,html.pv-wait footer,html.pv-wait footer *{visibility:hidden;animation:pv-go 0s 3s forwards}'
+            'html.pv-wait main *,html.pv-wait footer,html.pv-wait footer *{visibility:hidden;animation:pv-go 0s 5s forwards;background-image:none!important}'
             'html.pv-wait main h1,html.pv-wait main h1 *,html.pv-wait main .hero-clinic{visibility:visible;animation:none}'
             '.pt-table:has(>.pv-load:only-child){min-height:150vh}\n')  # the goal table keeps its room while its rows load
 HERO = '<link rel="preload" as="image" href="/assets/gen/hero.webp?v=g5" fetchpriority="high">'
+BOOT = ('<script>addEventListener("load",()=>setTimeout(()=>document.body.append(Object.assign(document.createElement("script"),'
+        '{src:"/assets/preview.js"}))))</script>')
 PV_TAG = re.compile(r'<script src="/assets/preview\.js[^"]*" defer></script>')
 GSAP = '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/'
 
@@ -196,6 +198,11 @@ def loadfix(dist):
                           '<section class="section home-sec" id="where"><div class="wrap"><h1 class="pt-h1">', 1)
         if 'class="hero hero-clinic"' in t:
             t = t.replace("</head>", HERO + "</head>", 1)
+            # home: preview.js starts once the page has loaded, so the hero picture is not kept waiting behind it
+            m = PV_TAG.search(t)
+            if not m:
+                die("loadfix: home has no preview.js tag")
+            t = t[:m.start()] + BOOT + t[m.end():]
             n["hero"] += 1
         if t != s:
             open(p, "w", encoding="utf-8").write(t)
