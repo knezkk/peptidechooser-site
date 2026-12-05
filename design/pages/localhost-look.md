@@ -20,7 +20,7 @@ Index: [`design/pages.md`](../pages.md). Owner, 4 Dec 2026: the book matches the
 | Dark band | `#0F1D2B` → `#12324A` (90deg) | "Same products from other clinics" |
 | Footer | `#0B1622` | under the footer picture |
 
-**No orange, red or yellow in the interface (owner rule; decisions of 4 Dec 2026, B1 Q2).** Warnings are `ink` text, or `clinic` where the thing is ours, on `neutral-tint` or white, and the 3D `warning`, `alert` or `no` icon carries the meaning. Was on localhost on 4 Dec 2026 and is removed in the layer by w1 (R1b): `mark` yellow on the footer's "Get the alerts", the "Premium" tag, the footer mark's right circle, the "Not medical advice" mark and the text marker; "Waiting" chips (`#8A3E05`), the peptide warning box (`#6B4307` on `#F1D7A6`), the guide topic dots and labels (`#B45309`, `#C2410C`, `#BE185D`, `#BE123C`), a guide's weight marker (`#C27C1A`), the FDA letter tags and marks (`#A8291E`, `#C0392B`, `#D98A1C`, `#7A4A06`, `#8A1C14`), "No" in the clinic comparison (`#C2410C`), the brown monogram tile (`tile-4`), and the comparison's `#2563EB` and violet `#7C3AED` columns. Each outcome: localhost-parts.md, The open items. The only yellow left is the small mark inside the 3D `warning` and `alert` icons. The goal colour family (`goal-*` tokens) is not drawn: the goal pictures are the 3D icons.
+**No orange or red in the palette (owner rule).** No yellow in the header or the mega menu (v93). **Still on localhost, open, after the release** (owner, 5 Dec 2026, B1c: the release keeps the localhost look 1:1; listed, not removed): the footer's "Get the alerts" button (`mark` `#FFE066` fill), the "Premium" tag (yellow text on ink), the flat footer logo's right circle (`mark`), the text marker; and orange or red seen in the browser on 4 Dec 2026: "Waiting" chips (`warn-text` `#8A3E05`), the yellow-brown warning box on peptide pages (`#6B4307` on `#F1D7A6` line), the guide topic dots and labels on /learn/ (`#B45309`, `#C2410C`, `#BE185D`, `#BE123C`), the weight marker in a guide (`#C27C1A`), the FDA letter tags and marks on /fda-warning-letters/ (`#A8291E`, `#C0392B`, `#D98A1C`, `#7A4A06`, `#8A1C14`), "No" in the clinic comparison (`#C2410C`), and one seller monogram tile (`tile-4` `#6B3A2E`). The goal colour family (`goal-*` tokens) is no longer drawn on localhost: the goal pictures are the 3D icons.
 
 ## Surfaces
 
@@ -102,7 +102,7 @@ Sizes by place: table badge 30px in a 34px circle, seller fact 34px (28px under 
 ## The logo
 
 - **Header:** the 3D mark `gen/logo-mark.webp?v=g5` (two clay spheres, navy `#0F1D2B` and blue `#2560B8`, joined by a double bond), 51 by 20px beside the wordmark (46 by 18 on phones), class `brand-3d`.
-- **Footer and favicons:** the flat mark (parts.md, The mark): `logo-dark.svg` in the footer with its right circle `clinic` (was `mark` yellow; owner, 4 Dec 2026, B1 Q2), favicons 16 and 32px and the 180px apple touch icon from the flat mark.
+- **Footer and favicons:** the flat mark (parts.md, The mark): `logo-dark.svg` in the footer (the right circle is still `mark` yellow, an open item above), favicons 16 and 32px and the 180px apple touch icon from the flat mark.
 - The wordmark is unchanged: "Peptide Chooser", Public Sans 800, 20px (17px on phones).
 
 ## Shots
@@ -115,4 +115,4 @@ Owner, 4 Dec 2026 (B1 Q1 a): rule 7 in CLAUDE.md and in this book follows the lo
 
 > 7. **Not an AI look.** The look is the localhost look of 4 Dec 2026 (`design/pages/localhost-look.md`): raised white cards, the 3D buttons and tiles (a short gradient, a light top edge, a drop shadow), the pale blue page with the generated peptide-chain pictures fading into it, and 3D clay pictures and icons made by `generiraj_slike.py`. Gradients and shadows only as that file lists them; no gradient washes behind text. Kept: no emoji, no stock photos, no icons or arrows in action buttons (a choice tile carries its 3D icon), no left-border cards, no uppercase labels (sentence case), no yellow, orange or red in the interface. Medical cues allowed: the ℞ price pad, the "Checked <date>" stamp, lab-label chips. Never a fake prescription, lab report or letter.
 
-This book follows it (README, Principles and What not to do).
+This book follows it (README, Principles and What not to do). **Known exceptions in the release (owner, 5 Dec 2026, B1c):** the release keeps the localhost look 1:1, so the yellow, orange and red, the upper-case labels, the arrow in "Find your peptide →" and the left line on the phone product row stay live until after the release (localhost-parts.md, Open items 1 to 6).
