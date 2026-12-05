@@ -957,7 +957,8 @@ def check_parts(P):
                      and (n.split("/")[1] in _known or not layer_seller((DIST / n).read_text(encoding="utf-8")) and "preview.css" not in (DIST / "sellers/index.html").read_text(encoding="utf-8"))}
             trs = re.findall(r"<tr( [^>]*)?><td>(?:<span class=\"cell-pic\"><span class=\"tile[^>]*>(?:<img [^>]*>|[^<]*)</span>)?<a class=\"name\" href=\"/sellers/([^\"/]+)/\"", html)
             if {s for _, s in trs} != built:
-                errs.append(f"{name}: the tables do not list every seller page in the build")
+                rows = {s for _, s in trs}
+                errs.append(f"{name}: the tables do not list every seller page in the build (no row: {sorted(built - rows)}; row without page: {sorted(rows - built)})")
             # two tabs, clinics first (owner task w2, 3 Nov 2026): each seller in exactly one table, the clinics table
             # first in the HTML, the lede's counts and the tab labels equal to the rows, no old jargon chip label
             def tbl_rows(tid):
