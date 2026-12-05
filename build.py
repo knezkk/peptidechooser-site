@@ -4205,7 +4205,7 @@ def review_description(r):
         subs=and_list(subs) if len(subs) <= 2 else f"{len(subs)} medicines",
         plans=(f"1 plan at {usd(plans[0]['price_monthly'])}/mo" if len(plans) == 1
                else f"{len(plans)} plans from {usd(plans[0]['price_monthly'])}/mo"),
-        care="care fee not known" if fee is None else "no care fee" if float(fee) == 0 else f"{usd(fee)}/mo care included",
+        care="care fee not known" if fee is None else "care included" if float(fee) == 0 else f"{usd(fee)}/mo care included",  # owner Q5 A, 6 Dec 2026: $0 means the plan price includes care
         letter=("No FDA warning letter" if not n else f"1 FDA warning letter ({nice_date(newest_letter(r))})" if n == 1
                 else f"{n} FDA warning letters (newest {nice_date(newest_letter(r))})"),
         checks=f"{score_of(r)} of {out_of(r)}", out=out_of(r))
@@ -4225,7 +4225,7 @@ def clinic_description(r):
     n = r.get("fda_letter_count") or 0
     letters = "No FDA warning letter." if not n else f"{plural(n, 'FDA warning letter')}, the newest {nice_date(newest_letter(r))}."
     fee = plans[0].get("membership_fee_monthly") if plans else None
-    care = "care fee not known" if fee is None else "no care fee" if float(fee) == 0 else f"{usd(fee)}/mo care included"
+    care = "care fee not known" if fee is None else "care included" if float(fee) == 0 else f"{usd(fee)}/mo care included"  # owner Q5 A, 6 Dec 2026: $0 means the plan price includes care
     price = f"{plural(len(plans), 'plan')} from {usd(plans[0]['price_monthly'])}/mo, {care}." if plans else ""
     on = nice_date(r["score_checked_on"]) if r.get("score_checked_on") else ""
     score = f"{score_of(r)} of {out_of(r)} checks met on {on}." if on else ""
