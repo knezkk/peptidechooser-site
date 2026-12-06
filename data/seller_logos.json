@@ -267,7 +267,12 @@
     "wordmark_path": "/assets/logos/wellmedr-wordmark.png"
   },
   "wellorithm": {
-    "no_logo": "No official logo of 256 px or more: its site has a 180 px square mark (favicon) and a 218 x 62 header logo, read 2026-12-06; the Katalys brand assets need the owner's login. Monogram until the owner decides (block X6, Q1).",
-    "logo_checked_at": "2026-12-06"
+    "logo_path": "/assets/logos/wellorithm.png",
+    "wordmark_path": "/assets/logos/wellorithm-wordmark.png",
+    "logo_source": "Brand's own site, square mark (site icon, 180 px, WebP saved as PNG, not scaled, cropped or recoloured); below the 256 px rule by the owner's answer to block X6 Q1 (6 Dec 2026), read 2026-12-06",
+    "logo_source_url": "https://wellorithm.com/favicon.ico",
+    "wordmark_source_url": "https://wellorithm.com/assets/images/logo/logo.webp",
+    "logo_checked_at": "2026-12-06",
+    "logo_variant": "square mark, PNG 180 x 180"
   }
 }
