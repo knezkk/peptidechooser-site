@@ -1,6 +1,7 @@
 # Peptide Chooser rules
 
 State: LOCKED, version 1, 6 Dec 2026: `ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266` (typed by the owner in the w3 terminal). A change is a new version with its own phrase, written in the log.
+Version 2 (DRAFT, 6 Dec 2026): the owner's answers to questions 1, 2 and 4 of version 1 (live site over rule 7; A-5 over site-map rule 3.7; S-3 over rule 8). Waits for `ODOBRENO PRAVILA - Karlo - <date>`.
 Written by w3 (queue block X7) in English from the owner's Croatian rule files: `projekt-dokumenti/peptidi/00-PRAVILA/README.md` (v1.2, 6 Dec 2026), `pregled-pravila-nacrt-2026-12-06.md` (v2, with the owner's answers of 6 Dec 2026) and `05-seo/zastita-rangiranja.md` (S-3), plus `docs/site-map-rules-2026-11-08.md` for addresses. Nothing here is a new rule; where the sources disagree or say nothing, it is under [Questions](#questions).
 
 **Vision:** at least EUR 10,000 a month from paid links by 31 Dec 2027 (owner, chat 6 Dec 2026, 15:01). Monthly paid-link income is the main number (owner, answer 1a, 6 Dec 2026).
@@ -61,14 +62,14 @@ The design book stays in `design/` on `main`; this file only points to it (D-16)
 
 | ID | Rule | Checked by | Status |
 |---|---|---|---|
-| D-1 | Colours: dark `ink` for text; blue `clinic` is ours (links, chosen, focus); green only for the paid Visit button. The page is pale blue. Yellow, orange and red only where today's live site has them (w1 lists them, task X3); nowhere new. | person | chat 6 Dec 2026, 20:11 (see Questions 1) |
+| D-1 | Colours: dark `ink` for text; blue `clinic` is ours (links, chosen, focus); green only for the paid Visit button. The page is pale blue. Yellow, orange and red only where today's live site has them (w1 lists them, task X3); nowhere new. | person | chat 6 Dec 2026, 20:11; wins over rule 7: owner decision 6 Dec 2026 (version 2) |
 | D-2 | One font, Public Sans. H1 44 px (32 px under 900 px), the same at 1440, 1920 and 2560. | person | chat 6 Dec 2026 |
 | D-3 | Content width 1180 px on every screen; text at most 760 px; no wider frame on large screens. | `check_layout.js` (no sideways scroll; top text width) | chat 6 Dec 2026 |
 | D-4 | Corners: buttons 6 px, Visit 8, goal tiles 10, cards 12 to 18, the question card 20 px. | person | chat 6 Dec 2026 |
 | D-5 | Cards are white, 1 px border, soft blue shadow. Gradients and shadows only as `localhost-look.md` lists them. | person | chat 6 Dec 2026; rule 7 phrase below |
 | D-6 | Every picture and every icon that means something is 3D clay, one icon for one meaning. Control icons (chevron, search, close) stay thin lines. No photos, faces or text in pictures. No icon may be missing, and two meanings never share an icon; the book gets one icon page (`design/pages/icons.md`; drawn by w4 in X5, written into the book by w1 in X3b). | person | chat 6 Dec 2026; addition 20:12 and 20:14 |
 | D-7 | Nothing leaves the margins from 320 to 2560 px. Every control at least 44 px on phones. | `check_layout.js` (margins); person (44 px) | chat 6 Dec 2026 |
-| D-8 | Banned (rule 7): emoji, stock photos, icons and arrows in action buttons, left-border cards. Upper case only where the live site has it ("Plans from", "FAQ"); nowhere new. | person | rule 7: `ODOBRENO PRAVILA - Karlo - 4. 12. 2026 - rule 7`; upper-case exception chat 6 Dec 2026, 20:11 (see Questions 1) |
+| D-8 | Banned (rule 7): emoji, stock photos, icons and arrows in action buttons, left-border cards. Where rule 7 and today's live site differ (yellow, orange, red, upper case), the live site wins. Upper case only where the live site has it ("Plans from", "FAQ"); nowhere new. | person | rule 7: `ODOBRENO PRAVILA - Karlo - 4. 12. 2026 - rule 7`; colours and upper case as on the live site: chat 6 Dec 2026, 20:11, winning over rule 7 (owner decision 6 Dec 2026, version 2) |
 | D-9 | 3D buttons: green (paid Visit), dark (our action), white (everything else, and a not-paid Visit with a dark border; never green). | `check.py` (parts: no green button on a research-use shop or a blocked seller); person | chat 6 Dec 2026 |
 | D-10 | Parts: choice tile (goal, quiz answer), question card with progress bar, "Where to buy" table with the top 3 picks, filters, 3D status badges, FAQ card, seller fact card. | person | chat 6 Dec 2026 |
 | D-11 | Header: logo (3D mark), By goal, Peptides, Sellers, Learn, search, the button "Find your peptide". The mega menu is one card at the content width, with 3D icons, no numbers. | person | chat 6 Dec 2026 |
@@ -116,7 +117,7 @@ The design book stays in `design/` on `main`; this file only points to it (D-16)
 |---|---|---|---|
 | S-1 | One page, one main search. Two pages never target the same search. | person | chat 6 Dec 2026 |
 | S-2 | Every title and H1 is checked against real search demand before it is proposed. | person | chat 6 Dec 2026 |
-| S-3 | Protection of pages that bring traffic: two phrases, the second on the next calendar day. Details below. | `tier1_guard.py` (title, description, H1 against live); the S-3 check in `check.py` is not built yet | chat 25 Nov 2026; scope changed in chat 6 Dec 2026 (answer 3a) |
+| S-3 | Protection of pages that bring traffic: two phrases, the second on the next calendar day. Details below. | `tier1_guard.py` (title, description, H1 against live); the S-3 check in `check.py` is not built yet | chat 25 Nov 2026; scope changed in chat 6 Dec 2026 (answer 3a); replaces `CLAUDE.md` rule 8 and `data/rule8.json` (owner decision 6 Dec 2026, version 2) |
 | S-4 | Every health claim has a source. Prices and numbers only from data, with their date. | `check.py` (data, seo); person | chat 6 Dec 2026; `CLAUDE.md` rule 4 |
 | S-5 | Pace: up to 10 new pages a week. | person | chat 6 Dec 2026 (answer 4) |
 | S-6 | After every release, measure at 7, 14, 28 and 45 days. Roll back when clicks fall more than 30 % and position more than 3 places. | person | chat 6 Dec 2026 |
@@ -140,7 +141,7 @@ The full site-map rules are `docs/site-map-rules-2026-11-08.md` (`ODOBRENO PRAVI
 | A-2 | 12 page types, each with one address pattern (site-map rules, section 1). | `check.py` (addresses, arch) | phrase: `ODOBRENO PRAVILA - Karlo - 8. 11. 2026` |
 | A-3 | An address is permanent: lowercase, hyphens, trailing slash, at most 3 levels, no year and no word that goes stale. | `check.py` (addresses) | phrase: `ODOBRENO PRAVILA - Karlo - 8. 11. 2026` (section 3) |
 | A-4 | A new page type first gets a template in the design book. | person | phrase: `ODOBRENO PRAVILA - Karlo - 8. 11. 2026` (section 3.8) |
-| A-5 | Every filter changes the address. Only combinations with measured demand go into Google; the others are noindex. Changes site-map rule 3.7. | person | chat 6 Dec 2026 (answer 6a) (see Questions 2) |
+| A-5 | Every filter changes the address. Only combinations with measured demand go into Google; the others are noindex. Replaces site-map rule 3.7 ("filters on list pages never create an indexable address", 8 Nov 2026) here, in `docs/site-map-rules-2026-11-08.md` and in `CLAUDE.md`. | person | chat 6 Dec 2026 (answer 6a); replaces 3.7: owner decision 6 Dec 2026 (version 2) |
 | A-6 | Every page has a breadcrumb and at least one internal link to it. | `check.py` (parts: breadcrumb targets); person | chat 6 Dec 2026 |
 
 ## L. Paid links
@@ -167,14 +168,13 @@ The full site-map rules are `docs/site-map-rules-2026-11-08.md` (`ODOBRENO PRAVI
 
 ## Questions
 
-1. **Yellow, orange, red and upper case.** The owner decided on 6 Dec 2026, 20:11 that the rules follow today's live site (yellow "Premium" tag and "Get the alerts", red and orange-brown marks, "PLANS FROM" and "FAQ" stay as they are). `CLAUDE.md` rule 7 (`ODOBRENO PRAVILA - Karlo - 4. 12. 2026 - rule 7`) and `localhost-look.md` still say no yellow, orange or red and no upper case. D-1 and D-8 here follow the 6 Dec decision. w1 changes the book and rule 7 in X3. Until both are locked, which wins?
-2. **Filters and addresses.** A-5 (6 Dec 2026: every filter changes the address, noindex unless demand is measured) replaces site-map rule 3.7 ("filters on list pages never create an indexable address", approved 8 Nov 2026). The site-map rules file and `CLAUDE.md` still carry 3.7. Should the lock of this file also replace 3.7 there (w1 in X3)?
-3. **Goal page template.** D-13 says the goal page is as `localhost-parts.md` describes it, but that file describes only the parts the goal page shares with Home (table, filters, FAQ). The rest stands in the older `design/pages/goal.md`. Is `goal.md` valid for the rest until w1 writes the goal template from localhost?
-4. **Rule 8 and S-3.** `CLAUDE.md` rule 8 ("a page with impressions keeps its URL, title and H1") and `data/rule8.json` are wider than S-3 (only pages with clicks or a top-10 position) and narrower in what they lock. Does S-3 replace rule 8 when this file is locked?
-5. **Before/after widths.** P-4 asks for 1440 and 390 px; `CLAUDE.md` rule 3 asks for 390, 1440 and 2560 px. Which set applies?
-6. **"Not checked yet".** The design check of 6 Dec 2026 compared only Home, /hair/ and /sellers/found/ at 1440 px; 390 px and the other page types are not checked. D-1 and D-8 rest on that check.
-7. **Open in design (the owner's file, 6 Dec 2026; not rules yet):** D-o1 one spacing between sections on every page; D-o2 the old text in the book (body figure, notice bar, wide frame, "clinic intake" look) still stands beside "localhost wins" and should be deleted; D-o3 the new look lives in a separate layer (`layer/preview.css`), not in the tokens and `bundle.css`, so a build without the layer gives the old look until it moves (option B).
-8. **Missing source files.** P-0.3 names "the law (FTC, FDA)" first, but no rule file lists which FTC and FDA rules apply. `01-vizija-2027.md` and `02-nacin-rada.md` do not exist yet (about 40 working rules still live only in chat memory, per the owner's README, section 3).
+Answered on 6 Dec 2026 (version 2): the live site wins over rule 7 (D-1, D-8); A-5 replaces site-map rule 3.7; S-3 replaces `CLAUDE.md` rule 8 and `data/rule8.json`. w1 changes `CLAUDE.md`, the site-map file and the book in X3 (request in w3's to-w1.md).
+
+1. **Goal page template.** D-13 says the goal page is as `localhost-parts.md` describes it, but that file describes only the parts the goal page shares with Home (table, filters, FAQ). The rest stands in the older `design/pages/goal.md`. Is `goal.md` valid for the rest until w1 writes the goal template from localhost?
+2. **Before/after widths.** P-4 asks for 1440 and 390 px; `CLAUDE.md` rule 3 asks for 390, 1440 and 2560 px. Which set applies?
+3. **"Not checked yet".** The design check of 6 Dec 2026 compared only Home, /hair/ and /sellers/found/ at 1440 px; 390 px and the other page types are not checked. D-1 and D-8 rest on that check (the live site wins over rule 7, version 2).
+4. **Open in design (the owner's file, 6 Dec 2026; not rules yet):** D-o1 one spacing between sections on every page; D-o2 the old text in the book (body figure, notice bar, wide frame, "clinic intake" look) still stands beside "localhost wins" and should be deleted; D-o3 the new look lives in a separate layer (`layer/preview.css`), not in the tokens and `bundle.css`, so a build without the layer gives the old look until it moves (option B).
+5. **Missing source files.** P-0.3 names "the law (FTC, FDA)" first, but no rule file lists which FTC and FDA rules apply. `01-vizija-2027.md` and `02-nacin-rada.md` do not exist yet (about 40 working rules still live only in chat memory, per the owner's README, section 3).
 
 ## Log
 
@@ -182,3 +182,4 @@ The full site-map rules are `docs/site-map-rules-2026-11-08.md` (`ODOBRENO PRAVI
 |---|---|---|
 | 6 Dec 2026 | Version 1: the owner's rules of 25 Nov to 6 Dec 2026 in English, with the reading table, the vision and three design overviews from the book | draft |
 | 6 Dec 2026 | Version 1 locked; the 8 questions stay open | `ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266` |
+| 6 Dec 2026 | Version 2: answers to questions 1, 2 and 4 (live site over rule 7 in D-1 and D-8; A-5 over site-map 3.7; S-3 over rule 8); 5 questions left | owner decisions in the w3 terminal, 6 Dec 2026; waits for `ODOBRENO PRAVILA - Karlo - <date>` |
