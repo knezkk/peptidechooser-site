@@ -24,7 +24,7 @@ Index: [`design/pages.md`](../pages.md). Owner, 4 Dec 2026: the book matches the
 
 ## The live exceptions (measured on peptidechooser.com, 6 Dec 2026)
 
-Measured in the browser (computed styles) at 1440px, with Home, the where-to-buy table and the seller page also at 390px. CLAUDE.md rule 7 names these places; the rule text waits for ODOBRENO PRAVILA. A place not in this list gets no yellow, orange or red, no upper case, no arrow in a button and no left strip.
+Measured in the browser (computed styles) at 1440px, with Home, the where-to-buy table and the seller page also at 390px. CLAUDE.md rule 7 names these places; the rule text ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #267 X3 rules. A place not in this list gets no yellow, orange or red, no upper case, no arrow in a button and no left strip.
 
 | What | Where (page type) | Live value |
 |---|---|---|
@@ -141,4 +141,4 @@ Sizes by place: table badge 30px in a 34px circle, seller fact 34px (28px under 
 
 ## Rule 7
 
-Approved on 4 Dec 2026 (ODOBRENO PRAVILA - Karlo - 4. 12. 2026 - rule 7) and moved into CLAUDE.md, item 7, by PR #253. On 6 Dec 2026 (20:11) the owner decided that the rules follow the live site: task X3 rewrites the kept list ("no icons or arrows in action buttons, no left-border cards, no uppercase labels, no yellow, orange or red in the interface") into the places the live site has them, one by one (The live exceptions, above). The new wording is CLAUDE.md, item 7, and waits for ODOBRENO PRAVILA on the X3 pull request. This book follows it (README, Principles and What not to do).
+Approved on 4 Dec 2026 (ODOBRENO PRAVILA - Karlo - 4. 12. 2026 - rule 7) and moved into CLAUDE.md, item 7, by PR #253. On 6 Dec 2026 (20:11) the owner decided that the rules follow the live site: task X3 rewrites the kept list ("no icons or arrows in action buttons, no left-border cards, no uppercase labels, no yellow, orange or red in the interface") into the places the live site has them, one by one (The live exceptions, above). The new wording is CLAUDE.md, item 7, and ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #267 X3 rules. This book follows it (README, Principles and What not to do).

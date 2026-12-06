@@ -80,7 +80,7 @@ The dark footer with its picture (localhost-look.md, Surfaces). From 900px: left
 ## The open items of 4 Dec 2026, as they stand on 6 Dec 2026
 
 The owner decided the B1 items on 4 Dec 2026 ("može sve", B1 Q2) and w1 fixed them in the layer (R1b); release R1c (5 Dec 2026) took those fixes out again, so the live site shows the approved localhost as it was. On 6 Dec 2026 (20:11) the owner decided that the book follows the live site; the site does not change. The parts above describe the live state.
-1. **Yellow**, 2. **orange and red**, 3. **comparison columns**, 4. **upper case**, 5. **the arrow in "Find your peptide"**, 6. **the left line on the phone group row**: kept as live, each named in localhost-look.md, The live exceptions (CLAUDE.md rule 7 waits for ODOBRENO PRAVILA).
+1. **Yellow**, 2. **orange and red**, 3. **comparison columns**, 4. **upper case**, 5. **the arrow in "Find your peptide"**, 6. **the left line on the phone group row**: kept as live, each named in localhost-look.md, The live exceptions (CLAUDE.md rule 7 ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #267 X3 rules).
 7. **Wrong icon** on the seller's "Company" fact (it shows `fda-letters`; the icon map says `building`): a bug, not a rule; task X5 fixes it.
 8. **One section rhythm and one H2 size**: H2 is task X4 (rule D-17); one section rhythm stays open (rule D-o1). Measured section starts at 1440, 6 Dec 2026: Home 48px, goal page 48px (82px after the table), seller page 34 to 56px, peptide page 44px, compare pair 56px, guide 36 to 53px; the page ends 72px above the footer on seller, peptide and compare pages.
 9. **Search icon** size on a two-line result: not measured on 6 Dec 2026; open.
