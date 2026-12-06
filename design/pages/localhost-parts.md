@@ -38,6 +38,7 @@ The same card after a goal is chosen: the bar shows progress, "Question N of 9 â
 - **Cells:** product name 700; the seller's logo or monogram tile (30px) and name; FDA status and legit as 3D icon badges (30px in a 34px circle, meaning on hover and in the label, the label in its status colour: localhost-look.md, The live exceptions); price "$38/mo" (800, "/mo" 13px `ink-2`) with a commitment note under it; the Visit button (156 by 40px, full width on phones).
 - **Visit buttons:** paid: the green 3D button "Visit <seller>", white text, through `/out/<seller>/`, `rel="sponsored"`. Not paid: the white 3D tile with an `ink` border and `ink` text, the same size, never green. A long seller name wraps onto two lines inside the button. Shot `visit-paid-and-not-paid-*.png`.
 - **Phones:** every row is a card (12px corners): the tag, the product, the seller, the labelled facts in two columns, the price, the full-width Visit button. Footnote under the table: "Prices checked by us. Lab research shops are not linked."
+- **Seller tile (rule D-18):** the seller column draws the same tile at 30 px: the logo for a seller with a paid link (pv-table.json "lg"), the monogram for every other seller.
 
 ## Filters
 
@@ -48,6 +49,7 @@ From 1180px a column (254px) beside the table: a card, 16px corners, 16px paddin
 - **Hero:** the monogram or logo tile (72px, 16px corners), a line "Online clinic Â· checked <date>", H1 "<Name> review", the badge (a pill, 999px corners, `#E8F0FB` fill, `#1D4F91` 800 text, its 18px 3D icon: shield = No red flags, shield-check = Verified, warning = Caution, fda-letters = FDA letter, not-for-people = Lab only), "N of 4 checks" with four short bars (green when passed), the Trustpilot line (only when we have a Trustpilot score; no "coming soon" placeholder, owner 6 Dec 2026), the intro. On the right a card "PLANS FROM" (upper case, 13px 700, letter-spaced 0.65px, `ink-2`; live, 6 Dec 2026) with the price, the care fee and either the Visit button or "We have no link to this clinic." and "Compare with another clinic". Under it the plans card's "Watch out for" box (`#FFF7F0`, 12px corners, round `#D97706` dots) and the "Compounded" chips (`chip-warn`). Shot `seller-hero-and-badges-*.png`.
 - **Fact tiles:** 3 a row from 1100px, 2 a row under it; each a white card (12px corners, 1px `line`, 14px padding), its 3D icon (34px, 28px under 640px), the label, the value in 800, a note in 13px `ink-2`, an info mark with its explanation on hover. Shot `seller-fact-tiles-*.png`.
 - **Alternatives:** one card (12px corners) of similar sellers. Shot `seller-alternatives-*.png`.
+- **Hero tile (rule D-18):** the seller hero tile (72 px) shows the logo with a paid link, the monogram without.
 
 ## About: we do, we do not
 
