@@ -18,7 +18,7 @@
       '<h2 class="gs-h" id="gs-h">What do you want help with?</h2>' +
       '<p class="gs-sub">Pick one. Then a few short questions, and your answers pick the products, with real prices.</p>' +
       '<div class="gs-grid" role="group" aria-labelledby="gs-h">' + items.map(function (b) {
-        return '<button type="button" class="gs-opt" data-goal="' + b.dataset.goal + '"><img class="gs-ic" src="/assets/gen/icon-' + b.dataset.goal + '.webp?v=g5" alt="" width="40" height="40" loading="lazy"><span class="gs-tx"><span class="gs-nm">' + name(b) + '</span></span></button>';
+        return '<button type="button" class="gs-opt" data-goal="' + b.dataset.goal + '"><img class="gs-ic" src="/assets/gen/icon-' + b.dataset.goal + '.webp?v=g6" alt="" width="40" height="40" loading="lazy"><span class="gs-tx"><span class="gs-nm">' + name(b) + '</span></span></button>';
       }).join("") + "</div>";
     quiz.parentNode.insertBefore(card, quiz);
     var chip = document.createElement("p"); chip.className = "gs-chip";

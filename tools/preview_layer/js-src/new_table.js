@@ -282,15 +282,18 @@
     doc: '<path d="M6 3v6a6 6 0 0 0 12 0V3"/><circle cx="18" cy="16" r="2"/><path d="M12 15v1a5 5 0 0 0 6 0"/>', ask: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.5"/>',
     leaf: '<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19 13 11"/>', lab: '<path d="M4 20h16M7 20V9l5-5 5 5v11"/><path d="M10 14h4"/>'
   };
-  var GI = { ok: "shield-check", sh: "shield", warn: "warning", bad: "alert", flask: "pharmacy", info: "info", doc: "clinics", ask: "question", leaf: "leaf", lab: "not-for-people" };
+  var GI = { fda: "fda-approved", ok: "shield-check", sh: "shield", warn: "warning", bad: "fda-letters", flask: "pharmacy", info: "info", doc: "doctor-plan", ask: "question", leaf: "leaf", lab: "not-for-people" };
   var BMAP = {
-    "FDA approved": ["Approved", "ok", "b-g"], "Pharmacy-made": ["Pharmacy", "flask", "b-a"], "Approved for another use": ["Other use", "info", "b-b"],
+    "FDA approved": ["Approved", "fda", "b-g"], "Pharmacy-made": ["Pharmacy", "flask", "b-a"], "Approved for another use": ["Other use", "info", "b-b"],
     "Doctor plan": ["Plan", "doc", "b-b"], "Ask the clinic": ["Ask", "ask", "b-n"], "Cosmetic": ["Cosmetic", "leaf", "b-n"], "Research use only": ["Lab only", "lab", "b-r"],
     "Verified": ["Verified", "ok", "b-g"], "No red flags": ["No flags", "sh", "b-b"], "Caution": ["Caution", "warn", "b-a"], "FDA warning letter": ["FDA letter", "bad", "b-r"]
   };
   function badge(full, tip) {
-    var m = BMAP[full] || [full, "info", "b-n"];
-    return '<span class="pbadge pbadge-i ' + m[2] + ' pv-tip" tabindex="0" role="img" aria-label="' + esc(full) + '" data-tip="' + esc(full + (tip ? "\n" + tip : "")) + '"><img class="gi gi-p" src="/assets/gen/icon-' + (GI[m[1]] || "info") + '.webp?v=g5" alt="" width="26" height="26"></span>';
+    /* X5 (6 Dec 2026): one icon per status; a status with no map row gets no icon (never another status's icon),
+       and run.py stops the build when a status the script knows has no row in BMAP and GI */
+    var m = BMAP[full], ic = m && GI[m[1]];
+    if (!ic) { if (window.console) console.error("pv: status without an icon: " + full); m = [full, "", "b-n"]; }
+    return '<span class="pbadge pbadge-i ' + m[2] + ' pv-tip" tabindex="0" role="img" aria-label="' + esc(full) + '" data-tip="' + esc(full + (tip ? "\n" + tip : "")) + '">' + (ic ? '<img class="gi gi-p" src="/assets/gen/icon-' + ic + '.webp?v=g6" alt="" width="26" height="26">' : esc(m[0])) + '</span>';
   }
   function rowHtml(x, tag) {
     var r = x.r, t = TYPES.filter(function (z) { return z[0] === x.type; })[0], f = FORMS.filter(function (z) { return z[0] === x.form; })[0];

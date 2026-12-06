@@ -91,6 +91,34 @@ def preview_js(w):
     out += '\n/* release R2: what the script rebuilt is ready; the waiting rule (loadfix) lets go */\nrequestAnimationFrame(function () { document.documentElement.classList.remove("pv-wait"); });\n'
     open(os.path.join(w, "preview.js"), "w", encoding="utf-8").write(out)
     subprocess.run(["node", "--check", os.path.join(w, "preview.js")], check=True)
+    status_icons(w, out)
+
+
+def status_icons(w, js):
+    """X5 (6 Dec 2026, owner rule D-6: one icon, one meaning): every status the table and the seller list can show
+    (TYPES, TIERS) has a BMAP row, its icon key a GI row, its file in gen/, and no file serves two statuses."""
+    def obj(name):
+        m = re.search(r"var " + name + r" = (\{.*?\}|\[.*?\]);\n", js, re.S)
+        if not m:
+            die("preview.js: " + name + " not found")
+        return m.group(1)
+    types = re.findall(r'\["[a-z-]+", "([^"]+)", "chip-', obj("TYPES"))
+    tiers = re.findall(r'\["([^"]+)", "pt-v-', obj("TIERS"))
+    bmap = dict(re.findall(r'"([^"]+)": \["[^"]*", "([a-z]+)", "b-', obj("BMAP")))
+    gi = dict(re.findall(r'([a-z]+): "([a-z-]+)"', obj("GI")))
+    if len(types) < 7 or len(tiers) < 4:
+        die("preview.js: TYPES or TIERS not read")
+    seen = {}
+    for label in types + tiers:
+        k = bmap.get(label)
+        if not k or k not in gi:
+            die("table status without an icon row: " + label)
+        f = gi[k]
+        if not os.path.isfile(os.path.join(w, "gen", "icon-" + f + ".webp")):
+            die("table status icon file missing: icon-" + f + ".webp (" + label + ")")
+        if f in seen and seen[f] != label:
+            die("one icon, two meanings: icon-" + f + ".webp is " + seen[f] + " and " + label)
+        seen[f] = label
 
 
 def copy_assets(w, dist):
@@ -166,7 +194,7 @@ WAIT_CSS = ('\n/* release R2 (loadfix): nothing jumps while preview.js rebuilds 
             'html.pv-wait main *,html.pv-wait footer,html.pv-wait footer *{visibility:hidden;animation:pv-go 0s 5s forwards;background-image:none!important}'
             'html.pv-wait main h1,html.pv-wait main h1 *,html.pv-wait main .hero-clinic{visibility:visible;animation:none}'
             '.pt-table:has(>.pv-load:only-child){min-height:150vh}\n')  # the goal table keeps its room while its rows load
-HERO = '<link rel="preload" as="image" href="/assets/gen/hero.webp?v=g5" fetchpriority="high">'
+HERO = '<link rel="preload" as="image" href="/assets/gen/hero.webp?v=g6" fetchpriority="high">'
 BOOT = ('<script>addEventListener("load",()=>setTimeout(()=>document.body.append(Object.assign(document.createElement("script"),'
         '{src:"/assets/preview.js"}))))</script>')
 PV_TAG = re.compile(r'<script src="/assets/preview\.js[^"]*" defer></script>')
@@ -176,7 +204,7 @@ GSAP = '<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/'
 def loadfix(dist):
     n = {"wait": 0, "hero": 0, "order": 0}
     css = open(os.path.join(dist, "assets", "preview.css"), encoding="utf-8").read()
-    if "/assets/gen/hero.webp?v=g5" not in css:
+    if "/assets/gen/hero.webp?v=g6" not in css:
         die("loadfix: the hero picture address changed in preview.css")
     open(os.path.join(dist, "assets", "preview.css"), "w", encoding="utf-8").write(css + WAIT_CSS)
     for p in glob.glob(os.path.join(dist, "**", "*.html"), recursive=True):

@@ -52,6 +52,11 @@ if os.path.exists(smf):
     open(smf, 'w', encoding='utf-8').write(sm)
 PAIRMAP = {}
 for sl, a, b, v in PAIRS: PAIRMAP[f'{a}|{b}'] = PAIRMAP[f'{b}|{a}'] = f'/compare/{sl}/'
+# X5 (6 Dec 2026): the badges carry the same 3D icons as the seller page (iconswap.py SP_B), also where the browser draws
+# them ("compare any two"); the line drawings in ICON were left on the pages the browser rebuilds
+ICON3D = {'ok': 'shield-check', 'info': 'shield', 'warn': 'warning', 'letter': 'fda-letters', 'ruo': 'not-for-people'}
+assert set(ICON3D) == set(ICON), 'clinicpages: a badge without a 3D icon: ' + str(set(ICON) ^ set(ICON3D))
+ICON = {k: f'<img class="gi gi-b" src="/assets/gen/icon-{v}.webp?v=g6" alt="" width="18" height="18" loading="lazy" decoding="async">' for k, v in ICON3D.items()}
 DATA = dict(items=CD, pairs=PAIRMAP, icons=ICON, goals=GOALS, subs=PEPS)
 json.dump(DATA, open('/tmp/_cl_data.json', 'w'))
 # ---- render every pair in Node with the same code the browser runs

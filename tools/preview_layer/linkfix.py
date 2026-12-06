@@ -21,7 +21,7 @@ def target(path, cur):
         if os.path.isfile(c):
             return c
     return None
-VER = 'g5'
+VER = 'g6'
 n_fix = n_drop = 0
 for p in pages:
     rel = '/' + os.path.relpath(p, R)

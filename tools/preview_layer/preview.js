@@ -1183,7 +1183,7 @@
   };
   function badge(full, tip) {
     var m = BMAP[full] || [full, "info", "b-n"];
-    return '<span class="pbadge pbadge-i ' + m[2] + ' pv-tip" tabindex="0" role="img" aria-label="' + esc(full) + '" data-tip="' + esc(full + (tip ? "\n" + tip : "")) + '"><img class="gi gi-p" src="/assets/gen/icon-' + (GI[m[1]] || "info") + '.webp?v=g5" alt="" width="26" height="26"></span>';
+    return '<span class="pbadge pbadge-i ' + m[2] + ' pv-tip" tabindex="0" role="img" aria-label="' + esc(full) + '" data-tip="' + esc(full + (tip ? "\n" + tip : "")) + '"><img class="gi gi-p" src="/assets/gen/icon-' + (GI[m[1]] || "info") + '.webp?v=g6" alt="" width="26" height="26"></span>';
   }
   function rowHtml(x, tag) {
     var r = x.r, t = TYPES.filter(function (z) { return z[0] === x.type; })[0], f = FORMS.filter(function (z) { return z[0] === x.form; })[0];
@@ -1601,7 +1601,7 @@
       '<h2 class="gs-h" id="gs-h">What do you want help with?</h2>' +
       '<p class="gs-sub">Pick one. Then a few short questions, and your answers pick the products, with real prices.</p>' +
       '<div class="gs-grid" role="group" aria-labelledby="gs-h">' + items.map(function (b) {
-        return '<button type="button" class="gs-opt" data-goal="' + b.dataset.goal + '"><img class="gs-ic" src="/assets/gen/icon-' + b.dataset.goal + '.webp?v=g5" alt="" width="40" height="40" loading="lazy"><span class="gs-tx"><span class="gs-nm">' + name(b) + '</span></span></button>';
+        return '<button type="button" class="gs-opt" data-goal="' + b.dataset.goal + '"><img class="gs-ic" src="/assets/gen/icon-' + b.dataset.goal + '.webp?v=g6" alt="" width="40" height="40" loading="lazy"><span class="gs-tx"><span class="gs-nm">' + name(b) + '</span></span></button>';
       }).join("") + "</div>";
     quiz.parentNode.insertBefore(card, quiz);
     var chip = document.createElement("p"); chip.className = "gs-chip";
