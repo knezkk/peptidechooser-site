@@ -1,6 +1,6 @@
 # Peptide Chooser rules
 
-State: DRAFT, version 1, 6 Dec 2026. Locked as a whole by one phrase: `ODOBRENO PRAVILA - Karlo - <date>`.
+State: LOCKED, version 1, 6 Dec 2026: `ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266` (typed by the owner in the w3 terminal). A change is a new version with its own phrase, written in the log.
 Written by w3 (queue block X7) in English from the owner's Croatian rule files: `projekt-dokumenti/peptidi/00-PRAVILA/README.md` (v1.2, 6 Dec 2026), `pregled-pravila-nacrt-2026-12-06.md` (v2, with the owner's answers of 6 Dec 2026) and `05-seo/zastita-rangiranja.md` (S-3), plus `docs/site-map-rules-2026-11-08.md` for addresses. Nothing here is a new rule; where the sources disagree or say nothing, it is under [Questions](#questions).
 
 **Vision:** at least EUR 10,000 a month from paid links by 31 Dec 2027 (owner, chat 6 Dec 2026, 15:01). Monthly paid-link income is the main number (owner, answer 1a, 6 Dec 2026).
@@ -22,7 +22,7 @@ When two sources disagree, this order wins (P-0.3): the law (FTC, FDA), then pag
 ## How to read the marks
 
 - **Checked by:** `check.py` (with the check's name), `check_layout.js`, `tier1_guard.py`, or *person* (an agent or Claude checks it by hand; nothing automatic yet).
-- **Status:** *chat <date>* = decided by the owner in chat, a draft until this file is locked. *Phrase* = the owner's approval phrase, quoted with its date, as the repo records it (`CLAUDE.md`, `design/`, `data/tier1-approved.txt`). Every rule here becomes approved with the one phrase that locks this file.
+- **Status:** *chat <date>* = decided by the owner in chat; approved with this file's lock (6 Dec 2026). *Phrase* = the owner's approval phrase, quoted with its date, as the repo records it (`CLAUDE.md`, `design/`, `data/tier1-approved.txt`). Every rule here is approved by the phrase that locks this file. The questions below stay open; each answer becomes a new version.
 
 ## P. General
 
@@ -180,4 +180,5 @@ The full site-map rules are `docs/site-map-rules-2026-11-08.md` (`ODOBRENO PRAVI
 
 | Date | Change | Approved |
 |---|---|---|
-| 6 Dec 2026 | Version 1: the owner's rules of 25 Nov to 6 Dec 2026 in English, with the reading table, the vision and three design overviews from the book | draft, waits for `ODOBRENO PRAVILA - Karlo - <date>` |
+| 6 Dec 2026 | Version 1: the owner's rules of 25 Nov to 6 Dec 2026 in English, with the reading table, the vision and three design overviews from the book | draft |
+| 6 Dec 2026 | Version 1 locked; the 8 questions stay open | `ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266` |
