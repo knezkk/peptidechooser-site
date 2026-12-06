@@ -96,8 +96,7 @@ STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.3 5.8
 def tp_html(sl, name):
     t = TP.get(sl)
     if not t:
-        return ('<span class="sp-tp sp-tp-empty" title="Trustpilot rating will show here"><span class="sp-tp-stars">' + STAR * 5 + '</span>'
-                '<span>Trustpilot rating: coming soon</span></span>')
+        return ''  # owner 6 Dec 2026: no placeholder; the badge shows only with a Trustpilot score
     full = int(round(t['score'] * 2)) / 2
     stars = ''.join(f'<i class="{"on" if i + 1 <= full else "half" if i + .5 == full else ""}">{STAR}</i>' for i in range(5))
     return (f'<a class="sp-tp" href="{t["url"]}" target="_blank" rel="nofollow noopener"><span class="sp-tp-stars">{stars}</span>'
@@ -217,7 +216,7 @@ for f in sorted(glob.glob(f'{R}/sellers/*/index.html')):
     hero = (f'<section class="sp-hero"><div class="wrap sp-hero-in"><div class="sp-id">{logo(r, 72)}<div class="sp-id-t">'
             f'<p class="sp-kind">{"Online clinic" if clinic else H.escape(kind)} · checked {checked}</p><h1>{nm} review</h1>'
             f'<div class="sp-vrow"><span class="tt tt-w" tabindex="0" data-tt="{H.escape(VEXPL[v[0]], quote=True)}">{badge(v)}</span><span class="sp-score tt tt-w" tabindex="0" data-tt="{H.escape(chk_tip, quote=True)}"><b>{r["s"]}</b> of {r["max"]} checks <span class="sp-bar" aria-hidden="true">{"".join('<i class="on"></i>' if ok else '<i></i>' for _, ok, _ in checks)}</span></span></div>'
-            f'<p class="sp-tpw">{tp_html(sl, name)}</p><p class="sp-take">{take}</p>' + said_html
+            + (f'<p class="sp-tpw">{tp_html(sl, name)}</p>' if tp_html(sl, name) else '') + f'<p class="sp-take">{take}</p>' + said_html
             + f'</div></div>{buy}</div></section>')
     # ----- sections
     what = main_sec

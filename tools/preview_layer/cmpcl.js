@@ -13,7 +13,6 @@ var TIPS={
  'Legal pages':'It shows terms, privacy and refund pages on its site.',
  'Fresh prices':'We checked its prices recently.',
  let:'FDA warning letters to this clinic that we track. They are about the clinic and its advertising.',
- tp:'Trustpilot score and number of reviews. Coming soon.',
  lo:'Its cheapest monthly plan, care fee included when the clinic shows one.',
  care:'A monthly fee for doctor visits and messages, on top of or inside the plan price.',
  plans:'Plans on its price page. Brand: the FDA-approved product. Generic: an FDA-approved copy. Compounded: made by a pharmacy, not FDA approved.',
@@ -57,7 +56,6 @@ function render(a,b,D){
     var sub=function(it,ok){return k==='Found in a state registry'&&it.co?'<small>'+e(it.co)+(it.cst?', '+e(it.cst):'')+'</small>':(k==='No FDA letter'&&!ok&&it.lastlet?'<small>Newest '+e(it.lastlet)+'</small>':'');};
     var cell=function(it,ok){return ok==null?'<span class="cv-na">—</span>':(ok?YES:NO)+sub(it,ok);};
     rows+='<tr'+(x===y?' class="s-same"':'')+'>'+lab(k,k)+td(A,cell(A,x))+td(B,cell(B,y))+'<td class="sdc">'+(x===y?same():(x&&!y?only(A,A,''):y&&!x?only(B,A,''):none()))+'</td></tr>';});
-  rows+='<tr class="s-soon">'+lab('Trustpilot','tp')+'<td class="sv" colspan="2"><span class="cv-na">Coming soon</span></td><td class="sdc"></td></tr>';
   // ---- price
   grp('Price');
   var wl=A.lo&&B.lo&&A.lo!==B.lo?(A.lo<B.lo?A:B):null;
