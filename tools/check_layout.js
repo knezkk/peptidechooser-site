@@ -34,6 +34,14 @@ function pages(dir, base = '') {
   return out;
 }
 
+// CH46 (owner, 5 Dec 2026; docs/check-changes-dec04.md): measure a page once the script has drawn it. On the layer pages the
+// product and seller tables fill in after "load" (a "Loading ..." line first) and pv-wait hides the page body until the first frame;
+// measuring at "load" saw a half-drawn page and stopped a deploy by chance. Waits at most 5 s, then measures what is there.
+async function settle(page) {
+  await page.waitForFunction(() => !document.documentElement.classList.contains('pv-wait')
+    && ![...document.querySelectorAll('.pv-load')].some(e => /^Loading/.test(e.textContent.trim())), null, { timeout: 5000 }).catch(() => {});
+}
+
 (async () => {
   const server = await serve();
   const port = server.address().port;
@@ -44,7 +52,7 @@ function pages(dir, base = '') {
   for (const w of WIDTHS) {
     const page = await browser.newPage({ viewport: { width: w, height: 900 } });
     for (const p of list) {
-      await page.goto(`http://127.0.0.1:${port}${p}`, { waitUntil: 'load' });
+      await page.goto(`http://127.0.0.1:${port}${p}`, { waitUntil: 'load' }); await settle(page);
       const r = await page.evaluate(() => {
         const sw = document.documentElement.scrollWidth, iw = window.innerWidth;
         const wraps = [...document.querySelectorAll('.wrap')];
@@ -124,7 +132,7 @@ function pages(dir, base = '') {
   const cardW = {};
   for (const w of [1180, 1440, 1920, 2560]) {
     const page = await browser.newPage({ viewport: { width: w, height: 900 } });
-    await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load' });
+    await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load' }); await settle(page);
     const count = await page.evaluate(() => document.querySelectorAll('.nav-cat').length);
     for (let i = 0; i < count; i++) {
       await page.click(`.nav-cat:nth-child(${i + 1}) .nav-cat-btn`);
@@ -153,7 +161,7 @@ function pages(dir, base = '') {
   // CH41 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved /sellers/ keeps the shops on their own page (/sellers/research-peptide-companies/)
   if (list.includes('/sellers/') && !fs.existsSync(path.join(DIST, 'sellers', 'research-peptide-companies', 'index.html'))) for (const w of WIDTHS) {
     const page = await browser.newPage({ viewport: { width: w, height: 900 } });
-    await page.goto(`http://127.0.0.1:${port}/sellers/#type=shops`, { waitUntil: 'load' });
+    await page.goto(`http://127.0.0.1:${port}/sellers/#type=shops`, { waitUntil: 'load' }); await settle(page);
     const r = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth,
       shown: !document.getElementById('shops') || !document.getElementById('shops').hidden }));
     n++;
@@ -169,7 +177,7 @@ function pages(dir, base = '') {
     // a returning visitor: the cookie bar (fixed over the page) is already answered
     await page.addInitScript(() => { try { localStorage.setItem('pc-consent', 'denied'); } catch (e) {} });
     for (const p of list) {
-      await page.goto(`http://127.0.0.1:${port}${p}`, { waitUntil: 'load' });
+      await page.goto(`http://127.0.0.1:${port}${p}`, { waitUntil: 'load' }); await settle(page);
       const r = await page.evaluate(() => {
         const seen = (e) => { const s = getComputedStyle(e), b = e.getBoundingClientRect();
           return s.visibility !== 'hidden' && s.display !== 'none' && b.width > 0 && b.height > 0 && b.left >= 0

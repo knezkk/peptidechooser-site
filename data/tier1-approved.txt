@@ -776,3 +776,16 @@ ODOBRENO SEO - Karlo - 5. 12. 2026 - release R2, the approved localhost words (.
 /testosterone/ 0c39409a1803
 /weight-loss/ 1fd84989df15
 /sellers/peptira/ 0e5bdc120dd8
+ODOBRENO SEO - Karlo - 6. 12. 2026 - 9 pages: care included (7 clinics), Gala Health, minoxidil (owner in w1's terminal; PR #260)
+/peptides/minoxidil/ 70d0d31c61ce
+/sellers/bodybuilding-health/ e5dc745d6d66
+/sellers/curex/ b29391caaaeb
+/sellers/fancymeds/ 9ed367e71b2c
+/sellers/fifty-410/ 09af516929db
+/sellers/found/ 75f1243e78f6
+/sellers/gala-health/ bbf005dfce69
+/sellers/skinnyrx/ 68191b3e4e47
+/sellers/zappy-health/ 0b02d725af18
+ODOBRENO SEO - Karlo - 6. 12. 2026 - 2 compare pages: cjc-1295-vs-ipamorelin, cjc-1295-vs-sermorelin (owner in w1's terminal; PR #260)
+/compare/cjc-1295-vs-ipamorelin/ d38b8f1da6fb
+/compare/cjc-1295-vs-sermorelin/ 44a951f290b1

@@ -1226,9 +1226,9 @@ def check_parts(P):
     for name in P:
         html = (DIST / name).read_text(encoding="utf-8")
         for m in re.finditer(r'\((?:<a [^>]*>)?([^()<>]{2,80}?)(?:</a>)?\)\.? ?<a class="ref" href="#(src-[^"]+)"', html):
-            who = re.split(r"[,;]", m.group(1))[0].strip()
+            who = unescape(re.split(r"[,;]", m.group(1))[0].strip())  # CH48: "Hims & Hers" and "Hims &amp; Hers" are one name
             li = re.search(rf'<li (?:value="\d+" )?id="{re.escape(m.group(2))}">(.*?)</li>', html, re.S)
-            src = re.sub(r"^\d+", "", re.sub(r"<[^>]+>", "", li.group(1)).strip()) if li else ""  # CH8: the layer's list starts with its number
+            src = unescape(re.sub(r"^\d+", "", re.sub(r"<[^>]+>", "", li.group(1)).strip())) if li else ""  # CH8: the layer's list starts with its number
             # our own database (the shop prices in a guide) is a source for every shop
             if who in sellers and li and not src.startswith((who, "Peptide Chooser database")):
                 errs.append(f"{name}: footnote {m.group(2)} after ({who}) is not that seller's source")

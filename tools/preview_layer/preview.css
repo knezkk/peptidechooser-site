@@ -3570,3 +3570,6 @@ td.act .pick-act,td.act .pick-act .btn{max-width:100%!important;min-width:0!impo
 .nav-js .nav-col a:hover .nav-l,.nav-js .nav-col a:focus-visible .nav-l,.nav-js .nav-col a[aria-current="page"] .nav-l,.nav-js .nav-side a:hover,.nav-js .nav-side a:focus-visible,.pv-link:hover .pv-t{text-decoration-color:#0B5CAD!important;text-decoration-thickness:2px!important}
 .site-head .nav-panel .pv-cta a.btn::after{color:inherit!important}
 /* v89 theme: peptide chain (END) */
+
+/* igf-1-lr3 (pep-first): the table moved under the hero, so the first screen is one column and its text spans the content width (layout.md, Text at the top) */
+@media (min-width: 900px) { .pep-first.pep-one { grid-template-columns: minmax(0, 1fr); } }

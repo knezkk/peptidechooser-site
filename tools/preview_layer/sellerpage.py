@@ -139,6 +139,8 @@ for f in sorted(glob.glob(f'{R}/sellers/*/index.html')):
     if clinic:
         lo = pnum(first(r'the lowest is (\$[\d,.]+) a month', intro)); np_ = int(first(r'It has (\d+) plans?', intro) or 0)
         care = first(r'(\$[\d,]+ a month for care included)', intro + ' ' + lp)
+        # owner Q5 A (6 Dec 2026): a $0 care fee in the data (the build writes "no separate care fee") means the plan price includes care
+        incl = not care and 'no separate care fee' in intro + ' ' + lp
         ncomp = first(r'(All \d+ are|\d+ plans? (?:is|are)|The plan is) compounded', lp)
         nbrand = first(r'(\d+) plans? (?:is|are) brand-name', lp)
         rows_kind = re.findall(r'<td data-l="What it is"><span class="chip chip-\w+">([^<]+)</span>', main_sec)
@@ -164,7 +166,7 @@ for f in sorted(glob.glob(f'{R}/sellers/*/index.html')):
     T = []
     if clinic:
         T.append(tile('price', 'Lowest plan', f'${lo:,.0f}/mo' if lo else 'Not shown', (f'Cheaper than {pct}% of clinics' if pct is not None and pct >= 50 else f'Pricier than {100 - pct}% of clinics' if pct is not None else ''), 'sp-good' if pct and pct >= 50 else ''))
-        T.append(tile('fee', 'Care fee', H.escape(care.replace(' a month for care included', '/mo, included')) if care else 'Not shown', 'Doctor visits and messages' if care else 'Ask before you pay', '' if care else 'sp-warn'))
+        T.append(tile('fee', 'Care fee', H.escape(care.replace(' a month for care included', '/mo, included')) if care else 'Included' if incl else 'Not shown', 'Doctor visits and messages' if care else 'In the plan price' if incl else 'Ask before you pay', '' if care or incl else 'sp-warn'))
         T.append(tile('rx', 'What you get', f'{np_} plan{"s" if np_ != 1 else ""}' if np_ else '—', ', '.join(x for x in [f'{nbr} brand' if nbr else '', f'{ngen} generic' if ngen else '', f'{ncm} compounded' if ncm else ''] if x)))
         T.append(tile('map', 'Ships to', f'{50 - nn} of 50 states' if nn else 'All 50 states', 'Check your state below' if nn else '', 'sp-warn' if nn > 10 else 'sp-good' if not nn else ''))
         T.append(tile('fda', 'FDA letters', f'{nlet} letter{"s" if nlet != 1 else ""}' if r['let'] else 'None', f'Newest {lastlet}' if r['let'] else f'As of {checked}', 'sp-bad' if r['let'] else 'sp-good'))
@@ -189,7 +191,7 @@ for f in sorted(glob.glob(f'{R}/sellers/*/index.html')):
         if pct is not None and pct >= 50: good.append(f'Lowest plan cheaper than {pct}% of clinics')
         if nbr: good.append(f'{nbr} brand-name plan{"s" if nbr > 1 else ""} (FDA approved)')
         if ngen: good.append(f'{ngen} generic plan{"s" if ngen > 1 else ""}')
-        if not care: bad.append('Care fee not shown on its price page')
+        if not care and not incl: bad.append('Care fee not shown on its price page')
         if ncm: bad.append(f'{ncm} compounded plan{"s" if ncm > 1 else ""}: not FDA approved')
         if nn: bad.append(f'Not available in {nn} state{"s" if nn > 1 else ""}')
     else:
@@ -202,7 +204,7 @@ for f in sorted(glob.glob(f'{R}/sellers/*/index.html')):
     # ----- hero: name and verdict left, price and action right
     if clinic:
         buy = (f'<div class="sp-buy"><p class="sp-buy-k">Plans from</p><p class="sp-buy-p">' + (f'${lo:,.0f}<small>/mo</small>' if lo else '—') + '</p>'
-               f'<p class="sp-buy-n">{"Care fee " + H.escape(care.replace(" a month for care included", "/mo included")) if care else "Care fee not shown"}{tip(EXPL["Care fee"])}</p>'
+               f'<p class="sp-buy-n">{"Care fee " + H.escape(care.replace(" a month for care included", "/mo included")) if care else "Care fee included" if incl else "Care fee not shown"}{tip(EXPL["Care fee"])}</p>'
                + (f'<a class="btn btn-action sp-go" href="{r["out"]}" data-ev="paid_link_click" data-ev-seller="{sl}" data-ev-placement="seller hero" target="_blank" rel="sponsored noopener">Visit {nm}</a><span class="sp-paid">Paid link. It does not change our verdict.</span>' if r['out'] else '<p class="sp-paid">We have no link to this clinic.</p>')
                + (f'<a class="sp-buy-l" href="{cmp_href}">Compare with another clinic</a>' if cmp_href else '') + '</div>')
     else:
@@ -257,8 +259,8 @@ for f in sorted(glob.glob(f'{R}/sellers/*/index.html')):
            + ('The FDA has sent it a warning letter. ' if r['let'] else 'We found no FDA warning letter to it. ') + f'Our verdict: {v[1]}.'
            + (' Its vials are sold for lab use only, not for people.' if ruo else ''))]
     if clinic:
-        if lo: QS.append((f'How much does {name} cost?', f'Plans start at ${lo:,.0f} a month' + (f' ({np_} plans on its price page)' if np_ else '') + '. ' + (f'The care fee is {care.replace(" a month for care included", " a month, included")}.' if care else 'The care fee is not shown on its price page.')))
-        QS.append((f'Does {name} charge a membership or care fee?', (f'Yes: {care.replace(" a month for care included", " a month")}, included in the plan prices above.' if care else f'{name} does not show a care fee on its price page. Ask before you pay.')))
+        if lo: QS.append((f'How much does {name} cost?', f'Plans start at ${lo:,.0f} a month' + (f' ({np_} plans on its price page)' if np_ else '') + '. ' + (f'The care fee is {care.replace(" a month for care included", " a month, included")}.' if care else 'Care is included in the plan price.' if incl else 'The care fee is not shown on its price page.')))
+        QS.append((f'Does {name} charge a membership or care fee?', (f'Yes: {care.replace(" a month for care included", " a month")}, included in the plan prices above.' if care else 'No. Care is included in the plan prices above.' if incl else f'{name} does not show a care fee on its price page. Ask before you pay.')))
         if meds: QS.append((f'What does {name} prescribe?', f'{meds}.' + (f' {ncm} of its plans are compounded: made by a pharmacy and not FDA approved.' if ncm else '')))
         QS.append((f'Does {name} ship to every state?', f'No. It does not take patients in {notin}.' if notin else 'Yes, as far as its site shows, it takes patients in all 50 states.'))
     else:
@@ -291,6 +293,8 @@ for f in sorted(glob.glob(f'{R}/sellers/*/index.html')):
                       np=np_, nbr=nbr, ngen=ngen, ncm=ncm, nn=nn, notin=notin, nlet=nlet if r['let'] else 0, lastlet=lastlet if r['let'] else '', said=said if r['let'] else '',
                       co=company, cst=cstate, reg=bool(ck.get('Found in a state registry', (False,))[0]), legal=bool(ck.get('Legal pages', (False,))[0]), fresh=bool(ck.get('Fresh prices', (True,))[0]),
                       checks=[[k, ok] for k, ok, _ in checks], g=r['g'], u=r['u'], out=r['out'], checked=checked, tp=TP.get(sl), plans=pl)
+    # owner Q5 A (6 Dec 2026): the approved base writes "no care fee" for a $0 care fee in the description; the plan price includes care
+    if clinic and incl: s = s.replace(', no care fee.', ', care included.').replace(', no care fee;', ', care included;')
     open(f, 'w', encoding='utf-8').write(s); done += 1
 print('seller profiles:', done)
 json.dump(CD, open(f'{PV}/_clinicdata.json', 'w'))

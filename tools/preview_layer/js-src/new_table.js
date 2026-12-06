@@ -100,7 +100,9 @@
       '<div class="pt-foot"><button type="button" class="pv-morebtn pt-more" hidden></button></div>' +
       '<p class="pv-tnote">Prices checked by us. Lab research shops are not linked.</p>' +
       '<p class="pt-url">Preview only: on the live site this view lives at <code></code></p></div></div></div>';
-    old.parentNode.insertBefore(sec, old);
+    /* a substance page with the two-column first screen (pep-first, igf-1-lr3): the full table goes under the whole hero, full width, as on the goal pages; inside the half column it was squeezed to 238px */
+    var half = old.closest(".pep-first"), hero = half && half.closest("section");
+    if (hero) { half.classList.add("pep-one"); hero.parentNode.insertBefore(sec, hero.nextSibling); } else old.parentNode.insertBefore(sec, old);
     readUrl();
     loadData().then(function (d) { T.data = d; T.rows = buildRows(d); draw(); })
       .catch(function () { $(".pt-table").innerHTML = '<p class="pv-load">Could not load products.</p>'; });
