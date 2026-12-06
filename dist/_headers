@@ -1,3 +1,8 @@
 # Cloudflare Pages only: keep the project's pages.dev address out of Google.
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
+# data files the pages read: fetched by Google, never indexed (task X1)
+/*.json
+  X-Robots-Tag: noindex
+/windows/*
+  X-Robots-Tag: noindex
