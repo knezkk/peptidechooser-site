@@ -18,7 +18,7 @@ for d,_,fs in os.walk(R):
       k=M.get(m.group(2))
       if not k: miss.add(m.group(2)); return m.group(0)
       n+=1
-      return f'{m.group(1)} pv-ic3d"><img src="/assets/gen/icon-{k}.webp?v=g5" alt="" width="36" height="36" loading="lazy" decoding="async"></span>'
+      return f'{m.group(1)} pv-ic3d"><img src="/assets/gen/icon-{k}.webp?v=g6" alt="" width="36" height="36" loading="lazy" decoding="async"></span>'
     h2=pat.sub(rep,h)
     if h2!=h: open(p,'w').write(h2)
 print('megaicons:',n,'icons; unmapped:',sorted(miss))

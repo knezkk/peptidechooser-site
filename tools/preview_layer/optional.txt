@@ -3,7 +3,7 @@
 dirs:115:8 relinks old /learn/fda-warning-letters-peptides-2026/ links; build.py no longer writes any
 dirs:228:4 drops an ItemList schema above <main> when a build carries one; this build carries none
 letterspage:197:13 drops a breadcrumb inside <main> when there is one; the next line drops the one above <main>
-clinicpages:68:8 drops the robots meta before the layer sets its own; the base page may carry none
+clinicpages:73:8 drops the robots meta before the layer sets its own; the base page may carry none
 learnpage:48:47 the guide FAQ sits either after "What to do next" (nxt) or in the body; the paired body.replace on the same line takes it
 _patch:110:4 renames the Home "Compare by goal" head; main removed that head (#243, live) and _patch cuts the whole section below the shops anyway
 _patch:112:4 renames the Home "By approval" head; on main it is the section's h2 (#243, live), and _patch cuts the whole section anyway
