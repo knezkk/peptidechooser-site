@@ -316,6 +316,10 @@ def main():
     small = glob.glob(os.path.join(dist, "assets", "art3d", "*-320.webp")) + glob.glob(os.path.join(dist, "assets", "art3d", "*-160.webp"))
     for f in small:
         os.remove(f)
+    # last: sitemap dates from each deployed page's own content (<main>), against the live dates (w2, block D3, 6 Dec 2026)
+    r = subprocess.run([sys.executable, os.path.join(repo, "tools", "lastmod_stable.py"), dist], cwd=repo)
+    if r.returncode:
+        die("lastmod_stable.py failed (exit %d)" % r.returncode)
     fail, perpage = check_misses(logs)
     report = [f"preview layer: {len(ORDER) + 2} steps, banner removed from {nb} pages, {len(small)} small art3d copies deleted",
               f"pages a step turned into a redirect, put back: {len(RESTORED)}"] + [f"  {s}: {p}" for s, p in RESTORED] + [

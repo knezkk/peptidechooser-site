@@ -6923,8 +6923,11 @@ def sitemap_type(path):
 
 
 def visible_print(html):
-    """A page's visible words with its dates taken out, as a short fingerprint."""
-    body = re.sub(r"<(script|style|head|template)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    """A page's own words, inside <main> (header, mega menu, footer and cookie panel are outside it), with its dates taken
+    out, as a short fingerprint (block D3, 6 Dec 2026: a menu price or a footer count no longer moves every page's date;
+    the same rule as tools/lastmod_stable.py, which dates the deployed pages)."""
+    m = re.search(r"<main\b[^>]*>(.*)</main>", html, re.S | re.I)
+    body = re.sub(r"<(script|style|head|template|svg)\b.*?</\1>", " ", m.group(1) if m else html, flags=re.S | re.I)
     text = " ".join(unescape(re.sub(r"<[^>]+>", " ", body)).split())
     return hashlib.sha256(_DATES.sub("", text).encode("utf-8")).hexdigest()[:16]
 
@@ -6942,8 +6945,10 @@ def write_sitemaps():
             continue
         h = visible_print((DIST / out).read_text(encoding="utf-8"))
         old = prev.get(path) or {}
-        day = old["d"] if old.get("h") == h and old.get("d") else DATA_CHECKED
-        marks[path] = {"h": h, "d": day}
+        # same own content; or a live mark from before the <main> rule (no "v": 2), which keeps its date once (block D3)
+        same = old.get("h") == h if old.get("v") == 2 else bool(old)
+        day = old["d"] if same and old.get("d") else DATA_CHECKED
+        marks[path] = {"h": h, "d": day, "v": 2}
         files[sitemap_type(path)].append((path, day))
     ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
     index = []
