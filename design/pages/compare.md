@@ -1,6 +1,6 @@
 # Compare pages
 
-**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Compare (the clinic table: `clinic` and `ink` columns, sentence case). Old → new in `CHANGELOG.md`, 4 Dec 2026.
+**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Compare (the clinic table: A `#2563EB` and B violet `#7C3AED` columns, upper case group labels and "Difference", as live on 6 Dec 2026). Old → new in `CHANGELOG.md`, 4 Dec 2026.
 
 Index: [`design/pages.md`](../pages.md).
 
