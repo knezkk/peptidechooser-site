@@ -68,8 +68,10 @@ def seller_bits(b, slug):
     score = b.score_of(r) if r else None
     return {"fl": len(b.SELLER_LETTERS.get(slug, [])), "o": f"/out/{slug}/" if b.has_paid(slug) else None,
             "sc": [score, b.out_of(r)] if score is not None else None,
-            # the pack's copy names a logo only when assets/logos/<slug>.png exists (found-found-health.png is not found.png)
-            "lg": f"/assets/logos/{slug}.png" if (ROOT / "assets" / "logos" / f"{slug}.png").exists() else None,
+            # rule D-18 (block X6, 6 Dec 2026): the real logo of a seller with a paid link, from build.py (its file name may
+            # differ from the slug: found-found-health.png); a seller without one gets none and the table draws its monogram
+            "lg": ((b.CLINIC_PROFILES.get(slug) or {}).get("logo_path") or (b.TOOL_LOGOS.get(slug) or {}).get("logo_path")
+                   if slug in b.PAID_SLUGS else None),
             "x": list(b.CLINIC_STATES.get(slug, {}).get("not_in", []))}
 
 

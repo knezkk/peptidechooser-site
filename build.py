@@ -1606,9 +1606,16 @@ def offer_link(seller, sub, text):
 TOOL_LOGOS = {}
 # Entries and files keep the slug they were saved under; a seller that moved (site.seller_redirects) finds its logo by the
 # old one, so Strut Health (strut-health-strut-health-llc -> strut-health) keeps its logo after the move.
+# Rule D-18 (owner, 6 Dec 2026, block X6; replaces the tile rule of 4 Nov 2026): a seller with a paid link shows its real
+# logo wherever its tile is drawn; a seller without one shows the monogram tile, also when a logo file exists. Decided
+# from the data at build time, so a seller that gains or loses its paid link switches by itself.
+PAID_SLUGS = ({r["seller_slug"] for r in DATA.get("seller_profiles") or [] if r.get("paid_url")}
+              | {r["seller_slug"] for r in paid.load().get("redirects") or []})
 for _key, _logo in json.loads((ROOT / "data" / "seller_logos.json").read_text(encoding="utf-8")).items():
     _slug = SELLER_MOVES.get(_key, _key)
     _file = next((f for f in (ROOT / "assets" / "logos" / f"{_key}.{e}" for e in ("svg", "png")) if f.exists()), None)
+    if _slug not in PAID_SLUGS:
+        continue
     if _file and _slug in CLINIC_PROFILES:
         CLINIC_PROFILES[_slug].update(_logo, logo_path=f"/assets/logos/{_file.name}")
     elif _file and _slug in {t["seller_slug"] for g in DATA.get("goals") or [] for t in g.get("tools") or []} and _slug not in SHOPS:
