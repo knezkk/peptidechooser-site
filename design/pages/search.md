@@ -1,6 +1,6 @@
 # Search
 
-**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), none; every-page.md item 7 has the search window localhost shows. Old → new in `CHANGELOG.md`, 4 Dec 2026.
+Measured on the live site, 6 Dec 2026, at 390 and 1440: /search/ shows the H1, the form with its results and "Browse by goal" as below; nothing here is gone. The header's search window: every-page.md, item 7.
 
 Index: [`design/pages.md`](../pages.md).
 

@@ -73,7 +73,7 @@ Every text pair is 6.4:1 or better (ink-2 on paper-2 7.2:1, clinic on paper 6.7:
 - No left-border cards, except the strips localhost-look.md lists.
 - No cards inside cards.
 - No "→" at the end of links, except the links that carry one on the live site (localhost-look.md).
-- No green except the paid button and approved chips.
+- No green except the paid button, approved chips and the places localhost-look.md lists (the goal page's "FAQ" label, guide and goal colours).
 
 ## Content rules (added 28 Oct 2026)
 

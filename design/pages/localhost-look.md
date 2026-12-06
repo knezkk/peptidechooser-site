@@ -48,7 +48,7 @@ Measured in the browser (computed styles) at 1440px, with Home, the where-to-buy
 | Goal colours | /compare/clinics/ (group heading, count, "All ... options →", the round "vs" chip, a 4px strip on each pair card's left edge) | `#15803D`, `#C2410C`, `#1D4ED8`, `#BE185D`, `#6D28D9`, `#0F766E` |
 | Comparison columns | /compare/ pairs (clinics and substances) | A head `#2563EB` on `#F2F6FF`, B head `#7C3AED` on `#F6F2FF` |
 | FAQ eyebrow | goal page | "FAQ" 12px 700, upper case, letter-spaced 0.96px, `#11633A` |
-| Upper case | seller "Plans from" (13px 700, 0.65px, `ink-2`); goal page FAQ group labels (12.5px 700, 0.75px, `#64748B`); mega menu group headings (`pv-bh`, 11.5px 700, 0.92px, `#6B7480`); comparison group labels, "Difference" and "vs"; peptide page price table heading (`pb-h`, 13px 700) and FAQ group heads (`pp-fgh`); guide "Quick answer" and "On this page"; the month on an FDA letter's date (11px); About "About us" menu head | `text-transform: uppercase` |
+| Upper case | seller "Plans from" (13px 700, 0.65px, `ink-2`); goal page FAQ group labels (12.5px 700, 0.75px, `#64748B`); mega menu group headings from 1180px (`pv-bh`, 11.5px 700, 0.92px, `#6B7480`; sentence case in the phone menu under 1180px); comparison group labels, "Difference" and "vs"; peptide page price table heading (`pb-h`, 13px 700) and FAQ group heads (`pp-fgh`); guide "Quick answer" and "On this page"; the month on an FDA letter's date (11px); About "About us" menu head | `text-transform: uppercase` |
 | Arrow in a button | mega menu side box | "Find your peptide" with " →" drawn after it (white); the header's "Find your peptide" has none |
 | Left strip on a phone row | where-to-buy table under 640px, product group row | 4px `#475569` (`ink-2`) on the left edge |
 

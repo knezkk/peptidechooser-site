@@ -1,6 +1,6 @@
 # Templates for the new page types
 
-**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), every part; the look in localhost-look.md. Old → new in `CHANGELOG.md`, 4 Dec 2026.
+The look: [localhost-look.md](localhost-look.md) and [localhost-parts.md](localhost-parts.md). On the live site (6 Dec 2026) only the seller offer type is built (for example /sellers/everprime/tirzepatide/, measured at 390 and 1440): its first screen with the Background check card on the right (seller.md), the plans table, "Plan terms", "Other clinics for <Substance>", "What to do next" and Sources, as below. Brand, lab, company FDA letters and tool pages are not built; their templates stay as written.
 
 Index: [`design/pages.md`](../pages.md). Owner queue block 6, step 3A (8 Nov 2026; ODOBRENO DIZAJN - Karlo - 8. 11. 2026 - PR #142; every title, description and H1 pattern below is a proposal that waits for ODOBRENO SEO). Page types, parents and Google rules: `docs/site-map-rules-2026-11-08.md`, section 1. Shared parts: breadcrumb, filter look, lab mark and price history in [nav-parts.md](nav-parts.md); everything else is already in this book.
 

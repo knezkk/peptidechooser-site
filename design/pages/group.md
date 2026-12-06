@@ -1,6 +1,6 @@
 # Group pages and goal subpages
 
-**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Widths and steps, Where to buy table. Old → new in `CHANGELOG.md`, 4 Dec 2026.
+The look: [localhost-parts.md](localhost-parts.md), Widths and steps, Where to buy table. Measured on the live site, 6 Dec 2026, at 390 and 1440 (/fda-approved/, /prescription/, /bioregulators/, /weight-loss/pills/, /weight-loss/new-drugs/). The list layout and the goal subpage are live as described below; the guide layout changed (below).
 
 Index: [`design/pages.md`](../pages.md). Owner queue block 6, step 3a (8 Nov 2026; ODOBRENO DIZAJN - Karlo - 8. 11. 2026 - PR #142; every visible word, title and H1 waits for ODOBRENO SEO). Page types and Google rules: `docs/site-map-rules-2026-11-08.md`, section 1. Breadcrumb and filter look: [nav-parts.md](nav-parts.md).
 
@@ -21,8 +21,7 @@ Substances grouped by approval, route or class. A group page is made only when i
 - **Schema:** ItemList of the substances (as /peptides/) and BreadcrumbList.
 
 ### Guide layout (/fda-approved/, /prescription/, /injections/, /supplements/)
-- The Guide template (learn.md, Guide) with its short answer card, prose H2s phrased as the questions people type and the optional Questions part, at the Guide's 64ch body.
-- After the short answer: **the substances in this group** as the A to Z table above (no filter row when it has 12 rows or fewer). /supplements/ uses the same table part with its own columns: Substance, Status, Shops, Lowest listed price; a substance with no FDA status shows `chip-neutral` "Supplement" (PR #209). It goes live only with 10 or more shops in data.
+- **Live (6 Dec 2026):** the page opens with the /peptides/ list part set to the group (the H1 and the quiz box, the two view pills, search, two selects, a check box, the group's chip and "Clear", one table of the group's substances; peptide.md, /peptides/), then the guide under it: prose H2s phrased as the questions people type, the Questions part, "What to do next" with its buttons, the related guides and the sources. The November short answer card and the separate A to Z table after it are gone from these pages.
 - Breadcrumb Home / <Group> (not under Learn: the group is its own type). Schema: Article and BreadcrumbList (plus FAQPage with Questions).
 - No paid link anywhere on a guide-layout page (guides never carry one, rule 4.5).
 
@@ -39,7 +38,6 @@ A narrower search inside a goal that shares fewer than 3 of the Google top 10 wi
 - **The clinic table:** the goal's table filtered to the topic's medicines, when any plan carries them; else left out.
 - **Is it legal today?:** the goal's accordion cut to the topic's substances.
 - **What to do next:** first "Every <goal> option" to the goal page, then up to five pages of the same goal (rule 4.3).
-- **On the goal page:** a "Narrower questions" line under the options: the goal's indexable subpages as text links between hairlines (the What to do next part), only when one exists.
 - **Not on Home, not in the By goal menu:** a subpage is reached from its goal page, search and the sitemap; the goal stays the one entry.
 - **Schema:** BreadcrumbList; FAQPage only with the Questions part.
 

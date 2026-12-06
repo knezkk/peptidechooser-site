@@ -26,5 +26,5 @@ One file per page type (split 5 Nov 2026). An older note saying "pages.md, <sect
 - [wave1.md](pages/wave1.md): Wave 1 (22 and 23 Nov 2026): the "Legit?" rating chip, the seller first screen and Seller head D (25 Nov 2026)
 - [nov20.md](pages/nov20.md): The 20 Nov 2026 set: the new parts (What is a peptide box, Not a peptide pill, group heading, research-use row, goal filter, Source link, Missing line) and the Home, seller, schema and facts rules of points 1 to 10
 - [group.md](pages/group.md): Group page `/<group>/` (list and guide layouts), Goal subpage `/<goal>/<topic>/`
-- [new-types.md](pages/new-types.md): Brand, Seller offer, Lab, Company FDA letters, Tool (templates; none built yet)
+- [new-types.md](pages/new-types.md): Brand, Seller offer, Lab, Company FDA letters, Tool (templates; only the seller offer is built, 6 Dec 2026)
 - [nav-parts.md](pages/nav-parts.md): Breadcrumb, Filter look, Lab mark, Price history

@@ -1,6 +1,6 @@
 # Navigation and data parts for the new page types
 
-**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Header and mega menu, Filters, Widths and steps (breadcrumb 16px above, 28px below). Old → new in `CHANGELOG.md`, 4 Dec 2026.
+The look: [localhost-parts.md](localhost-parts.md), Header and mega menu, Filters, Widths and steps (breadcrumb 16px above, 28px below). Measured on the live site, 6 Dec 2026, at 390 and 1440. Live filters: the where-to-buy filter column (Home, goal pages, /sellers/; localhost-parts.md, Filters) and the /peptides/ list tools (search, two selects, a check box, view pills) on /peptides/ and the group pages. Deleted here (task X3): the Filter toolbar, layout A (/sellers/, /peptides/, Home's Where to get it), which the live site no longer draws.
 
 Index: [`design/pages.md`](../pages.md). Owner queue block 6, steps 3 and 3A (8 Nov 2026; ODOBRENO DIZAJN - Karlo - 8. 11. 2026 - PR #142). Every page type in `docs/site-map-rules-2026-11-08.md` is built from these parts and the parts already in this book; nothing here adds a colour, a font or a radius.
 
@@ -21,19 +21,8 @@ One look for every list that can be narrowed (/sellers/, /peptides/, /fda-warnin
 - **Chips:** toggles in the year-chip part, each with its count in tabular figures ("No FDA letter 41"); a chip with count 0 stays, disabled, so the row never jumps. **Disabled look:** no fill (the band shows through), a 1.5px `line` border in place of `line-strong`, name and count in `ink-muted`, no hover, default cursor; it carries the `disabled` attribute, so it is skipped by Tab and announced as unavailable.
 - **Count line:** "N of M shown." in `small` `ink-2` right under the row, `aria-live="polite"`; "Clear filters" as a text link beside it once anything differs from the default.
 - **Empty result:** the table area says "Nothing matches these filters." and the "Clear filters" link; never an empty table frame.
-- **State:** only in the URL hash, only values that differ from the default, written with `replaceState`. A filter never makes a new path or query string, the canonical never changes, and no filtered state is in the sitemap (rule 3.7).
+- **State:** only in the URL hash, only values that differ from the default, written with `replaceState`; the canonical never changes and no filtered state is in the sitemap. Live exception: Home's goal and product choice is written into the query (`/?goal=…&product=…`, task X2), as owner rule A-5 (CLAUDE.md, site map 3.7) allows.
 - **Without JavaScript:** the controls are hidden and every row shows.
-- **Phones and wide screens on /sellers/ and /peptides/:** the Filter toolbar below (it replaces the Filter fold, 13 Nov 2026).
-
-## Filter toolbar, layout A (/sellers/, /peptides/, Home's Where to get it; owner pick 13 Nov 2026, w4 mock-up; ODOBRENO DIZAJN - Karlo - 13. 11. 2026 - PR #191)
-
-- **One row** (`cf-bar`, `space-3` apart): the tabs or the "Show" chips, "Filter by name" (label for screen readers only, placeholder "Filter by name", "Clear" inside the field), "Sort" with its label inline, and a `btn-line` "Filters" with the number of filters on in an ink badge (22px, `radius` 11px, 13px 700 white); the count line right-aligned. While open the button shows `aria-expanded="true"` and turns `clinic-tint`, `clinic` border, `clinic-text`.
-- **Panel** (`cf-panel`, opens under the row): `paper-2`, 1px `line` border, `radius-panel`, 16px padding; the selects (Substance, Your state, Minimum checks) in three columns from 641px, one below; each chip group on its own line.
-- **Filters that are on** (`cf-pills`, under the row): one pill each, `clinic-tint`, 1.5px `clinic` border, `radius-chip`, 44px high (layout.md, Touch), 14px 700 `clinic-text`: a select as "<its label>: <value>", a chip by its name, then the word "remove" (400, underlined; no x icon). From two pills, "Clear all" as a text button. Removing moves focus to the next pill, else to "Filters".
-- **Phones (640px and under):** tabs full width; the search full width with "Clear" beside it (44px); Sort and "Filters" side by side; the count line under them; the panel opens in place, one column.
-- **Home, Where to get it** (w4, PR #193): the All / Online clinics / Research-use shops tabs, the name search and "Filters" in the row (no Sort: the table keeps clinics first, then checks); Substance and Minimum checks in the panel; the same pills.
-- **/peptides/:** no name search; the "Show" chips stay in the row, "Sold as" and "Form" go in the panel.
-- **Without JavaScript:** the row's controls and the panel are hidden and every row shows, as before.
 
 ## Filter column and Bottom sheet (/sellers/; (owner prototype design-2026-11-18, queue block 11; waits for ODOBRENO DIZAJN))
 - **Filter column** (from 900px): "Filters" (h2 at 18px) and "Clear all" on one line, then foldable groups (`details`): the group name (600, `ui-size`), a small "new" tag in `clinic` where the owner marked one, the summary on the right in `ink-2` ("Any", "All states" or how many are chosen) and a chevron. Options are rows 36px tall: a 18px checkbox (a radio dot for single-choice groups), the label, the count right-aligned in `ink-2`, tabular. The state grid: codes in 44px buttons, 5 to a row, the chosen one `ink`. Hairlines between groups, no box.
@@ -43,7 +32,7 @@ One look for every list that can be narrowed (/sellers/, /peptides/, /fda-warnin
 
 `appearance: none`; the option rows' chevron (2.5px `ink` stroke) drawn 16px, 12px from the right edge; 40px right padding; 44px minimum height.
 
-## Tooltip (Home option rows; owner video 13 Nov 2026, w4 PR #193)
+## Tooltip (option rows on the goal topic pages; owner video 13 Nov 2026, w4 PR #193)
 
 An `ink` panel with white `small` text, `radius-control`, `shadow-card`, at most 38ch wide, 8px under its trigger (above when there is no room); it floats, so nothing moves. Triggers: a status chip (focusable, `aria-describedby` its label text; hover, focus, tap) and an option name on hover screens (the row's "what it does" line, under the whole row). Esc or a click elsewhere closes it. Tokens only, no library; the script is in the cached `/assets/home.js`.
 
