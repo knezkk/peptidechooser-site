@@ -102,30 +102,7 @@ Public Sans only (unchanged). Measured:
 - **Product pictures.** The product thumbs (`thumb-foam-bottle`, `pen-brand`, `pill-bottle`, `serum-dropper`, `vial-brand`, `vial-compounded`, `vial-research`, `cream-tube`) show the 480px render on `#EAF3FB`, cropped to cover at 62% from the top; the peptide page's big picture fills its 20px-cornered `#EAF3FB` tile (square under 900px, at most 520px).
 - **Controls stay line icons.** Chevrons, search, close, stars, swap, arrows and the RSS mark stay 1.5px line icons in `currentColor`. Only pictures that mean something (a goal, a status, a fact) are 3D.
 
-**Icon map** (`icon-<name>.webp`; one meaning each):
-
-| Icon | Means | Where |
-|---|---|---|
-| `hair`, `skin`, `weight-loss`, `muscle`, `recovery`, `libido`, `longevity`, `growth-hormone`, `sleep`, `energy`, `testosterone`, `menopause` | the goal | goal question tiles (44px, 34px under 600px), mega menu (36px), comparison goal marks (32px) |
-| `peptides-list` | Peptides A to Z | menu |
-| `compare` | compare two substances | menu |
-| `compare-clinics` | compare clinics | menu |
-| `legal` | is it legal | menu, guide topic |
-| `clinics` | online clinics; "Doctor plan" in a table | menu, table badge |
-| `research` | research peptide companies | menu |
-| `fda-letters` | FDA warning letters; the seller's "FDA letters" fact | menu, seller fact tile |
-| `basics`, `buying`, `guides` | guide topics: basics, buying, all guides | menu |
-| `shield-check` | FDA approved; Verified seller | table FDA status, seller badge |
-| `pharmacy` | pharmacy-made (compounded) | table FDA status |
-| `info` | approved for another use | table FDA status |
-| `question` | ask the clinic (not stated) | table |
-| `shield` | no red flags | table "Is the seller legit?", seller badge |
-| `warning` | caution | table "Is the seller legit?", seller badge |
-| `alert` | FDA warning letter | table "Is the seller legit?" |
-| `not-for-people` | lab only (research use, not for people) | seller fact "For people", seller badge |
-| `price-tag`, `care-fee`, `package`, `map-pin`, `building`, `coa` | lowest plan, care fee, what you get (and products), ships to, company, lab report | seller fact tiles |
-| `yes`, `no` | yes and no | about page lists, clinic comparison rows |
-| `leaf` | (made, not used yet) | |
+Icons, their meanings, places and sizes: [icons.md](icons.md), the only place for icons.
 
 Sizes by place: table badge 30px in a 34px circle, seller fact 34px (28px under 640px), seller badge 18px, about list 24px in 26px, comparison yes or no 20px, comparison goal 36px in 40px, menu 36px, goal tile 44px (34px under 600px).
 
