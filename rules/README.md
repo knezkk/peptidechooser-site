@@ -1,7 +1,6 @@
 # Peptide Chooser rules
 
-State: LOCKED, version 1, 6 Dec 2026: `ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266` (typed by the owner in the w3 terminal). A change is a new version with its own phrase, written in the log.
-Version 2 (DRAFT, 6 Dec 2026): the owner's answers to questions 1, 2 and 4 of version 1 (live site over rule 7; A-5 over site-map rule 3.7; S-3 over rule 8). Waits for `ODOBRENO PRAVILA - Karlo - <date>`.
+State: LOCKED, version 2, 6 Dec 2026: `ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266 v2` (typed by the owner in the w3 terminal). Version 1 was locked earlier the same day (`ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266`). A change is a new version with its own phrase, written in the log.
 Written by w3 (queue block X7) in English from the owner's Croatian rule files: `projekt-dokumenti/peptidi/00-PRAVILA/README.md` (v1.2, 6 Dec 2026), `pregled-pravila-nacrt-2026-12-06.md` (v2, with the owner's answers of 6 Dec 2026) and `05-seo/zastita-rangiranja.md` (S-3), plus `docs/site-map-rules-2026-11-08.md` for addresses. Nothing here is a new rule; where the sources disagree or say nothing, it is under [Questions](#questions).
 
 **Vision:** at least EUR 10,000 a month from paid links by 31 Dec 2027 (owner, chat 6 Dec 2026, 15:01). Monthly paid-link income is the main number (owner, answer 1a, 6 Dec 2026).
@@ -182,4 +181,5 @@ Answered on 6 Dec 2026 (version 2): the live site wins over rule 7 (D-1, D-8); A
 |---|---|---|
 | 6 Dec 2026 | Version 1: the owner's rules of 25 Nov to 6 Dec 2026 in English, with the reading table, the vision and three design overviews from the book | draft |
 | 6 Dec 2026 | Version 1 locked; the 8 questions stay open | `ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266` |
-| 6 Dec 2026 | Version 2: answers to questions 1, 2 and 4 (live site over rule 7 in D-1 and D-8; A-5 over site-map 3.7; S-3 over rule 8); 5 questions left | owner decisions in the w3 terminal, 6 Dec 2026; waits for `ODOBRENO PRAVILA - Karlo - <date>` |
+| 6 Dec 2026 | Version 2: answers to questions 1, 2 and 4 (live site over rule 7 in D-1 and D-8; A-5 over site-map 3.7; S-3 over rule 8); 5 questions left | owner decisions in the w3 terminal, 6 Dec 2026 |
+| 6 Dec 2026 | Version 2 locked; questions 1 to 5 stay open | `ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266 v2` |
