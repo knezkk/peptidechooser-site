@@ -7,8 +7,9 @@ New page types from the site map (`docs/site-map-rules-2026-11-08.md`, owner 8 N
 One file per page type (split 5 Nov 2026). An older note saying "pages.md, <section>" means that section in one of these:
 
 - **The live site is the reference (owner, 4 and 6 Dec 2026).** These two files describe what the live site shows (the approved localhost); where a page file below says otherwise, they win (CHANGELOG, 4 and 6 Dec 2026):
-  - [localhost-look.md](pages/localhost-look.md): Colour, Surfaces, the 3D buttons and tiles, The live exceptions (yellow, orange, red, upper case, the arrow, left strips), Type, Pictures and icons (the 3D clay set, files, icon map, fades, cache version), the Logo, Shots, Rule 7
+  - [localhost-look.md](pages/localhost-look.md): Colour, Surfaces, the 3D buttons and tiles, The live exceptions (yellow, orange, red, upper case, the arrow, left strips), Type, Pictures and icons (the 3D clay set, files, fades, cache version; the icons themselves in icons.md), the Logo, Shots, Rule 7
   - [localhost-parts.md](pages/localhost-parts.md): Widths and steps, Header and mega menu, Home, Goal question, Quiz answers, Where to buy table, Visit buttons, Filters, Seller page, About, Compare, Peptide pages, Learn, FDA letters, Footer, Open items
+  - [icons.md](pages/icons.md): every 3D icon, its one meaning, where it is drawn and its size, the rules and how a new icon is made (X5, 6 Dec 2026); sheet `shots/icons-sheet.png`
 
 - [every-page.md](pages/every-page.md): Every page (header, footer, cookie notice, header search, jump row), Page anatomy, Schema.org, Rules that apply to every page, 404
 - [home.md](pages/home.md): Home `/` as live, the goal list, what is gone from Home
