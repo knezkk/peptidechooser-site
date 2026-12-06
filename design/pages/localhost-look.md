@@ -20,7 +20,37 @@ Index: [`design/pages.md`](../pages.md). Owner, 4 Dec 2026: the book matches the
 | Dark band | `#0F1D2B` → `#12324A` (90deg) | "Same products from other clinics" |
 | Footer | `#0B1622` | under the footer picture |
 
-**No orange, red or yellow in the interface (owner rule; decisions of 4 Dec 2026, B1 Q2).** Warnings are `ink` text, or `clinic` where the thing is ours, on `neutral-tint` or white, and the 3D `warning`, `alert` or `no` icon carries the meaning. Was on localhost on 4 Dec 2026 and is removed in the layer by w1 (R1b): `mark` yellow on the footer's "Get the alerts", the "Premium" tag, the footer mark's right circle, the "Not medical advice" mark and the text marker; "Waiting" chips (`#8A3E05`), the peptide warning box (`#6B4307` on `#F1D7A6`), the guide topic dots and labels (`#B45309`, `#C2410C`, `#BE185D`, `#BE123C`), a guide's weight marker (`#C27C1A`), the FDA letter tags and marks (`#A8291E`, `#C0392B`, `#D98A1C`, `#7A4A06`, `#8A1C14`), "No" in the clinic comparison (`#C2410C`), the brown monogram tile (`tile-4`), and the comparison's `#2563EB` and violet `#7C3AED` columns. Each outcome: localhost-parts.md, The open items. The only yellow left is the small mark inside the 3D `warning` and `alert` icons. The goal colour family (`goal-*` tokens) is not drawn: the goal pictures are the 3D icons.
+**Yellow, orange and red only where the live site has them (owner, 6 Dec 2026, 20:11; rules D-1 and D-8).** The book follows the live site; the site does not change. The places are listed one by one under The live exceptions below; nowhere new. Elsewhere a warning is `ink` text on white or `neutral-tint` and its 3D `warning`, `alert` or `no` icon carries the meaning. The goal colour family (`goal-*` tokens): the `-tint` is drawn behind the goal photo on a goal topic page (/weight-loss/pills/, measured 6 Dec 2026); the goal drawings themselves are not drawn (goals are 3D icons).
+
+## The live exceptions (measured on peptidechooser.com, 6 Dec 2026)
+
+Measured in the browser (computed styles) at 1440px, with Home, the where-to-buy table and the seller page also at 390px. CLAUDE.md rule 7 names these places; the rule text ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #267 X3 rules. A place not in this list gets no yellow, orange or red, no upper case, no arrow in a button and no left strip.
+
+| What | Where (page type) | Live value |
+|---|---|---|
+| "Premium" tag | where-to-buy table, top picks (Home, goal pages) | `ink` fill, text and border `mark` `#FFE066`, 11.5px |
+| "Get the alerts" | footer card (every page with the full footer; guides have a shorter footer without it) | `mark` `#FFE066` fill, `ink` text, 8px corners |
+| "Not medical advice" mark | footer box | the info mark `#FFE066` |
+| Footer mark | `logo-dark.svg` | right circle `#FFE066` |
+| Footer link hover, email field focus | footer | `mark` (from the live CSS; the hover and focus states were not seen) |
+| "On prescription" key | decision card on a goal topic page (`decide-k`, /weight-loss/pills/) | `mark` fill |
+| "Show lab research shops" | table filter (Home, goal pages, /sellers/) | box `#FDF1F1`, 1.5px `#E9B4B4`, 10px corners; label `#9B1C1C` 700; note `#7A3A3A`; switch track `#D9B3B3` |
+| Table status badges | where-to-buy table (`pbadge`) | label colour by status: FDA approved `#0B6B4F`, no red flags `#1F4FA8`, pharmacy-made `#8A4B0F`, FDA warning letter `#9B1C1C`, ask the clinic `#4A5668`; the 3D icon is the picture |
+| `chip-warn` | "Compounded" (seller, peptide pages), "Pharmacy-made" (/peptides/, peptide page), "FDA letter <date>" and "Not FDA approved; pharmacy-made" (goal topic pages) | `warn-text` `#8A3E05` on `warn-tint` `#FDF0E1` |
+| "Watch out for" box | seller page, plans card | `#FFF7F0` fill, no border, 12px corners; its list dots `#D97706`, 16px round |
+| Warning box | peptide page (`pp-warn`, research-use peptides) | text `#6B4307`, border `#F1D7A6` |
+| Seller badges | /compare/ pairs, /compare/clinics/ (`sp-badge`) | "FDA warning letter" `#B42323` on `#FDECEC`; "Caution" `#A35200` on `#FFF3E0` |
+| FDA letter tags | FDA letters page (`fw-tag`) | "Unapproved drugs" `#8A1C14` on `#FDECEB`; "False claims" `#7A4A06` on `#FDF1E0` |
+| Letters chart | FDA letters page | bars `#C0392B` (one `#D98A1C`), the peak line "<N> letters" `#A8291E`, the feed (RSS) icon `#C2620A` |
+| About counts | About page (`ab-n`) | shops `#1D4ED8`, clinics `#15803D`, FDA letters `#B91C1C`, substances `#6D28D9` |
+| Monogram tiles | seller tiles (Home table, /sellers/, goal topic pages) | `tile-4` `#6B3A2E`, `tile-6` `#B54A6B`, `tile-10` `#8C4A1F` with the other seven |
+| Guide topic colours | /learn/ (dot, label, a 3px strip on each card's left edge, the "Compare ... →" link) and a guide (topic chip, "Quick answer" head, a 4px strip on the card's left edge) | basics `#1D4ED8`, legal `#B45309`, weight `#15803D`, hair `#C2410C`, skin `#BE185D`, muscle `#6D28D9`, longevity `#0F766E`, libido `#BE123C`, buying `#334155` |
+| Goal colours | /compare/clinics/ (group heading, count, "All ... options →", the round "vs" chip, a 4px strip on each pair card's left edge) | `#15803D`, `#C2410C`, `#1D4ED8`, `#BE185D`, `#6D28D9`, `#0F766E` |
+| Comparison columns | /compare/ pairs (clinics and substances) | A head `#2563EB` on `#F2F6FF`, B head `#7C3AED` on `#F6F2FF` |
+| FAQ eyebrow | goal page | "FAQ" 12px 700, upper case, letter-spaced 0.96px, `#11633A` |
+| Upper case | seller "Plans from" (13px 700, 0.65px, `ink-2`); goal page FAQ group labels (12.5px 700, 0.75px, `#64748B`); mega menu group headings from 1180px (`pv-bh`, 11.5px 700, 0.92px, `#6B7480`; sentence case in the phone menu under 1180px); comparison group labels, "Difference" and "vs"; peptide page price table heading (`pb-h`, 13px 700) and FAQ group heads (`pp-fgh`); guide "Quick answer" and "On this page"; the month on an FDA letter's date (11px); About "About us" menu head | `text-transform: uppercase` |
+| Arrow in a button | mega menu side box | "Find your peptide" with " →" drawn after it (white); the header's "Find your peptide" has none |
+| Left strip on a phone row | where-to-buy table under 640px, product group row | 4px `#475569` (`ink-2`) on the left edge |
 
 ## Surfaces
 
@@ -57,7 +87,7 @@ Public Sans only (unchanged). Measured:
 |---|---|
 | Page H1 (`main h1`) | 44px / 1.12 / 800 from 900px; 32px under 900px. The same 44px at 1440, 1920 and 2560 (no wide-screen growth) |
 | Question title ("What do you want help with?") | 26px / 1.2 / 700; 22px under 900px |
-| Section H2 | 32px on Home, 26 to 28px on other pages (measured; one scale is still to set) |
+| Section H2 | measured at 1440, 6 Dec 2026, per page type: Home 32px; goal page 28px; seller page 26px; peptide page 28px (26px on its first table); compare pair 26px (24px); guide 25px. One size comes with task X4 (rule D-17); until then each page type keeps its measured size |
 | Goal tile label | 16px / 1.5 / 600 |
 | Menu item | 15px / 1.3 / 600, its line under it 15px 400 `ink-2` |
 | Visit button | 14px / 1.2 / 800; long names wrap onto two lines, never cut |
@@ -102,17 +132,13 @@ Sizes by place: table badge 30px in a 34px circle, seller fact 34px (28px under 
 ## The logo
 
 - **Header:** the 3D mark `gen/logo-mark.webp?v=g5` (two clay spheres, navy `#0F1D2B` and blue `#2560B8`, joined by a double bond), 51 by 20px beside the wordmark (46 by 18 on phones), class `brand-3d`.
-- **Footer and favicons:** the flat mark (parts.md, The mark): `logo-dark.svg` in the footer with its right circle `clinic` (was `mark` yellow; owner, 4 Dec 2026, B1 Q2), favicons 16 and 32px and the 180px apple touch icon from the flat mark.
+- **Footer and favicons:** the flat mark (parts.md, The mark): `logo-dark.svg` in the footer with its right circle `mark` yellow `#FFE066` (as live, 6 Dec 2026), favicons 16 and 32px and the 180px apple touch icon from the flat mark.
 - The wordmark is unchanged: "Peptide Chooser", Public Sans 800, 20px (17px on phones).
 
 ## Shots
 
 `design/shots/dec04/<part>-390.png` and `-1440.png`, taken on localhost on 4 Dec 2026 with the preview bar hidden; `home-top-820.png`, `-1100.png`, `-1360.png` for the in-between widths.
 
-## Rule 7 (approved: ODOBRENO PRAVILA - Karlo - 4. 12. 2026 - rule 7)
+## Rule 7
 
-Owner, 4 Dec 2026 (B1 Q1 a): rule 7 in CLAUDE.md and in this book follows the localhost look. Proposed text for CLAUDE.md, "Rules that never bend", item 7; the owner approved it in the terminal on 4 Dec 2026, and it is CLAUDE.md's item 7 from PR #253:
-
-> 7. **Not an AI look.** The look is the localhost look of 4 Dec 2026 (`design/pages/localhost-look.md`): raised white cards, the 3D buttons and tiles (a short gradient, a light top edge, a drop shadow), the pale blue page with the generated peptide-chain pictures fading into it, and 3D clay pictures and icons made by `generiraj_slike.py`. Gradients and shadows only as that file lists them; no gradient washes behind text. Kept: no emoji, no stock photos, no icons or arrows in action buttons (a choice tile carries its 3D icon), no left-border cards, no uppercase labels (sentence case), no yellow, orange or red in the interface. Medical cues allowed: the ℞ price pad, the "Checked <date>" stamp, lab-label chips. Never a fake prescription, lab report or letter.
-
-This book follows it (README, Principles and What not to do).
+Approved on 4 Dec 2026 (ODOBRENO PRAVILA - Karlo - 4. 12. 2026 - rule 7) and moved into CLAUDE.md, item 7, by PR #253. On 6 Dec 2026 (20:11) the owner decided that the rules follow the live site: task X3 rewrites the kept list ("no icons or arrows in action buttons, no left-border cards, no uppercase labels, no yellow, orange or red in the interface") into the places the live site has them, one by one (The live exceptions, above). The new wording is CLAUDE.md, item 7, and ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #267 X3 rules. This book follows it (README, Principles and What not to do).

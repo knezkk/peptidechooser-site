@@ -1,6 +1,8 @@
 # Peptide Chooser (peptidechooser.com)
 
-Static comparison site for the US peptide market: peptides next to FDA-approved alternatives, by goal (hair first). We compare; we never sell. Owner: Karlo (writes Croatian, does not read code). Talk to him in plain words, short, with a recommendation. Code, commits and docs in English.
+Read `rules/README.md` first.
+
+Static comparison site for the US peptide market: peptides next to FDA-approved alternatives, by goal (hair first). Owner: Karlo (writes Croatian, does not read code). Talk to him in plain words, short, with a recommendation. Code, commits and docs in English.
 
 ## How it is built
 
@@ -14,16 +16,27 @@ python3 tools/og.py && python3 build.py                                     # af
 python3 -m http.server 8765 -d dist                                         # look at it locally (w1 8765, w2 8766, w3 8767, w4 8768)
 ```
 
-## Rules that never bend (from the rulebook, "Peptide Chooser: pravila i faze", chapter 11)
+## Rules that never bend (from `rules/README.md` and the design book; the changes of 6 Dec 2026, task X3, wait for ODOBRENO PRAVILA)
 
-1. **The design book is the only source of design.** Nothing is drawn that is not in `design/`. A new part, colour, size or page type is written into the book first (and the owner approves it), then built. Every design change lands in the book in the same commit; the owner mirrors the book (`README.md`, `CHANGELOG.md`, `layout.md`, `tokens.json`, `bundle.css`, `pages.md` and every file in `pages/`) to the live design artefact.
+1. **The rules live in `rules/README.md`; the design book is the only source of design.** The owner's rules (P, B, D, S, A, L, W) are in `rules/README.md`; the old rulebook "pravila i faze" no longer applies. Nothing is drawn that is not in `design/`. A new part, colour, size or page type is written into the book first (and the owner approves it), then built. Every design change lands in the book in the same commit; the owner mirrors the book (`README.md`, `CHANGELOG.md`, `layout.md`, `tokens.json`, `bundle.css`, `pages.md` and every file in `pages/`) to the live design artefact.
 2. **Approval tiers.** Tier 1 (text people read, titles, H1, descriptions, URLs, anything that can move rankings): never published without the owner's exact phrase `ODOBRENO SEO - Karlo - <date>`. Design changes (look, layout, components): `ODOBRENO DIZAJN - Karlo - <date>`. Rules and phases: `ODOBRENO PRAVILA - Karlo - <date>`. Silence is not approval. The deploy stops when the words of a page's title, description or H1 differ from the live page, unless the owner's phrase covers exactly that text; only other digits, dates, prices or counts, a new seller, compare or substance page that follows its live template, and a page gone with a redirect pass and are listed in the run log (`tools/tier1_guard.py`). Commit locally, push only after the phrase (or on a side branch, never `main`).
-3. **Proof by picture.** Before and after screenshots at 390, 1440 and 2560 px for any visible change, sent to the owner. A `/go` task takes the shots its size sets (`.claude/skills/go/SKILL.md`, owner decision 5 Nov 2026).
+3. **Proof by picture** (owner rule P-4). Before and after screenshots at 390 and 1440 px for any visible change (and 2560 px when the change touches width), plus a short silent screen recording when something is clicked, filtered, opened or animated, sent to the owner. A `/go` task takes the shots its size sets (`.claude/skills/go/SKILL.md`, owner decision 5 Nov 2026).
 4. **Numbers from data, never typed.** Prices, counts, dates and FDA status come from `data/site.json` (and later the database) with their check date and source. No placeholders in public, no "coming soon".
-5. **Words.** Vocabulary: "Paid link" (never "affiliate link"), "online clinic", "research-use peptide", "FDA approved", "Not approved". Banned: cure, guaranteed, miracle, breakthrough, #1, revolutionary, clinically proven, risk-free, unlock, delve, crucial, leverage, comprehensive, ensure, utilize, in order to, em dashes. `tools/check.py` enforces it.
+5. **Words.** Vocabulary: "Paid link" (never "affiliate link"), "online clinic", "research-use peptide", "FDA approved", "Not approved". Banned: cure, guaranteed, miracle, breakthrough, #1, revolutionary, clinically proven, risk-free, unlock, delve, crucial, leverage, comprehensive, ensure, utilize, in order to, em dashes. `tools/check.py` enforces it. Also banned in new text (owner rule B-5, 20 Nov 2026): "we compare, we don't sell" and every variant ("never sells", "sells nothing", "compare and never sell"); `tools/check.py` (never_sell) fails it on built pages and in llms.txt.
 6. **One pair of actions per page**: `btn-ink` for our action, `btn-action` (green) only for a paid outbound link through `/out/<name>/` with `rel="sponsored"` and "Paid link" under it. Research-use sellers get no link.
-7. **Not an AI look** (owner, ODOBRENO PRAVILA - Karlo - 4. 12. 2026 - rule 7). The look is the localhost look of 4 Dec 2026 (`design/pages/localhost-look.md`): raised white cards, the 3D buttons and tiles (a short gradient, a light top edge, a drop shadow), the pale blue page with the generated peptide-chain pictures fading into it, and 3D clay pictures and icons made by `generiraj_slike.py`. Gradients and shadows only as that file lists them; no gradient washes behind text. Kept: no emoji, no stock photos, no icons or arrows in action buttons (a choice tile carries its 3D icon), no left-border cards, no uppercase labels (sentence case), no yellow, orange or red in the interface. Medical cues allowed: the ℞ price pad, the "Checked <date>" stamp, lab-label chips. Never a fake prescription, lab report or letter.
-8. **Protect pages that rank.** A page with impressions in Search Console keeps its URL, title and H1; only additions.
+7. **Not an AI look** (owner, ODOBRENO PRAVILA - Karlo - 4. 12. 2026 - rule 7). The look is the localhost look of 4 Dec 2026 (`design/pages/localhost-look.md`): raised white cards, the 3D buttons and tiles (a short gradient, a light top edge, a drop shadow), the pale blue page with the generated peptide-chain pictures fading into it, and 3D clay pictures and icons made by `generiraj_slike.py`. Gradients and shadows only as that file lists them; no gradient washes behind text. No emoji, no stock photos. The rest follows the live site as it is (owner, 6 Dec 2026, 20:11; rules D-1 and D-8; this paragraph ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #267 X3 rules): yellow, orange and red, upper case, an arrow in an action button and a coloured strip on a card's left edge appear only in the places the live site has them today, and nowhere new. The places, one by one (values in `design/pages/localhost-look.md`, The live exceptions):
+   - **Yellow** (`mark`): the "Premium" tag text in the where-to-buy table; the footer's "Get the alerts" button, its "Not medical advice" mark and the footer mark's right circle; the "On prescription" key on a goal topic page's decision card.
+   - **Red**: the "Show lab research shops" switch in the table filter; the "FDA warning letter" table badge and seller badge; the "Unapproved drugs" tag, the bar chart and its peak line on the FDA letters page; the FDA letters count on the About page.
+   - **Orange and brown**: the "Pharmacy-made" table badge; the "Compounded", "Pharmacy-made" and FDA letter chips (`chip-warn`); the "Watch out for" box on a seller page; the warning box on a peptide page; the "Caution" seller badge; the "False claims" tag and the feed icon on the FDA letters page; the brown and rose monogram tiles (`tile-4`, `tile-6`, `tile-10`); the guide topic colours (legal, hair, skin, libido) on /learn/ and the guides and the goal colours on /compare/clinics/.
+   - **Upper case**: "Plans from" on a seller page; "FAQ" and the FAQ group labels on a goal page; the mega menu group headings from 1180px (the phone menu keeps them in sentence case); the comparison group labels, "Difference" and "vs"; on a peptide page the price table heading and the FAQ group heads; "Quick answer" and "On this page" in a guide; the month on an FDA letter's date; "About us" over the About page menu.
+   - **Other colours** outside `ink`, `clinic` and the paid green (owner answer, 6 Dec 2026): only where live: the blue and violet comparison columns, the guide topic and goal colours, the About counts and the green "FAQ" label on a goal page.
+   - **"→" at the end of a link**: only on the links that carry one on the live site (owner answer, 6 Dec 2026).
+   - **Arrow in an action button**: "Find your peptide →" in the mega menu's side box only (the header button has none).
+   - **Left strip**: the guide cards on /learn/, a guide's "Quick answer" card and the pair cards on /compare/clinics/ (topic or goal colour), and the product group row of the table on phones (`ink-2`).
+   Medical cues allowed: the ℞ price pad, the "Checked <date>" stamp, lab-label chips. Never a fake prescription, lab report or letter.
+8. **Protect pages that rank** (owner rule S-3). A page is protected when it has 10 or more clicks in 90 days, or a top-10 position for a search with 100 or more impressions; the home page and the goal pages come under it with the same thresholds as every page (owner answer, 6 Dec 2026). On a protected page the URL, title, description, H1, the headings and their order, the intro, internal links, structured data and template change only with both owner phrases: `ODOBRENO SEO - Karlo - <date>` and, the next day at the earliest, `POTVRĐUJEM ZAŠTIĆENU - Karlo - <date>`. The list of protected pages is `rules/protected-pages.csv` (the assistant fills it from Search Console).
+9. **Score before sending** (owner rule P-5). Before sending the owner anything, rate the work 1 to 100 against the task and the rules, fix it until it is at least 95 with no serious problem, and write in the report: the score, the proof (what was actually checked: file, live page, data, picture) and the reason it is not 100. What was not checked is written as not checked. A score without proof does not count.
+10. **Going live = the approved localhost, 1:1** (owner rule P-6). What the owner approved on localhost goes live exactly the same, design and words; only data (prices, dates, counts, ratings, plans, sellers and products added or gone in the database) may differ. The checks are fitted to the approved picture, and each such check change goes to the owner for approval (Things not to do).
 
 ## Site map rules (8 Nov 2026)
 
@@ -48,7 +61,7 @@ Before question 1: does a live page already target this search? Two searches are
 4. No year, date or amount, no word that goes stale ("best", "cheapest", "latest"). One allowed fixed word: "new" in /weight-loss/new-drugs/.
 5. No address deeper than three levels below home.
 6. A goal or group never takes a list or trust page name: peptides, sellers, compare, learn, labs, tools, fda-warning-letters, search, out, about, how-we-rate, sources, contact, corrections, disclosure, privacy, or any folder name the site's code publishes.
-7. Filters on list pages never create an indexable address.
+7. A filter may change the address (owner rule A-5, 6 Dec 2026; replaces "filters never create an indexable address"). Only a combination with a measured search goes to Google, as a /{goal}/{topic}/ page that passes its Google rule; every other filtered address is `noindex` with a canonical to its page.
 8. A new page type needs a template in the design book first (ODOBRENO DIZAJN).
 
 
@@ -68,7 +81,7 @@ It uses the owner's `defaultMode` from `~/.claude/settings.json` (or `GO_PERMISS
 - **w1** (`peptidechooser-site`): the design book (`design/`), `assets/site.css`, `design/bundle.css`, tokens, every new part; the only agent that merges to `main`.
 - **w2** (`-w2`): data on the site: `build.py` data paths, `tools/pull_data.py`, `tools/check.py`, `/out/`, `data/`.
 - **w3** (`-w3`): words and pages: Tier 1 text, new goal pages, `/learn/`, SEO, schema.
-- **w4** (`-w4`): larger visual pieces (the body figure, illustrations, drawings), built from parts the book already has.
+- **w4** (`-w4`): larger visual pieces (the 3D clay pictures and icons, illustrations, drawings), built from parts the book already has.
 - An agent that needs a new part, colour, size or layout rule writes the request into `.handoff/to-w1.md` in its own worktree and continues with existing parts; it never adds to `design/` itself. w1 adds the part in its own PR first.
 - The data repo stays as it is.
 
@@ -84,6 +97,6 @@ Skills advise; the book decides. A skill's suggestion that contradicts `design/R
 
 - Do not add a framework, a bundler or a CSS library. Do not add dependencies without asking.
 - Do not change `data/site.json` facts without a source URL and a date next to them.
-- Do not lower a check to make it pass; fix the page.
+- A check follows the approved picture, not the page the check (owner rule P-6, answer of 6 Dec 2026; rule 10): when an approved localhost page fails a check, the check is changed to fit it, and each such check change needs the owner's approval (`ODOBRENO PRAVILA - Karlo - <date>`) before it lands. A page that is not approved is fixed, never the check.
 - Do not touch `/privacy/`, `/disclosure/` or any Tier 1 text without the SEO phrase.
 - Do not push to `main` without the owner's phrase; use `design/<topic>` or `feat/<topic>` branches.

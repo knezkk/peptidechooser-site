@@ -1,6 +1,6 @@
 # Trust pages
 
-**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), About: we do, we do not. Old → new in `CHANGELOG.md`, 4 Dec 2026.
+The look: [localhost-parts.md](localhost-parts.md), About: we do, we do not. Measured on the live site, 6 Dec 2026, at 390 and 1440 (/about/, /how-we-rate/, /disclosure/, /sources/, /contact/): each trust page is a left menu (its head "ABOUT US" upper case, from 900px; not drawn at 390) beside the prose, which opens with its header; About adds the "We do / We do not" pair and the coloured counts under "What we track" (localhost-look.md, The live exceptions). Nothing below is gone.
 
 About, How we rate, Disclosure, Privacy, Contact, Corrections, Sources, and the paid link redirect page. Index: [`design/pages.md`](../pages.md).
 

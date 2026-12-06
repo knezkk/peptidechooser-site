@@ -1,6 +1,6 @@
 # The 20 Nov 2026 set
 
-**Localhost (4 Dec 2026) wins** over this file where they differ: [localhost-parts.md](localhost-parts.md), Home, Filters (the goal is chosen in the filter column and the goal question; no yellow `mark` chip). Old → new in `CHANGELOG.md`, 4 Dec 2026.
+Live Home and its filters: [localhost-parts.md](localhost-parts.md), Home, Filters (the goal is chosen in the filter column and the goal question). Part d below (the goal filter chip) is not on the live site.
 
 The owner's ten points of 20 Nov 2026 (queue block 18; ODOBRENO DIZAJN + ODOBRENO PRAVILA - Karlo - 20.11.2026, with ODOBRENO SEO for points 4 to 10; the list and its conditions: `odobrenja-2026-11-20.md`). Each page file points here. Index: [`design/pages.md`](../pages.md).
 
@@ -19,16 +19,7 @@ The approvals and their conditions are the owner's list of 20 Nov 2026 (`odobren
 
 ## Home
 
-**20 Nov 2026 set** (owner, queue block 18; ODOBRENO DIZAJN + PRAVILA - Karlo - 20.11.2026, with ODOBRENO SEO for points 4 to 10; it goes before every entry below where they differ). Title and H1 unchanged ("Best peptides in 2026, compared by goal"); text, heading levels and links stay or grow.
-- **What is a peptide?** (point 1): the box under the H1 ([nov20.md](nov20.md), Parts, a), full content width at 1440, 1920 and 390; it replaces the 13 Nov band after the hero. Words: w3 block 35.
-- **Goal prices** (point 2): every goal in the goal list and the menu shows its lowest legal price, "from $X/mo", from data (never typed), visible at 390 (a second line under the goal's name on phones). On the chosen goal row (`ink`) the price is `ink-on-dark` (10.6:1), never `ink-2` (queue block 21). Menopause leaves the goal list and the menu; /menopause/ stays live and in the sitemap and is linked from /sellers/winona/ and /sellers/coreage-rx/.
-- **Two groups** (point 3): the option list in two groups, "Peptides" first, then "Proven alternative (not a peptide)"; every option that is not a peptide carries the "Not a peptide" pill (part b). "Best approved" leaves the pages (and every "best" outside title and H1). Paid clinic links stay in both groups. Order inside a group: [windows.md](windows.md), Order.
-- **Research-use row** (point 4): part c.
-- **Where to get it** (point 6): the heading "Where to get it", the list filtered by the chosen goal at load with the goal filter (part d); all 181 sellers stay in the HTML; clinics with a paid link first. The figure and the goal list drive it (w4).
-- **Compare by goal cards removed** (point 8): the card row leaves Home; the body figure and "By approval" stay; every goal page keeps at least one plain text link from Home (not only the figure's map). On 21 Nov 2026 (PR #243) the rest of the block left too: no "Compare by goal" heading or line of goal links; By approval is its own section (home.md); the goal list and the "By goal" menu carry the plain links.
-- **Schema** (point 9): Home carries the goals as an ItemList (below, Schema and facts).
-
-Home is the hub for every goal: built from the 26 Oct 2026 mockup, rebuilt on 3 Nov 2026 from the owner's "Home v2" sketch (design canvas "Peptide Chooser: gotov Master 1", boards "Početna v2" desktop and phone). Its title and layout are set once and never change when a category is added; a new category only adds a card, a panel and rows. Every section under the hero ends with its one action (`.sec-act`); `tools/check.py` allows at most one `btn-ink` and one `btn-line` per section outside its tables (the letters section's pair). The page stays under 64 KB (the price windows load on demand, w1's UX audit; 60 KB until 13 Nov 2026, raised by the owner: ODOBRENO PRAVILA - Karlo - 13. 11. 2026 - Home 64 KB). "We do not link to them" and its variants are said once on Home, in the label legend (`tools/check.py`).
+The Home points of 20 Nov 2026 (1 "What is a peptide?" under the H1, 2 goal prices in the goal list, 3 the two option groups on Home, 6 "Where to get it" with the goal filter, 8 the "Compare by goal" cards) described the old Home flow, which is not on the live Home (6 Dec 2026; home.md, Gone from Home); their Home descriptions are deleted here (task X3). Point 9 stays: Home carries the goals as an ItemList (below, Schema and facts; live, 11 items). Parts b, b2 and c stay with the option rows of the goal topic pages.
 
 ## Seller pages
 

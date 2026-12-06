@@ -43,7 +43,7 @@ Before question 1: does a live page already target this search? Two searches are
 4. No year, date or amount, no word that goes stale ("best", "cheapest", "latest"). One allowed fixed word: "new" in /weight-loss/new-drugs/.
 5. No address deeper than three levels below home.
 6. A goal or group never takes a list or trust page name: peptides, sellers, compare, learn, labs, tools, fda-warning-letters, search, out, about, how-we-rate, sources, contact, corrections, disclosure, privacy, or any folder name the site's code publishes.
-7. Filters on list pages never create an indexable address.
+7. A filter may change the address. Only a combination with a measured search goes to Google, as a /{goal}/{topic}/ page that passes its Google rule; every other filtered address is `noindex` with a canonical to its page (owner rule A-5, 6 Dec 2026; see the note at the end).
 8. A new page type needs a template in the design book first (ODOBRENO DIZAJN).
 
 ## 4. Links
@@ -81,7 +81,7 @@ In each pair both pages link to each other, and the other page links with the ma
 - Candidate, not approved: /energy/ (about 7,300 searches/month, no page today), pending a Google top-10 check.
 
 ## 7. What the site never builds
-- Pages combining goal, route and approval automatically.
+- Indexed pages combining goal, route and approval automatically. A filtered address that combines them is `noindex` with a canonical to its page (rule 3.7); a combination with a measured search becomes a /{goal}/{topic}/ page only when it passes its Google rule.
 - "Near me" pages; dosing calculators.
 - A tanning goal; "before and after" pages; anticancer pages.
 - /research-use-only/, /prescription/bpc-157/, /learn/hhs-peptide-policy/.
@@ -132,3 +132,7 @@ Order: hosting move (task 4A) -> owner checks Search Console impressions for the
 | /learn/fda-warning-letters-peptides-2026/ | /learn/fda-warning-letters-peptides/ |
 
 Check before the move: good-life-meds vs goodlife-health, american-peptides vs american-peptide-research, ezpeps vs ez-peptides, nation-peptides vs nationwide-peptides must be different sellers (else rule 5.4 applies now).
+
+## Note, 6 Dec 2026 (task X3)
+
+Rule 3.7 and the matching line in section 7 follow the owner's rule A-5 (owner answer 6a, 6 Dec 2026, in the owner's rules review; `rules/README.md`): a filter may change the address; only a combination with a measured search goes to Google, every other filtered address is `noindex` with a canonical to its page. Old 3.7: "Filters on list pages never create an indexable address." Old section 7 line: "Pages combining goal, route and approval automatically." The change ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #267 X3 rules; `tools/check.py` is unchanged.
