@@ -791,3 +791,4 @@ ODOBRENO SEO - Karlo - 6. 12. 2026 - 2 compare pages: cjc-1295-vs-ipamorelin, cj
 /compare/cjc-1295-vs-sermorelin/ 44a951f290b1
 ODOBRENO SEO - Karlo - 6. 12. 2026 - new page /compare/alan-meds-vs-superpower/ (owner in w1's terminal; PR #262)
 /compare/alan-meds-vs-superpower/ 045f6e425408
+ODOBRENO SEO - Karlo - 6. 12. 2026 - /sellers/superpower/ (301 from /sellers/superpower-superpower-health-inc/) (owner in w1's terminal, Q11 A; data/seller-moves.json)

@@ -1,0 +1,7 @@
+{
+  "_note": "Seller page slugs the site moves itself, merged into site.seller_redirects by tools/pull_data.py. Each move needs ODOBRENO SEO; the old address 301s to the new one.",
+  "moves": [
+    {"old_slug": "superpower-superpower-health-inc", "new_slug": "superpower",
+     "approved": "ODOBRENO SEO - Karlo - 6. 12. 2026 - /sellers/superpower/ (301 from /sellers/superpower-superpower-health-inc/)"}
+  ]
+}
