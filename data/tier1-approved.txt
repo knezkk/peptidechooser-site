@@ -786,3 +786,6 @@ ODOBRENO SEO - Karlo - 6. 12. 2026 - 9 pages: care included (7 clinics), Gala He
 /sellers/gala-health/ bbf005dfce69
 /sellers/skinnyrx/ 68191b3e4e47
 /sellers/zappy-health/ 0b02d725af18
+ODOBRENO SEO - Karlo - 6. 12. 2026 - 2 compare pages: cjc-1295-vs-ipamorelin, cjc-1295-vs-sermorelin (owner in w1's terminal; PR #260)
+/compare/cjc-1295-vs-ipamorelin/ d38b8f1da6fb
+/compare/cjc-1295-vs-sermorelin/ 44a951f290b1
