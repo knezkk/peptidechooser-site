@@ -245,10 +245,7 @@ def check_words(P):
     for name, p in P.items():
         page = (DIST / name).read_text(encoding="utf-8")
         text = legit_allowed(name, " ".join(p.parts), [t for tag, t in p.h if tag == "h2"], p.title, rating_labels(page), page)
-        # CH18 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved Trustpilot and side-effects rows say "Coming soon"
-        for ok in ("Trustpilot score and number of reviews. Coming soon.", "From each FDA label, with the source. Coming soon.",
-                   "Trustpilot rating: coming soon", "Coming soon"):
-            text = text.replace(ok, " ") if ok != "Coming soon" or name.startswith("compare/") else text
+        # CH18 removed (CH49, owner 6 Dec 2026): the "Coming soon" rows are gone, so the banned-word rule applies again
         # CH20: "legit" in the approved labels and questions (Home's filter, the tables' column, a seller's FAQ, the letters FAQ)
         text = re.sub(r"Minimum legit score|Is the seller legit\?|Legit score|How do I know if a peptide company is legit\?|Is [^?]{1,60}? legit\?", " ", text)
         for pat in BANNED_WORDS:

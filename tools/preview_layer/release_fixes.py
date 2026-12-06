@@ -231,12 +231,21 @@ def main():
     for page, (f, new, old) in pages.items():
         if new != old:
             open(f, "w", encoding="utf-8").write(new)
+    def seller_pair(page, html):
+        """T4: a comparison of two sellers, by its slug or, as check.py's check-t4 reads it, by two /sellers/ links in the table head
+        (a seller whose page slug differs from the name in the comparison's address, e.g. superpower, 6 Dec 2026)."""
+        if not re.fullmatch(r"/compare/[a-z0-9-]+-vs-[a-z0-9-]+/", page):
+            return False
+        if all(x in sellers for x in page.strip("/").split("/")[1].split("-vs-")):
+            return True
+        th = re.search(r"<thead>(.*?)</thead>", html or "", re.S)
+        return bool(th) and th.group(1).count('href="/sellers/') == 2
     # 4. sitemap
     maps = {os.path.basename(f): open(f, encoding="utf-8").read() for f in glob.glob(os.path.join(R, "sitemap-*.xml"))}
     allmaps = "".join(maps.values())
     add = {}
     for page, (f, s, _) in pages.items():
-        if re.fullmatch(r"/compare/[a-z0-9-]+-vs-[a-z0-9-]+/", page) and all(x in sellers for x in page.strip("/").split("/")[1].split("-vs-")):
+        if seller_pair(page, s):
             continue  # T4: a comparison of two sellers stays out of the sitemap
         m_ = re.fullmatch(r"/sellers/([a-z0-9-]+)/", page)
         if m_ and m_.group(1) not in known and m_.group(1) not in ("online-clinics", "research-peptide-companies"):
@@ -258,8 +267,15 @@ def main():
             note(p, "sitemap", "(not listed)", fn)
     # 8. T4 (ODOBRENO SEO - Karlo - 22. 11. 2026 - block 60): comparisons of two sellers stay out of the sitemaps and llms.txt
     #    (invisible; the base build lists some of them)
-    pairs = {p for p in pages if re.fullmatch(r"/compare/[a-z0-9-]+-vs-[a-z0-9-]+/", p)
-             and all(x in sellers for x in p.strip("/").split("/")[1].split("-vs-"))}
+    pairs = {p for p, (_, h, _) in pages.items() if seller_pair(p, h)}
+    # a pair found only by its table head (the address names a seller whose page slug differs) gets the T4 robots tag,
+    # so check-seo, which reads the address, does not want it in the sitemap
+    for p in pairs:
+        f, h, _ = pages[p]
+        if not all(x in sellers for x in p.strip("/").split("/")[1].split("-vs-")) and 'name="robots"' not in h:
+            h = h.replace("</head>", '<meta name="robots" content="noindex,follow">\n</head>', 1)
+            open(f, "w", encoding="utf-8").write(h); pages[p][1] = h
+            note(p, "robots", "(none)", "noindex,follow")
     for fn, x in list(maps.items()):
         y = x
         for p in pairs:

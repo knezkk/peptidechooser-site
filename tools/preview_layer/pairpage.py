@@ -280,7 +280,6 @@ def build(slug, A, B, extra_rows=(), short=None, faq_extra=(), srcs_extra=(), ke
             mx = {'clinic': max(num(A['cfrom']) or 0, num(B['cfrom']) or 0), 'ncl': max(A['ncl'] or 0, B['ncl'] or 0), 'letters': max(A['letters'] or 0, B['letters'] or 0)}.get(key, 0)
             body += f'<tr{" class=cv-r-diff" if wk else ""}><th scope="row">{E(label)}{tip(TIPS[tk])}</th>{cell(A, key, wk, diff, B, mx)}{cell(B, key, wk, diff, A, mx)}</tr>'
         if gname == 'The basics':
-            body += '<tr class="cv-soon"><th scope="row">Side effects' + tip('From each FDA label, with the source. Coming soon.') + '</th><td colspan="2" class="cv-same"><span class="cv-na">Coming soon</span></td></tr>'
             for k, x, y in extra_rows:
                 xs = re.sub(r'\{s:(\w+)\}', lambda m: ref(m.group(1)), x); ys = re.sub(r'\{s:(\w+)\}', lambda m: ref(m.group(1)), y)
                 cw = ['', '']; tg = ['', '']
