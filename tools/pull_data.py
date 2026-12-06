@@ -425,6 +425,12 @@ def main():
     # owner runs the 4C-day script; [] while the view is missing
     d["seller_redirects"] = (rows("select old_slug, new_slug from site.seller_redirects order by old_slug")
                              if has_view("seller_redirects") else [])
+    # a seller whose database slug is its legal name (address rule 3 wants the brand): data/seller-moves.json moves it on
+    # the site until the data side changes the slug; a row the database already has wins
+    moves_file = ROOT / "data" / "seller-moves.json"
+    if moves_file.exists():
+        have = {r["old_slug"] for r in d["seller_redirects"]}
+        d["seller_redirects"] += [r for r in json.loads(moves_file.read_text(encoding="utf-8"))["moves"] if r["old_slug"] not in have]
     # a closed seller with a successor (sellers.successor_seller_id; queue block 46, 19 Nov 2026): the build sends its pages
     # to the successor by itself; empty until the data side publishes the view
     d["seller_successors"] = (rows("select old_slug, new_slug from site.seller_successors order by old_slug")
