@@ -136,14 +136,17 @@
   /* only a goal the visitor picked moves the address; the goal shown by default on arrival keeps "/" */
   if (AT_ROOT) {
     if (new URLSearchParams(location.search).get("goal")) T.goalPicked = true;
-    document.addEventListener("click", function (e) { if (e.isTrusted && e.target.closest && e.target.closest("[data-goal]")) { T.goalPicked = true; setTimeout(function () { if (T.data) writeUrl(); }, 0); } }, true);
+    document.addEventListener("click", function (e) { if (e.isTrusted && e.target.closest && e.target.closest("[data-goal]:not(html)")) { T.goalPicked = true; setTimeout(function () { if (T.data) writeUrl(); }, 0); } }, true);
     document.addEventListener("keydown", function (e) { if (e.isTrusted && (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest(".goal-item")) T.goalPicked = true; }, true);
   }
   function writeUrl() {
     var live = new URLSearchParams(), here = new URLSearchParams();
-    if (T.goal && T.goal !== window.PV_GOAL) here.set("goal", T.goal);
+    /* X2 (owner, 5 Dec 2026): on the home page the default goal and its auto-picked products never go into the address;
+       "/" stays until the visitor picks a goal or a filter */
+    var quiet = AT_ROOT && !T.goalPicked;
+    if (T.goal && T.goal !== window.PV_GOAL && !quiet) here.set("goal", T.goal);
     [["shops", T.shops ? "1" : ""], ["q", T.q], ["product", T.prod.join(",")], ["type", T.type.join(",")], ["form", T.form.join(",")], ["price", T.price], ["score", T.score], ["state", T.states.join(",").toLowerCase()], ["sort", T.sort]]
-      .forEach(function (x) { if (x[1] && !(window.PV_GOAL && x[0] === "product" && T.prod.join() === recSubs(T.goal).join())) { live.set(x[0], x[1]); here.set(x[0], x[1]); } });
+      .forEach(function (x) { if (x[1] && !((window.PV_GOAL || quiet) && x[0] === "product" && T.prod.join() === recSubs(T.goal).join())) { live.set(x[0], x[1]); here.set(x[0], x[1]); } });
     var ls = decodeURIComponent(live.toString()), hs = here.toString();
     $(".pt-url code").textContent = "peptidechooser.com" + livePath();
     try { history.replaceState(null, "", location.pathname + (hs ? "?" + hs : "") + location.hash); } catch (e) {}
