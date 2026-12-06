@@ -35,6 +35,29 @@ def approved_files():
     return out
 
 
+def logos(wt):
+    """Rule D-18 (owner, 6 Dec 2026, block X6): the base draws a real logo for every seller with a paid link and the monogram
+    for every seller without one. The base's own build.py (BASE) shows a logo for any entry in data/seller_logos.json, so it
+    gets main's logo files and only the entries of sellers with a paid link today (an entry is keyed by the slug the logo
+    was saved under; a moved seller is found by its new slug)."""
+    import json
+    sj = json.load(open(os.path.join(ROOT, "data", "site.json"), encoding="utf-8"))
+    pj = os.path.join(ROOT, "data", "paid.json")
+    paid = {p["seller_slug"] for p in sj.get("seller_profiles") or [] if p.get("paid_url")}
+    if os.path.isfile(pj):
+        paid |= {r["seller_slug"] for r in json.load(open(pj, encoding="utf-8")).get("redirects") or []}
+    moves = {r["old_slug"]: r["new_slug"] for r in sj.get("seller_redirects") or [] if r.get("old_slug") and r.get("new_slug")}
+    entries = json.load(open(os.path.join(ROOT, "data", "seller_logos.json"), encoding="utf-8"))
+    keep = {k: v for k, v in entries.items() if k.startswith("_") or moves.get(k, k) in paid}
+    json.dump(keep, open(os.path.join(wt, "data", "seller_logos.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    src, dst = os.path.join(ROOT, "assets", "logos"), os.path.join(wt, "assets", "logos")
+    os.makedirs(dst, exist_ok=True)
+    for f in os.listdir(src):
+        shutil.copy2(os.path.join(src, f), os.path.join(dst, f))
+    print(f"preview layer base: logos for {sum(1 for k in keep if not k.startswith('_'))} sellers with a paid link "
+          f"(left out, no paid link: {', '.join(sorted(k for k in entries if not k.startswith('_') and k not in keep)) or 'none'})")
+
+
 def main():
     dist = os.path.abspath(sys.argv[1])
     if not os.path.isfile(os.path.join(dist, "index.html")):
@@ -49,6 +72,7 @@ def main():
             src = os.path.join(ROOT, "data", f)
             if os.path.isfile(src):
                 shutil.copy2(src, os.path.join(wt, "data", f))
+        logos(wt)
         r = subprocess.run([sys.executable, "build.py"], cwd=wt, capture_output=True, text=True)
         if r.returncode:
             die("the base build failed:\n" + (r.stdout + r.stderr)[-2000:])

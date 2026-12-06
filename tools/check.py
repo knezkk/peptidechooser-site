@@ -2535,6 +2535,48 @@ def check_rating(P):
     return errs
 
 
+def check_logos(P):
+    """Rule D-18 (owner, 6 Dec 2026, block X6): every seller with a paid link that the site draws (its seller page, or a tool
+    on a goal page) has a logo file and its entry in data/seller_logos.json; no page and no layer table shows the logo of
+    a seller without a paid link. A paid seller whose entry says "no_logo" (no usable official logo found) keeps its
+    monogram and is printed, not failed, until the owner decides."""
+    errs = []
+    site = json.loads((Path(os.environ["SITE_JSON"]) if os.environ.get("SITE_JSON") else ROOT / "data" / "site.json").read_text(encoding="utf-8"))
+    import paid as PAID  # noqa: PLC0415
+    paid_set = {r["seller_slug"] for r in site.get("seller_profiles") or [] if r.get("paid_url")}
+    paid_set |= {r["seller_slug"] for r in PAID.load().get("redirects") or []}
+    moves = {r["old_slug"]: r["new_slug"] for r in site.get("seller_redirects") or [] if r.get("old_slug") and r.get("new_slug")}
+    logos = {k: v for k, v in json.loads((ROOT / "data" / "seller_logos.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
+    files = {f.stem: f for f in (ROOT / "assets" / "logos").glob("*")} if (ROOT / "assets" / "logos").exists() else {}
+    by_slug = {moves.get(k, k): k for k in logos}
+    tools = {t["seller_slug"] for g in site.get("goals") or [] for t in g.get("tools") or []}
+    for slug in sorted(paid_set):
+        if not ((DIST / "sellers" / slug / "index.html").exists() or slug in tools):
+            continue  # drawn nowhere (no seller page, not a tool)
+        key = by_slug.get(slug)
+        entry = logos.get(key) or {}
+        if entry.get("no_logo"):
+            print(f"  logo: {slug} has a paid link and no usable official logo yet (monogram): {entry['no_logo'][:90]}")
+        elif not key or key not in files:
+            errs.append(f"{slug}: has a paid link but no logo file in assets/logos/ with its entry in data/seller_logos.json (rule D-18)")
+    owner = {}
+    for k in logos:
+        owner[k] = moves.get(k, k)
+    for name in P:
+        html = (DIST / name).read_text(encoding="utf-8")
+        for stem in set(re.findall(r'src="/assets/logos/([a-z0-9-]+?)(?:-wordmark)?\.(?:png|svg)', html)):
+            slug = owner.get(stem, moves.get(stem, stem))
+            if slug not in paid_set:
+                errs.append(f"{name}: shows the logo of {slug}, which has no paid link (rule D-18: monogram)")
+    tab = DIST / "assets" / "pv-table.json"
+    if tab.exists():
+        for sub in json.loads(tab.read_text(encoding="utf-8")).get("subs", {}).values():
+            for r in sub.get("r") or []:
+                if r.get("lg") and r["sl"] not in paid_set:
+                    errs.append(f"assets/pv-table.json: {r['sl']} carries a logo without a paid link (rule D-18)")
+    return sorted(set(errs))
+
+
 def check_t4(P):
     """T4 (queue block 60, owner 22 Nov 2026): a comparison of two sellers (both table heads link to /sellers/) carries
     noindex,follow and is out of sitemap.xml and llms.txt; a comparison of substances or drugs and /compare/ itself stay
@@ -2561,7 +2603,7 @@ def check_t4(P):
     return errs
 
 
-CHECKS = {"words": check_words, "seo": check_seo, "schema": check_schema, "parts": check_parts, "data": check_data, "book": check_book, "events": check_events, "logic": check_logic, "rules33": check_rules33, "addresses": check_addresses, "arch": check_arch, "arch-switch": check_arch_switch, "offers": check_offers, "kept-sellers": check_kept_sellers, "wave-b": check_wave_b, "paid-first": check_paid_first, "goal-prices": check_goal_prices, "paid-tab": check_paid_tab, "plan-links": check_plan_links, "per-order": check_per_order, "price-kinds": check_price_kinds, "us-dates": check_us_dates, "never-sell": check_never_sell, "rating": check_rating, "t4": check_t4}
+CHECKS = {"words": check_words, "seo": check_seo, "schema": check_schema, "parts": check_parts, "data": check_data, "book": check_book, "events": check_events, "logic": check_logic, "rules33": check_rules33, "addresses": check_addresses, "arch": check_arch, "arch-switch": check_arch_switch, "offers": check_offers, "kept-sellers": check_kept_sellers, "wave-b": check_wave_b, "paid-first": check_paid_first, "goal-prices": check_goal_prices, "paid-tab": check_paid_tab, "plan-links": check_plan_links, "per-order": check_per_order, "price-kinds": check_price_kinds, "us-dates": check_us_dates, "never-sell": check_never_sell, "rating": check_rating, "t4": check_t4, "logos": check_logos}
 
 # Plan names against their form (owner task w2, 3 Nov 2026): a clinic's own plan name can name another form than the
 # plan's `dosage_form` ("Ozempic Pill" for a pen). The site cannot change data, so this only warns, never fails, and the
