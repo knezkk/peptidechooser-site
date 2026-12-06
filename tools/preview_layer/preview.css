@@ -1657,8 +1657,8 @@ section[id], h2[id] { scroll-margin-top: 64px; }
 .pp-studies:has(> li:only-child) { max-width: 560px; }
 .pp-sec.pep-sold h2, .pp-sec .sec-hd h2 { font-size: 26px; letter-spacing: -.01em; margin: 0 0 8px; }
 .pps-sources { padding-bottom: 56px; }
-.pp-sec > .wrap > h2 { font-size: 26px !important; line-height: 1.2; }
-@media (max-width: 759px) { .pp-sec > .wrap > h2 { font-size: 22px !important; } }
+.pp-sec > .wrap > h2 { line-height: 1.2; } /* size: the X4 rule at the end */
+/* phone size of .pp-sec > .wrap > h2: the X4 rule at the end */
 @media (max-width: 759px) {
   .pp-tbl thead { display: none; }
   .pp-tbl, .pp-tbl tbody, .pp-tbl tr, .pp-tbl td { display: block; width: auto !important; }
@@ -1808,7 +1808,7 @@ section[id], h2[id] { scroll-margin-top: 64px; }
 .lg-n { font: 800 30px/1.1 var(--font-text); color: var(--c, var(--ink)); }
 .lg-l { font: 700 15px/1.25 var(--font-text); color: var(--ink); }
 .lg-d { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
-.lg-sec h2, .lg-faq h2 { font-size: 26px !important; margin: 0 0 14px; }
+.lg-sec h2, .lg-faq h2 { margin: 0 0 14px; } /* size: the X4 rule at the end */
 .lg-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .lg-tbl { width: 100%; }
 .lg-tbl td { vertical-align: middle; }
@@ -2442,7 +2442,7 @@ body[data-pt="seller"] .letters-stamp { margin-top:14px; }
 .sp-src { padding-top:24px; }
 .sp-body > * { max-width:none; }
 @media (min-width:1100px) { .sp-faq .fq-main, .sp-src .guide-sources { max-width:none; } }
-.sp-sec.sp-legal > h2, .sp-sec > h2 { font-size:26px !important; line-height:1.2; }
+.sp-sec.sp-legal > h2, .sp-sec > h2 { line-height:1.2; } /* size: the X4 rule at the end */
 @media (max-width:640px) {
   .sp-tiles { grid-template-columns:1fr 1fr; gap:8px; }
   .sp-t { grid-template-columns:1fr; padding:12px; }
@@ -3573,3 +3573,15 @@ td.act .pick-act,td.act .pick-act .btn{max-width:100%!important;min-width:0!impo
 
 /* igf-1-lr3 (pep-first): the table moved under the hero, so the first screen is one column and its text spans the content width (layout.md, Text at the top) */
 @media (min-width: 900px) { .pep-first.pep-one { grid-template-columns: minmax(0, 1fr); } }
+
+/* X4 (owner, 6 Dec 2026; rule D-17): one section H2 on every page: 26px under 900px, 28px from 900px, line height 1.2,
+   weight 800, 16px under it. Headings that are not section H2s keep their own size: the goal question card title (.gs-h),
+   card and list headings (.h-sources, About cards, the guide's next and related cards, the FDA letters subscribe card, the rungs of the legal ladder in a guide (.lg-l)), fact group heads (.pp-fgh),
+   the guide's "Quick answer", the compare column names (.cv-n), the group heads on /learn/ and /compare/clinics/,
+   option cards and summaries. The list lives in design/pages/localhost-look.md (Type) and tools/check_layout.js. */
+h2:not(.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .cp2-gh h2, .lx-gh h2, .ab-card h2, .decide-card h2, .flow-hd h2, .lg-next h2, .lg-rel h2, .subscribe h2, .lg-l, .vh, .sr-only) {
+  font-size: 26px !important; line-height: 1.2 !important; font-weight: 800 !important; margin-bottom: 16px !important;
+}
+@media (min-width: 900px) {
+  h2:not(.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .cp2-gh h2, .lx-gh h2, .ab-card h2, .decide-card h2, .flow-hd h2, .lg-next h2, .lg-rel h2, .subscribe h2, .lg-l, .vh, .sr-only) { font-size: 28px !important; }
+}

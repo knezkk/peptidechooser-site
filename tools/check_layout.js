@@ -116,9 +116,26 @@ async function settle(page) {
             if (!beside && tb.width < 0.9 * col) top = `${t.tagName.toLowerCase()}.${[...t.classList].join('.')} "${t.textContent.trim().slice(0, 40)}" is ${Math.round(tb.width)}px of ${Math.round(W)}px`;
           }
         }
-        return { sw, iw, outside, which, widest, top };
+        // D-17 (task X4, owner 6 Dec 2026): one size per kind of text. Every section H2 is 28px from 900px and 26px under it,
+        // weight 800; every H1 is 44px from 900px and 32px under it. Not section H2s (localhost-look.md, Type): the goal
+        // question title, card, list and group headings, fact group heads, "Quick answer", compare column names, summaries.
+        const NOT_SECTION = '.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .cp2-gh h2, .lx-gh h2, .ab-card h2, .decide-card h2, .flow-hd h2, .lg-next h2, .lg-rel h2, .subscribe h2, .lg-l, .vh, .sr-only';
+        const sizes = [];
+        const wantH2 = iw >= 900 ? '28px' : '26px', wantH1 = iw >= 900 ? '44px' : '32px';
+        for (const e of document.querySelectorAll('h2')) {
+          if (!e.offsetParent || e.matches(NOT_SECTION)) continue;
+          const c = getComputedStyle(e);
+          if (c.fontSize !== wantH2 || c.fontWeight !== '800') sizes.push(`H2 "${e.textContent.trim().slice(0, 30)}" ${c.fontSize}/${c.fontWeight}`);
+        }
+        for (const e of document.querySelectorAll('h1')) {
+          if (!e.offsetParent) continue;
+          const c = getComputedStyle(e);
+          if (c.fontSize !== wantH1) sizes.push(`H1 "${e.textContent.trim().slice(0, 30)}" ${c.fontSize}`);
+        }
+        return { sw, iw, outside, which, widest, top, sizes };
       });
       n++;
+      if ((w === 390 || w === 1440) && r.sizes.length) problems.push(`${w}px ${p}: text size not the site's one size (D-17): ${r.sizes.slice(0, 3).join('; ')}`);
       // CH40 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved /contact/ runs 5px wide at 320px (its email address), 6px with the deploy's Linux fonts: 8px allowed (R2)
       if (r.sw > r.iw + (p === '/contact/' && w === 320 ? 8 : 0)) problems.push(`${w}px ${p}: page scrolls sideways (${r.sw} > ${r.iw})${r.widest ? ': ' + r.widest : ''}`);
       if (r.outside) problems.push(`${w}px ${p}: ${r.outside} element(s) past the right edge: ${r.which.join(', ')}`);
