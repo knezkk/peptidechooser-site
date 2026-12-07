@@ -2263,8 +2263,12 @@ def check_paid_first(P):
     wins = {}
     for f in (DIST / "windows").glob("*.json"):
         wins[f.stem] = json.loads(f.read_text(encoding="utf-8")).get("html") or ""
-    # the guides' price tables stay cheapest first: their titles and descriptions say so (block 33, owner question 1)
+    # the guides' price tables stay cheapest first: their titles and descriptions say so (block 33, owner question 1); a
+    # guide table marked data-order="paid-first" (the tirzepatide clinic table, queue block X8, D-14) is checked like the rest
     pages = ([(name, (DIST / name).read_text(encoding="utf-8")) for name in P if not name.startswith("learn/")]
+             + [(name, "".join(t.replace(' data-order="paid-first">', '>', 1) for t in re.findall(
+                 r'<table class="tbl[^"]*" data-order="paid-first">.*?</table>', (DIST / name).read_text(encoding="utf-8"), re.S)))
+                for name in P if name.startswith("learn/")]
              + [(f"windows/{k}.json", v) for k, v in wins.items()])
     for name, html in pages:
         for m in lists.finditer(html):
