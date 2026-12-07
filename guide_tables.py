@@ -1,19 +1,18 @@
-"""Clinic price tables for guides, from the database (queue block X8, owner 7 Dec 2026).
+"""Clinic price tables for guides, from the database (queue blocks X8 and X8d, owner 7 Dec 2026).
 
 tirz_clinic_table is the clinic table of /learn/compounded-tirzepatide-price/ (w3 writes the guide's words; its tirz_table()
-calls this). Look (owner's choice, 7 Dec 2026, 01:30): the "Where to buy" table of Home (design/pages/localhost-parts.md,
-Where to buy table), drawn here as static HTML with the layer's own classes (preview.css: pt-table, pt-row, pt-band,
-pt-yours, pbadge, pv-lg), so it needs no script and is seen in the live look only through the preview layer (rule D-19).
+calls this). It is the live "Where to buy" part of Home and /weight-loss/ (design/pages/localhost-parts.md, Where to buy
+table), unchanged (rule D-21, ODOBRENO PRAVILA - Karlo - 7. 12. 2026 - D-21): the same markup and classes as
+tools/preview_layer/js-src/new_table.js rowHtml() draws, the same columns, icon-only badges with the same hover tip (and tap
+on phones; the part's tip script comes with the table, TIP_SCRIPT, because a guide loads no preview.js), the price as the
+part shows it (the monthly price and the plan's terms line under it, data_snapshots.plan_terms), the same band words.
 
-Columns, as on Home: Product (the plan) · Seller (logo for a seller with a paid link, monogram for the rest, D-18) ·
-FDA status · How you take it · Is the seller legit? · Price · our review. Under the price: the intro or sale price and the
-price after it, a 4-week bill, the commitment, the shortest-plan price, the care fee (membership) and "Checked <date>" (S-4).
-A badge has its word under it, because a guide loads no tooltip script. Instead of the green Visit button each row links
-to the seller's page on our site: a guide carries no paid link (site-map rules 4.5). Price per dose step has no field yet
-(data task 70): its column (B-6a, DRAFT) waits for its own block.
+The only differences the owner allowed for a guide (X8d point 5): "Our review", the part's white button to our seller page,
+in place of the green Visit button (a guide carries no paid link, site-map rules 4.5), and no filters, search or sorting.
+Price per dose step has no field yet (data task 70): its column (B-6a, DRAFT) waits for its own block.
 
-Top 3 picks, from data only (TOP3_RULE). The other rows follow under "All other clinics we track": paid sellers first
-(D-14), then each group cheapest first.
+Top 3 picks, from data only (TOP3_RULE); the other rows follow under the part's band "Same products from other clinics"
+and its product group row, paid sellers first (D-14), then cheapest first.
 """
 from html import escape
 
@@ -22,32 +21,63 @@ TOP3_RULE = ("Candidates: plans with a monthly price whose seller has a page, no
              "one plan per seller. Cheapest = lowest monthly price. Recommended = Verified before No red flags, then "
              "lowest price. Premium = highest monthly price with a known care fee (else highest price).")
 
-# the layer's badge map (js-src/new_table.js BMAP and GI): label -> (icon, colour class)
-BADGES = {"Pharmacy-made": ("pharmacy", "b-a"), "FDA warning letter": ("fda-letters", "b-r"), "Caution": ("warning", "b-a"),
-          "No red flags": ("shield", "b-b"), "Verified": ("shield-check", "b-g")}
-TIERS = ["FDA warning letter", "Caution", "No red flags", "Verified"]
+# the part's badge map and tips (js-src/new_table.js BMAP, GI, TIPS, verdict())
+PHARMACY_TIP = ("Pharmacy-made\nMade by a licensed pharmacy on prescription (compounded). Not FDA approved: the FDA does not "
+                "check these for safety, effect or quality before sale.")
+TIERS = [("FDA warning letter", "fda-letters", "b-r", "The FDA sent this seller a warning letter."),
+         ("Caution", "warning", "b-a", "We found a problem."),
+         ("No red flags", "shield", "b-b", "No red flags found."),
+         ("Verified", "shield-check", "b-g", "All our checks passed.")]
 FORMS = [("Dissolves in the mouth", ("odt", "drops", "sublingual", "troche", "lozenge")),
          ("Pill", ("tablet", "capsule", "oral", "pill")), ("Injection", ("inject", "vial", "pen", "syringe"))]
+
+# the part's tip, verbatim from js-src/new_table.js tipsInit(): hover, focus, and tap on phones; once per page
+TIP_SCRIPT = """<script>(function(){if(window.pvTips)return;window.pvTips=1;
+var box=null,cur=null,at=0,lastTouch=0,byMouse=false;
+document.addEventListener("touchstart",function(){lastTouch=Date.now();},{passive:true,capture:true});
+function show(el){if(!box){box=document.createElement("div");box.className="pv-tipbox";box.setAttribute("role","tooltip");box.id="pv-tipbox";document.body.appendChild(box);}
+cur=el;byMouse=false;at=Date.now();box.textContent=el.getAttribute("data-tip");box.hidden=false;el.setAttribute("aria-describedby","pv-tipbox");
+var r=el.getBoundingClientRect();box.style.maxWidth=Math.min(280,innerWidth-24)+"px";
+var w=box.offsetWidth,h=box.offsetHeight,left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2)),top=r.top-h-10;
+var below=top<8;box.classList.toggle("below",below);if(below)top=Math.min(r.bottom+10,innerHeight-h-8);
+box.style.left=left+"px";box.style.top=top+"px";box.style.setProperty("--ax",Math.round(r.left+r.width/2-left)+"px");}
+function hide(){if(box)box.hidden=true;if(cur)cur.removeAttribute("aria-describedby");cur=null;}
+document.addEventListener("mouseover",function(e){if(Date.now()-lastTouch<1500)return;var el=e.target.closest&&e.target.closest("[data-tip]");if(el){if(el!==cur){show(el);byMouse=true;}}else if(cur&&byMouse)hide();});
+document.addEventListener("focusin",function(e){var el=e.target.closest&&e.target.closest("[data-tip]");if(el)show(el);});
+document.addEventListener("focusout",function(e){if(e.target.closest&&e.target.closest("[data-tip]"))hide();});
+document.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest("[data-tip]");if(el&&el.hasAttribute("data-tiplink")){hide();return;}if(el){if(el.closest("a"))e.preventDefault();if(cur===el&&box&&!box.hidden&&Date.now()-at>450)hide();else show(el);}else if(cur&&!(e.target.closest&&e.target.closest(".pv-tipbox")))hide();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});
+window.addEventListener("scroll",function(){if(!cur)return;var r=cur.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||!document.contains(cur))hide();else{var k=cur,m=byMouse;show(k);byMouse=m;}},{passive:true});
+})();</script>"""
 
 
 def _key(r):
     return (r["seller_slug"], r["plan_slug"])
 
 
-def _badge(label):
-    icon, cls = BADGES[label]
-    return (f'<span class="pbadge pbadge-i {cls}" role="img" aria-label="{escape(label)}"><img class="gi gi-p" '
-            f'src="/assets/gen/icon-{icon}.webp?v=g6" alt="" width="26" height="26"></span>')
+def _badge(label, icon, cls, tip):
+    return (f'<span class="pbadge pbadge-i {cls} pv-tip" tabindex="0" role="img" aria-label="{escape(label)}" data-tip="{escape(tip)}">'
+            f'<img class="gi gi-p" src="/assets/gen/icon-{icon}.webp?v=g6" alt="" width="26" height="26"></span>')
 
 
 def _tier(b, r):
-    """The Home table's verdict (new_table.js tierOf) for a clinic: 0 letter, 1 caution, 2 no red flags, 3 verified."""
+    """The part's verdict (new_table.js tierOf) for a clinic: 0 letter, 1 caution, 2 no red flags, 3 verified."""
     p = b.PROFILES.get(r["seller_slug"]) or {}
     if (r.get("fda_letter_count") or 0) > 0 or not p.get("score_no_fda_letter"):
         return 0
     if not p.get("score_legal_pages"):
         return 1
     return 3 if p.get("score_registered_company") else 2
+
+
+def _verdict(b, r):
+    """The legit badge with the part's tip (new_table.js verdict(), the clinic lines)."""
+    p, t = b.PROFILES.get(r["seller_slug"]) or {}, _tier(b, r)
+    label, icon, cls, head = TIERS[t]
+    lines = ["✓ No FDA warning letter" if t else "✗ FDA warning letter on file",
+             "✓ Terms, privacy and refund pages" if p.get("score_legal_pages") else "✗ Terms, privacy or refund page missing",
+             "✓ Registered company found" if p.get("score_registered_company") else "? Company registration not confirmed yet"]
+    return _badge(label, icon, cls, "\n".join([label, head] + lines))
 
 
 def _form(r):
@@ -58,51 +88,61 @@ def _form(r):
     return "Ask the clinic"
 
 
+def _money(v):
+    """The part's price: whole dollars from $100, cents below (new_table.js money())."""
+    v = float(v)
+    s = f"{round(v):,}" if v >= 100 else (f"{v:.2f}".rstrip("0").rstrip(".") if v != int(v) else f"{int(v)}")
+    return f"${s}<small>/mo</small>"
+
+
+def _terms(r):
+    """The line under the price, as the part's data has it (data_snapshots.plan_terms)."""
+    out, fee = [], r.get("membership_fee_monthly")
+    if fee is not None and float(fee) > 0:
+        out.append(f"incl. ${round(float(fee)):,}/mo membership")
+    if r.get("consult_fee") is not None and float(r["consult_fee"]) > 0:
+        out.append(f"${round(float(r['consult_fee'])):,} consult")
+    if (r.get("commitment_months") or 0) > 1:
+        out.append(f"{int(r['commitment_months'])}-month commitment")
+    return ", ".join(out)
+
+
+def _price(r):
+    """The part's monthly price: the standard price with the membership, not a longer plan's "from" rate (data_snapshots)."""
+    return r["price_standard"] if r.get("price_standard") is not None else r["price_monthly"]
+
+
 def _seller(b, r):
     slug, name = r["seller_slug"], b.seller_base(r["seller_name"])
     lg = ((b.CLINIC_PROFILES.get(slug) or {}).get("logo_path") or (b.TOOL_LOGOS.get(slug) or {}).get("logo_path")
           if slug in b.PAID_SLUGS else None)
     mono = "".join(w[0] for w in "".join(c for c in name if c.isalnum() or c == " ").split())[:2].upper()
     tile = (f'<img class="pv-lg" src="/{escape(lg.lstrip("/"))}" alt="" width="32" height="32" loading="lazy">' if lg
-            else f'<span class="pv-lg pv-mono" aria-hidden="true">{escape(mono)}</span>')
-    link = (f'<a class="pv-sn" href="/sellers/{slug}/">{escape(name)}</a>' if slug in b.PROFILES
-            else f'<span class="pv-sn">{escape(name)}</span>')
-    return tile + link
+            else f'<span class="pv-lg pv-mono">{escape(mono)}</span>')
+    return tile + f'<a class="pv-sn" href="/sellers/{slug}/">{escape(name)}</a>'
 
 
-def _price(b, r, ref):
-    lines = [x for x in b.price_kind_notes(r) if x != b.MEMBERSHIP_UNKNOWN]
-    if r.get("price_standard") is not None and r.get("lowest_commitment_months"):
-        lines += [f'on a {int(r["lowest_commitment_months"])}‑month plan', f'{b.usd(r["price_standard"])}/mo on the shortest plan']
-    lines += [b.care_note(r), f'Checked {b.nice_date(str(r["last_seen"])[:10])}']
-    return (f'<span class="pv-pr">{b.usd(r["price_monthly"])}<small>/mo</small>{ref}</span>'
-            + "".join(f'<span class="pv-it">{escape(x)}</span>' for x in lines))
-
-
-def _row(b, r, N, tag=None):
-    t = _tier(b, r)
-    letter = (f'<span class="pv-it">{b.nice_date(str(r["last_fda_letter_date"])[:10])}</span>'
-              if t == 0 and r.get("last_fda_letter_date") else "")
-    act = f'<a class="pt-ours" href="/sellers/{r["seller_slug"]}/">Our review</a>' if r["seller_slug"] in b.PROFILES else ""
-    pick = f'<span class="pt-yours pt-t-{tag.lower()}">{tag}</span>' if tag else ""
-    ref = N(f"plan-{r['seller_slug']}-{r['plan_slug']}")
-    return (f'<div class="pt-row{" pt-pick" if tag else ""}" role="row">'
-            f'<div class="pt-c pt-prod" role="cell">{pick}<a class="pt-pn" href="/peptides/tirzepatide/">{escape(b.clean(r["plan_name"]))}</a></div>'
+def _row(b, r, tag=None):
+    terms = _terms(r)
+    return (f'<div class="pt-row{" pt-pick" if tag else ""}" role="row" data-it="{escape(b.clean(r["plan_name"]))}">'
+            f'<div class="pt-c pt-prod" role="cell">' + (f'<span class="pt-yours pt-t-{tag.lower()}">{tag}</span>' if tag else "")
+            + '<a class="pt-pn" href="/peptides/tirzepatide/">Tirzepatide</a></div>'
             f'<div class="pt-c pt-seller" role="cell">{_seller(b, r)}</div>'
-            f'<div class="pt-c pt-type" role="cell" data-l="FDA status">{_badge("Pharmacy-made")}<span class="pv-it">Pharmacy-made</span></div>'
+            f'<div class="pt-c pt-type" role="cell" data-l="FDA status">{_badge("Pharmacy-made", "pharmacy", "b-a", PHARMACY_TIP)}</div>'
             f'<div class="pt-c pt-form" role="cell" data-l="How you take it"><span class="pt-fv">{_form(r)}</span></div>'
-            f'<div class="pt-c pt-score" role="cell" data-l="Is the seller legit?">{_badge(TIERS[t])}<span class="pv-it">{TIERS[t]}</span>{letter}</div>'
-            f'<div class="pt-c pt-price" role="cell" data-l="Price">{_price(b, r, ref)}</div>'
-            f'<div class="pt-c pt-act" role="cell">{act}</div></div>')
+            f'<div class="pt-c pt-score" role="cell" data-l="Is the seller legit?">{_verdict(b, r)}</div>'
+            f'<div class="pt-c pt-price" role="cell" data-l="Price"><span class="pv-pr">{_money(_price(r))}</span>'
+            + (f'<span class="pv-it">{escape(terms)}</span>' if terms else "") + "</div>"
+            f'<div class="pt-c pt-act" role="cell"><a class="pt-ours" href="/sellers/{r["seller_slug"]}/">Our review</a></div></div>')
 
 
 def top3(b, rows):
     """{(seller, plan): tag} for the three picks (TOP3_RULE)."""
-    ok = [r for r in rows if r["seller_slug"] in b.PROFILES and _tier(b, r) >= 2]
+    ok = [r for r in rows if _tier(b, r) >= 2]
     paid = [r for r in ok if r["seller_slug"] in b.PAID_SLUGS]
     if len({r["seller_slug"] for r in paid}) >= 3:
         ok = paid
-    price = lambda r: float(r["price_monthly"])
+    price = lambda r: float(_price(r))
     picks, used = {}, set()
 
     def take(cands, tag):
@@ -117,14 +157,15 @@ def top3(b, rows):
     return picks
 
 
-def tirz_clinic_table(b, rows, N):
-    """rows: the guide's compounded tirzepatide plans. A plan without a monthly price is left out (nothing to compare)."""
-    rows = [r for r in rows if r.get("price_monthly") is not None]
+def tirz_clinic_table(b, rows, N=None):
+    """rows: the guide's compounded tirzepatide plans. Only clinics with a page on our site (the row's button goes there)
+    and a monthly price; the part shows nothing else."""
+    rows = [r for r in rows if r.get("price_monthly") is not None and r["seller_slug"] in b.PROFILES]
     picks = top3(b, rows)
     order = {"Cheapest": 0, "Recommended": 1, "Premium": 2}
     top = sorted((r for r in rows if _key(r) in picks), key=lambda r: order[picks[_key(r)]])
     rest = sorted((r for r in rows if _key(r) not in picks),
-                  key=lambda r: (r["seller_slug"] not in b.PAID_SLUGS, float(r["price_monthly"]),
+                  key=lambda r: (r["seller_slug"] not in b.PAID_SLUGS, float(_price(r)),
                                  b.seller_base(r["seller_name"]).lower(), r["plan_slug"]))
     head = ('<div class="pt-row pt-head" role="row">' + "".join(
         f'<div class="pt-c" role="columnheader">{h}</div>' for h in
@@ -132,12 +173,12 @@ def tirz_clinic_table(b, rows, N):
     body = ""
     if top:
         body += (f'<div class="pt-band pt-band-top" role="row"><div role="cell"><strong>Our top {len(top)} picks for compounded '
-                 'tirzepatide</strong> <small>(cheapest, best checks and premium, chosen from our data)</small></div></div>'
-                 + "".join(_row(b, r, N, picks[_key(r)]) for r in top))
+                 'tirzepatide</strong> <small>(cheapest, best fit and premium)</small></div></div>'
+                 + "".join(_row(b, r, picks[_key(r)]) for r in top))
     if rest:
-        body += ('<div class="pt-band" role="row"><div role="cell"><strong>All other clinics we track</strong></div></div>'
-                 '<div class="pt-gbody">' + "".join(_row(b, r, N) for r in rest) + "</div>")
+        body += ('<div class="pt-band" role="row"><div role="cell"><strong>Same products from other clinics</strong></div></div>'
+                 '<div class="pt-group pt-pgroup" role="row"><div role="cell"><strong>Tirzepatide</strong></div></div>'
+                 '<div class="pt-gbody">' + "".join(_row(b, r) for r in rest) + "</div>")
     return ('<div class="pv-gtable" data-order="paid-first"><div class="pt-table" role="table" '
             'aria-label="Compounded tirzepatide plans at online clinics">' + head + body + "</div></div><!--/pv-gtable-->"
-            # the note is running text: a child of the guide's text column, at most its width (D-20), not the table's
-            '<p class="pv-tnote">Prices checked by us. A guide carries no paid links: each clinic links to our review of it.</p>')
+            + TIP_SCRIPT)
