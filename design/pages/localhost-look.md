@@ -87,7 +87,7 @@ Public Sans only (unchanged). Measured:
 |---|---|
 | Page H1 (`main h1`) | 44px / 1.12 / 800 from 900px; 32px under 900px. The same 44px at 1440, 1920 and 2560 (no wide-screen growth) |
 | Question title ("What do you want help with?") | 26px / 1.2 / 700; 22px under 900px |
-| Section H2 | measured at 1440, 6 Dec 2026, per page type: Home 32px; goal page 28px; seller page 26px; peptide page 28px (26px on its first table); compare pair 26px (24px); guide 25px. One size comes with task X4 (rule D-17); until then each page type keeps its measured size |
+| Section H2 | one size on every page (task X4, rule D-17, 6 Dec 2026; ODOBRENO DIZAJN - Karlo - 6. 12. 2026 - X4 one H2 size): 28px from 900px, 26px under it, line height 1.2, weight 800, 16px under it. Not section H2s, each keeps its size: the goal question title (`.gs-h`, 26px, 22px on phones), card and list headings (`.h-sources` 20px: Sources, Other goals, Guides, Related guides, What to do next; About cards 19px; the guide's next and related cards 22px; the FDA letters subscribe card), fact group heads (`.pp-fgh`, 13px), "Quick answer" (13px), compare column names (`.cv-n`, 24px, 19px on phones), group heads on /learn/ and /compare/clinics/ (22px), option cards and summaries (18 to 20px), the rungs of the legal ladder in a guide (`.lg-l`, 17px). The one rule is the last block of the layer CSS; `tools/check_layout.js` fails any other section H2 size at 390 and 1440 |
 | Goal tile label | 16px / 1.5 / 600 |
 | Menu item | 15px / 1.3 / 600, its line under it 15px 400 `ink-2` |
 | Visit button | 14px / 1.2 / 800; long names wrap onto two lines, never cut |
