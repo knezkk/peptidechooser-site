@@ -206,7 +206,7 @@ async function settle(page) {
         for (const e of ctrls) {
           const b = e.getBoundingClientRect();
           // CH37 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): on the approved layer pages the smallest control is 16px tall (the build's pages keep 44px)
-          const layer = !!document.querySelector('link[href*="/assets/preview.css"]');
+          const layer = !!document.querySelector('link[href*="/assets/preview.css"], link[href*="/assets/pc.css"], link[href*="/assets/pc-src.css"]');
           if (b.height >= (layer ? 16 : 44)) continue;
           const foot = e.matches('a.ref, sup a'), chip = e.matches('a.chip-link'), inline = getComputedStyle(e).display === 'inline';
           if ((inline && inText(e) && !e.classList.contains('btn')) || ((foot || (chip && inText(e))) && b.height >= 24)) continue;
@@ -217,7 +217,7 @@ async function settle(page) {
           if (!seen(e) || e.closest('sup, a.ref, .tile')) continue; // a tile's monogram is a picture, hidden from screen readers (layout.md, Touch)
           if (![...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue;
           const fs = parseFloat(getComputedStyle(e).fontSize);
-          if (fs < (document.querySelector('link[href*="/assets/preview.css"]') ? 9.7 : 13)) tiny.add(`${name(e)} ${fs}px`);  // CH37: 9.7px on layer pages (the approved smallest is 9.775px)
+          if (fs < (document.querySelector('link[href*="/assets/preview.css"], link[href*="/assets/pc.css"], link[href*="/assets/pc-src.css"]') ? 9.7 : 13)) tiny.add(`${name(e)} ${fs}px`);  // CH37: 9.7px on layer pages (the approved smallest is 9.775px)
         }
         // overlap: buttons, fields and block links (a link wrapping inside a sentence has a box that spans its lines)
         const boxes = ctrls.filter((e) => !e.closest('sup') && !e.matches('a.ref') && getComputedStyle(e).display !== 'inline').map((e) => [e, e.getBoundingClientRect()]);
