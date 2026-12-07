@@ -291,6 +291,61 @@ def crawlfix(dist):
     return n, len(rules)
 
 
+GSAP_TAGS = re.compile(r'<script defer src="https://cdnjs\.cloudflare\.com/ajax/libs/gsap/[^"]+"></script>\n?')
+MOTION_TAG = re.compile(r'/assets/motion\.js(\?v=[0-9a-f]+)?')
+
+
+def motionfix(dist):
+    """X9 (owner Q19 C, 7 Dec 2026): the scroll reveal runs on the layer's own motion.js, so GSAP (two cdnjs files, about
+    115 KB) loads only where home.js still uses it (Home). Every page then points at the new motion.js by its content hash."""
+    src = open(os.path.join(HERE, "motion.js"), encoding="utf-8").read()
+    open(os.path.join(dist, "assets", "motion.js"), "w", encoding="utf-8").write(src)
+    v = hashlib.sha1(src.encode()).hexdigest()[:8]
+    n = {"gsap_dropped": 0, "gsap_kept": 0}
+    for p in glob.glob(os.path.join(dist, "**", "*.html"), recursive=True):
+        s = open(p, encoding="utf-8").read()
+        t = MOTION_TAG.sub("/assets/motion.js?v=" + v, s)
+        if GSAP_TAGS.search(t):
+            if "/assets/home.js" in t:
+                n["gsap_kept"] += 1
+            else:
+                t = GSAP_TAGS.sub("", t)
+                n["gsap_dropped"] += 1
+        if t != s:
+            open(p, "w", encoding="utf-8").write(t)
+    return n
+
+
+CSS_LINK = re.compile(r'<link rel="stylesheet" href="/assets/([a-z-]+)\.css(\?v=[0-9a-z]+)?">\n?')
+CSS_SETS = {("tokens", "bundle", "site", "preview"): "pc", ("tokens", "bundle", "site", "pv-sources", "preview"): "pc-src"}
+
+
+def onecss(dist):
+    """X9 (owner Q19 C, 7 Dec 2026): a page that loads the four or five site stylesheets gets one file instead, the same
+    files joined in the same order (pc.css, or pc-src.css with pv-sources.css), at the place of the first link. Run last,
+    after every step that writes CSS. Any other set of stylesheets is left as it is."""
+    files = {}
+    for names, out in CSS_SETS.items():
+        body = "".join(open(os.path.join(dist, "assets", f + ".css"), encoding="utf-8").read().rstrip("\n") + "\n" for f in names)
+        open(os.path.join(dist, "assets", out + ".css"), "w", encoding="utf-8").write(body)
+        files[names] = '<link rel="stylesheet" href="/assets/%s.css?v=%s">\n' % (out, hashlib.sha1(body.encode()).hexdigest()[:8])
+    n = {"pc": 0, "pc-src": 0, "left": 0}
+    for p in glob.glob(os.path.join(dist, "**", "*.html"), recursive=True):
+        s = open(p, encoding="utf-8").read()
+        if "</head>" not in s:
+            continue
+        head = s[:s.index("</head>")]
+        links = list(CSS_LINK.finditer(head))
+        names = tuple(m.group(1) for m in links)
+        if names not in files:
+            n["left"] += 1
+            continue
+        h = head[:links[0].start()] + files[names] + "".join(head[a.end():b.start()] for a, b in zip(links, links[1:])) + head[links[-1].end():]
+        open(p, "w", encoding="utf-8").write(h + s[len(head):])
+        n[CSS_SETS[names]] += 1
+    return n
+
+
 def check_misses(logs):
     opt = {}
     p = os.path.join(HERE, "optional.txt")
@@ -344,6 +399,8 @@ def main():
     small = glob.glob(os.path.join(dist, "assets", "art3d", "*-320.webp")) + glob.glob(os.path.join(dist, "assets", "art3d", "*-160.webp"))
     for f in small:
         os.remove(f)
+    mf = motionfix(dist)
+    oc = onecss(dist)
     # last: sitemap dates from each deployed page's own content (<main>), against the live dates (w2, block D3, 6 Dec 2026)
     r = subprocess.run([sys.executable, os.path.join(repo, "tools", "lastmod_stable.py"), dist], cwd=repo)
     if r.returncode:
@@ -355,6 +412,7 @@ def main():
     if logf:
         open(logf, "w", encoding="utf-8").write("\n".join(report + ["never found: %d" % len(fail)] + ["  " + x for x in fail]) + "\n")
     print(report[0]); print("loadfix:", lf); print("crawlfix (nofollow links per page type, header rules):", cf)
+    print("motionfix:", mf); print("onecss:", oc)
     shutil.rmtree(w, ignore_errors=True)
     if fail:
         die("%d replaces never found their target:\n  " % len(fail) + "\n  ".join(fail))

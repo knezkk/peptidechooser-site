@@ -35,15 +35,15 @@ Not allowed: fake documents (anything that could pass as a real prescription, la
 
 ## Motion
 
-Motion confirms; it never entertains. Everything plays once and then the page is still. GSAP 3.12.5 from cdnjs (with ScrollTrigger) runs the goal change and the scroll reveals; the rail line and the stamp are CSS. Durations are the `motion-*` tokens.
+Motion confirms; it never entertains. Everything plays once and then the page is still. GSAP 3.12.5 from cdnjs (with ScrollTrigger) runs the goal change on Home only; the scroll reveals on every page run on the site's own `motion.js` (IntersectionObserver and CSS transitions, the same rise, fade, duration, stagger and power2.out curve; task X9, 7 Dec 2026), so the other pages load no GSAP; the rail line and the stamp are CSS. Durations are the `motion-*` tokens.
 
 | What | Trigger | Move | Time |
 |---|---|---|---|
 | Buttons and tiles (CSS, localhost) | hover, press | lift 1px (buttons) or 2px (tiles), shadow grows; pressed 1px down; off with reduced motion | 120ms |
 | Category price pad (CSS) | page load | rows rise 8px and fade in, 60ms apart | `motion-base` |
-| Section headings, table rows (tables of up to 25 rows; a longer data table shows at once, 2 Nov 2026), criteria, creators, trust row (GSAP) | scrolled into view, once | rise `motion-rise` (12px) and fade in, `motion-stagger` (50ms) apart | `motion-reveal` (420ms) |
+| Section headings, table rows (tables of up to 25 rows; a longer data table shows at once, 2 Nov 2026), criteria, creators, trust row (`motion.js`) | scrolled into view, once | rise `motion-rise` (12px) and fade in, `motion-stagger` (50ms) apart | `motion-reveal` (420ms) |
 
-Fallbacks: things are pre-hidden only while `html.motion` is set, which a small head script sets when reduced motion is off. If GSAP has not started within 3s, the class is removed and everything shows. With `prefers-reduced-motion: reduce` or JavaScript off, the page shows its final state at once. Not used on the page: Three.js, WebGL, video, parallax.
+Fallbacks: things are pre-hidden only while `html.motion` is set, which a small head script sets when reduced motion is off. If the reveal script has not started within 3s, the class is removed and everything shows. With `prefers-reduced-motion: reduce` or JavaScript off, the page shows its final state at once. Not used on the page: Three.js, WebGL, video, parallax.
 
 ## Colour usage rules
 
