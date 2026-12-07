@@ -10,12 +10,14 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check as C  # noqa: E402
 
-ROW = '<tr><td><a class="name" href="/sellers/{0}/">{0}</a></td><td data-l="Per month">$1</td></tr>'
+ROW = '<div class="pt-row" role="row"><div class="pt-c pt-seller"><a class="pv-sn" href="/sellers/{0}/">{0}</a></div></div>'
 
 
 def table(slugs, marked=True):
-    attr = ' data-order="paid-first"' if marked else ""
-    return f'<table class="tbl tbl-cards tbl-clinics"{attr}><tbody>{"".join(ROW.format(s) for s in slugs)}</tbody></table>'
+    rows = "".join(ROW.format(s) for s in slugs)
+    if not marked:
+        return f'<div class="pv-gtable"><div class="pt-table">{rows}</div></div><!--/pv-gtable-->'
+    return f'<div class="pv-gtable" data-order="paid-first"><div class="pt-table">{rows}</div></div><!--/pv-gtable-->'
 
 
 class GuidePaidFirst(unittest.TestCase):

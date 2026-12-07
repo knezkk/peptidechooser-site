@@ -2246,6 +2246,16 @@ def check_addresses(P):
     return errs
 
 
+def guide_paid_first_rows(html):
+    """A guide's tables marked data-order="paid-first" (the "Where to buy" part, queue block X8): each div row as a table
+    row of a clinic table, so check_paid_first reads them like any other list."""
+    out = ""
+    for t in re.findall(r'<div class="pv-gtable" data-order="paid-first">(.*?)<!--/pv-gtable-->', html, re.S):
+        rows = "".join("<tr>" + x + "</tr>" for x in t.split('class="pt-row')[1:])
+        out += '<table class="tbl tbl-clinics">' + rows + "</table>"
+    return out
+
+
 def check_paid_first(P):
     """Owner, queue block 33 (11 Nov 2026): one order everywhere. In every default-sorted list of sellers or clinics (a clinic
     window, a clinic table, /sellers/, Home's seller list, "Where to get it", "Similar sellers", a group page) no seller
@@ -2264,11 +2274,10 @@ def check_paid_first(P):
     for f in (DIST / "windows").glob("*.json"):
         wins[f.stem] = json.loads(f.read_text(encoding="utf-8")).get("html") or ""
     # the guides' price tables stay cheapest first: their titles and descriptions say so (block 33, owner question 1); a
-    # guide table marked data-order="paid-first" (the tirzepatide clinic table, queue block X8, D-14) is checked like the rest
+    # guide table marked data-order="paid-first" (the tirzepatide clinic table, queue block X8, D-14: div rows of the
+    # "Where to buy" part, each row read as a table row) is checked like the rest
     pages = ([(name, (DIST / name).read_text(encoding="utf-8")) for name in P if not name.startswith("learn/")]
-             + [(name, "".join(t.replace(' data-order="paid-first">', '>', 1) for t in re.findall(
-                 r'<table class="tbl[^"]*" data-order="paid-first">.*?</table>', (DIST / name).read_text(encoding="utf-8"), re.S)))
-                for name in P if name.startswith("learn/")]
+             + [(name, guide_paid_first_rows((DIST / name).read_text(encoding="utf-8"))) for name in P if name.startswith("learn/")]
              + [(f"windows/{k}.json", v) for k, v in wins.items()])
     for name, html in pages:
         for m in lists.finditer(html):
