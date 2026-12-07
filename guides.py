@@ -162,7 +162,7 @@ GUIDES = [
      "desc": "Anabolic steroids are man-made testosterone; the peptides sold for muscle act on growth hormone. FDA status, evidence in people and the risks of each.",
      "line": "Steroids and muscle peptides side by side: what they are, status, evidence, risks."},
     # queue block X8 (owner, 7 Dec 2026, brief vodic-tirzepatid-brief-2026-12-07.md): title and H1 are the owner's choice,
-    # the description is w3's draft; all three wait for ODOBRENO SEO. "quiet": while the December core update runs no other
+    # the description is w3's draft; ODOBRENO SEO - Karlo - 7. 12. 2026 - X8 title, H1, description. "quiet": while the December core update runs no other
     # page changes, so this guide stays out of the related strips, the menu's "Start here" list and the guide lists on
     # substance and seller pages (it is listed on /learn/ and in the sitemap; the menu's guide counts still count it).
     # Remove "quiet" once the update is over.
