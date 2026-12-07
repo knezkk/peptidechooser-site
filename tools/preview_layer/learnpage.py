@@ -9,7 +9,8 @@ TOPIC = {  # slug -> (topic key, label)
  'are-peptides-legal-in-the-us': 'legal', 'is-bpc-157-legal': 'legal', 'what-research-use-only-means': 'legal', 'what-is-a-503a-pharmacy': 'legal', 'what-an-fda-warning-letter-means': 'legal', 'fda-warning-letters-peptides': 'legal', 'peptides-for-muscle-growth': 'muscle', 'peptide-clinics-online': 'buying', 'where-to-buy-peptides': 'buying', 'tirzepatide-and-semaglutide-cost': 'weight',
  'peptides-for-hair-loss-what-works': 'hair', 'ghk-cu-for-hair': 'hair', 'injectable-peptides-for-hair-growth': 'hair', 'finasteride-vs-minoxidil': 'hair',
  'peptides-for-skin-what-works': 'skin', 'copper-peptide-serum': 'skin',
- 'best-peptides-for-weight-loss': 'weight', 'compounded-semaglutide-price': 'weight', 'compounded-vs-brand-glp-1': 'weight', 'ozempic-vs-wegovy-price': 'weight', 'semaglutide-vs-tirzepatide-price': 'weight',
+ 'best-peptides-for-weight-loss': 'weight', 'compounded-semaglutide-price': 'weight', 'compounded-vs-brand-glp-1': 'weight', 'ozempic-vs-wegovy-price': 'weight', 'semaglutide-vs-tirzepatide-price': 'weight', 'compounded-tirzepatide-price': 'weight',  # queue X8b, 7 Dec 2026
+
  'best-peptides-for-muscle-growth': 'muscle', 'peptides-for-recovery-and-joints': 'muscle', 'bpc-157-vs-tb-500': 'muscle', 'bpc-157-prescription-online': 'muscle', 'cheapest-bpc-157-per-mg': 'buying',
  'longevity-peptides-epitalon-mots-c-nad': 'longevity', 'peptides-for-libido-what-is-approved': 'libido',
  'how-to-check-a-peptide-seller': 'buying', 'how-to-read-a-coa': 'buying', 'online-clinic-vs-research-shop': 'buying', 'peptide-seller-checks-by-the-numbers': 'buying'}
