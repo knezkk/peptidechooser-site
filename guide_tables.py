@@ -138,6 +138,6 @@ def tirz_clinic_table(b, rows, N):
         body += ('<div class="pt-band" role="row"><div role="cell"><strong>All other clinics we track</strong></div></div>'
                  '<div class="pt-gbody">' + "".join(_row(b, r, N) for r in rest) + "</div>")
     return ('<div class="pv-gtable" data-order="paid-first"><div class="pt-table" role="table" '
-            'aria-label="Compounded tirzepatide plans at online clinics">' + head + body + "</div>"
-            '<p class="pv-tnote">Prices checked by us. A guide carries no paid links: each clinic links to our review of it.</p>'
-            "</div><!--/pv-gtable-->")
+            'aria-label="Compounded tirzepatide plans at online clinics">' + head + body + "</div></div><!--/pv-gtable-->"
+            # the note is running text: a child of the guide's text column, at most its width (D-20), not the table's
+            '<p class="pv-tnote">Prices checked by us. A guide carries no paid links: each clinic links to our review of it.</p>')
