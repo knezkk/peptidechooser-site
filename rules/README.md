@@ -1,6 +1,7 @@
 # Peptide Chooser rules
 
 State: LOCKED, version 2, 6 Dec 2026: `ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266 v2` (typed by the owner in the w3 terminal). Version 1 was locked earlier the same day (`ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266`). A change is a new version with its own phrase, written in the log.
+Draft on branch feat/learn-compounded-tirzepatide-price (7 Dec 2026, queue block X8): B-6a and P-11 added as DRAFT; they wait for `ODOBRENO PRAVILA - Karlo - <date>`. Everything else is version 2.
 Written by w3 (queue block X7) in English from the owner's Croatian rule files: `projekt-dokumenti/peptidi/00-PRAVILA/README.md` (v1.2, 6 Dec 2026), `pregled-pravila-nacrt-2026-12-06.md` (v2, with the owner's answers of 6 Dec 2026) and `05-seo/zastita-rangiranja.md` (S-3), plus `docs/site-map-rules-2026-11-08.md` for addresses. Nothing here is a new rule; where the sources disagree or say nothing, it is under [Questions](#questions).
 
 **Vision:** at least EUR 10,000 a month from paid links by 31 Dec 2027 (owner, chat 6 Dec 2026, 15:01). Monthly paid-link income is the main number (owner, answer 1a, 6 Dec 2026).
@@ -38,6 +39,7 @@ When two sources disagree, this order wins (P-0.3): the law (FTC, FDA), then pag
 | P-8 | Every document goes to the Project and to the Mac in the same turn. Nothing is deleted without approval. | person | chat 6 Dec 2026 |
 | P-9 | Raw data, transcripts and competitor reports never go into the Project, only into Git and onto the Mac. | person | chat 6 Dec 2026 (answer 11a) |
 | P-10 | The old rulebook `pravila-i-faze.md` goes to the archive after this rewrite, marked "not valid". | person | chat 6 Dec 2026 (answer 9a) |
+| P-11 | DRAFT. Every document is written in English: rules, code, commits, agent files, and every document in the Project, on the Mac and in the repo. Chat with the owner is in Croatian. Replaces the narrower rule of 25 Nov 2026 (rules only in English) and Project instruction 6 ("rules, code, commits and files for the agents are in English"). | person | DRAFT, chat 7 Dec 2026 (owner's click answer "Svi dokumenti engleski, chat hrvatski"); needs `ODOBRENO PRAVILA` |
 
 ## B. Brand and words
 
@@ -49,6 +51,7 @@ When two sources disagree, this order wins (P-0.3): the law (FTC, FDA), then pag
 | B-4 | The words people really type into Google. No jargon in menus, titles and buttons. | person | chat 6 Dec 2026 |
 | B-5 | Banned everywhere: "We compare, we don't sell" and every variant ("never sells", "sells nothing"). | `check.py` (never-sell) | chat 20 Nov 2026 and 25 Nov 2026; restated 6 Dec 2026 |
 | B-6 | Never doses, injection instructions or a dose calculator. Never "cure", "guaranteed", or "clinically proven" without a study. | `check.py` (words: banned words; parts: "says a dose") | chat 6 Dec 2026; banned list in `CLAUDE.md` rule 5 |
+| B-6a | DRAFT. A price table may show the price of a plan at each dose step a clinic sells (for example the monthly price at 2.5 mg and at 5 mg). It shows price only: no advice on which dose to take, no schedule, no instructions, and a line next to the table says the dose is set by the prescriber. | person | DRAFT, chat 7 Dec 2026 (owner's click answer "Da, samo cijena"); needs `ODOBRENO PRAVILA` |
 | B-7 | Peptides first. Non-peptides stand as the proven alternative. | person | chat 6 Dec 2026 |
 | B-8 | Every research-use peptide shows the legal option where one exists. | person | chat 6 Dec 2026 |
 | B-9 | Nothing invented: reviews, people, numbers, experiences. | person; `CLAUDE.md` rule 4 (numbers from data) | chat 6 Dec 2026 |
@@ -183,3 +186,5 @@ Answered on 6 Dec 2026 (version 2): the live site wins over rule 7 (D-1, D-8); A
 | 6 Dec 2026 | Version 1 locked; the 8 questions stay open | `ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266` |
 | 6 Dec 2026 | Version 2: answers to questions 1, 2 and 4 (live site over rule 7 in D-1 and D-8; A-5 over site-map 3.7; S-3 over rule 8); 5 questions left | owner decisions in the w3 terminal, 6 Dec 2026 |
 | 6 Dec 2026 | Version 2 locked; questions 1 to 5 stay open | `ODOBRENO PRAVILA - Karlo - 6. 12. 2026 - PR #266 v2` |
+| 7 Dec 2026 | B-6a added as DRAFT (price per dose step allowed, price only), word for word from the Project mirror (w3, queue block X8) | draft, waits for `ODOBRENO PRAVILA - Karlo - <date>` |
+| 7 Dec 2026 | P-11 added as DRAFT (every document in English, chat in Croatian), word for word from the Project mirror (w3, queue block X8) | draft, waits for `ODOBRENO PRAVILA - Karlo - <date>` |

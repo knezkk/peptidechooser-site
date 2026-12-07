@@ -161,6 +161,18 @@ GUIDES = [
      "h1": "Peptides vs steroids: what each one is, and what the law says.",
      "desc": "Anabolic steroids are man-made testosterone; the peptides sold for muscle act on growth hormone. FDA status, evidence in people and the risks of each.",
      "line": "Steroids and muscle peptides side by side: what they are, status, evidence, risks."},
+    # queue block X8 (owner, 7 Dec 2026, brief vodic-tirzepatid-brief-2026-12-07.md): title and H1 are the owner's choice,
+    # the description is w3's draft; all three wait for ODOBRENO SEO. "quiet": while the December core update runs no other
+    # page changes, so this guide stays out of the related strips, the menu's "Start here" list and the guide lists on
+    # substance and seller pages (it is listed on /learn/ and in the sitemap; the menu's guide counts still count it).
+    # Remove "quiet" once the update is over.
+    # Built only with compounded tirzepatide plans in the data (its opening answer is their price range).
+    {"slug": "compounded-tirzepatide-price", "title": "Compounded tirzepatide cost: what online clinics charge", "quiet": True,
+     "needs": lambda b: any(r["substance_slug"] == "tirzepatide" and r.get("product_kind") == "compounded"
+                            for r in b.clinic_plans(next(g for g in b.ALL_GOALS if g["slug"] == "weight-loss"))),
+     "h1": "How much does compounded tirzepatide cost?",
+     "desc": "Every compounded tirzepatide plan at the online clinics we track, cheapest first, with care fees, FDA letters and the Zepbound plans next to them.",
+     "line": "Every compounded tirzepatide plan we track, with care fees and Zepbound prices."},
 ]
 if not os.environ.get("PC_DRAFTS"):
     GUIDES = [g for g in GUIDES if not g.get("draft")]
@@ -228,7 +240,7 @@ TOPIC = {"is-bpc-157-legal": "legal", "are-peptides-safe": "legal", "how-to-read
          "fda-warning-letters-peptides": "data", "cheapest-bpc-157-per-mg": "data",
          "peptide-seller-checks-by-the-numbers": "data", "ozempic-vs-wegovy-price": "glp1", "finasteride-vs-minoxidil": "hair",
          "what-research-use-only-means": "legal",
-         "best-peptides-for-weight-loss": "glp1", "peptides-vs-steroids": "body", "fda-approved": "legal",
+         "best-peptides-for-weight-loss": "glp1", "compounded-tirzepatide-price": "glp1", "peptides-vs-steroids": "body", "fda-approved": "legal",
          "prescription": "buying", "injections": "legal", "supplements": "buying"}
 RELATED_MAX = 5
 
@@ -1236,6 +1248,76 @@ def g_sema_price(b, f, N):
          "the approved drugs."),
     ])
     return short, body, nxt, faq
+
+
+def tirz_table(b, comp, N):
+    """The clinic table of the tirzepatide guide. Until w2's table from the database lands (queue X8, waits for data
+    task 69: intro and renewal price, membership fee, commitment, price per dose step), the site's plan table."""
+    return plan_table(b, comp, N, "price")
+
+
+def g_tirz_price(b, f, N):
+    """Compounded tirzepatide cost (queue block X8, owner 7 Dec 2026). Price only: no dose advice (B-6), no paid link
+    (site-map rules 4.5), every price from the data with its date (S-4)."""
+    comp = [r for r in f["tirz_all"] if r.get("product_kind") == "compounded"]
+    wl = next(g for g in b.ALL_GOALS if g["slug"] == "weight-loss")
+    zep = [r for r in f["tirz_all"] if r.get("product_kind") in b.BRANDED and b.brand_base(r["plan_name"]) == "Zepbound"
+           and not b.other_use(wl, r)]
+    ref = lambda r: N(f"plan-{r['seller_slug']}-{r['plan_slug']}")
+    clinics = len({r["seller_slug"] for r in comp})
+    zclinics = len({r["seller_slug"] for r in zep})
+    # the second sentence of the opening answer: the range, and Zepbound next to it (the lead gives the lowest price and date)
+    short = ((f"Plans run from {b.usd(comp[0]['price_monthly'])} to {b.usd(comp[-1]['price_monthly'])} a month "
+              f"({len(comp)} plans){ref(comp[-1])}" if len(comp) > 1 else "")
+             + (f", against {b.usd(zep[0]['price_monthly'])} a month or more for Zepbound, the FDA-approved brand{ref(zep[0])}" if zep and len(comp) > 1 else "")
+             + ("." if len(comp) > 1 else ""))
+    fees = [r for r in comp if r.get("membership_fee_monthly") is not None and float(r["membership_fee_monthly"]) > 0]
+    allin = sum(r.get("membership_fee_monthly") is not None and float(r["membership_fee_monthly"]) == 0 for r in comp)
+    unknown = sum(r.get("membership_fee_monthly") is None for r in comp)
+    fee_ex = max(fees, key=lambda r: float(r["membership_fee_monthly"]), default=None)
+    fee_p = ("<p>" + (f"Of the {len(comp)} plans, {allin} say{'s' if allin == 1 else ''} the price is all-in and "
+                      f"{len(fees)} show{'s' if len(fees) == 1 else ''} a monthly care fee. " if comp else "")
+             + (f"The highest care fee we found is {b.usd(fee_ex['membership_fee_monthly'])} a month, at "
+                f"{b.seller_base(fee_ex['seller_name'])}.{ref(fee_ex)} " if fee_ex else "")
+             + (f"For {unknown} plan{'s' if unknown != 1 else ''} the clinic's page did not show whether a fee is added, so ask before you sign up." if unknown else "")
+             + "</p>")
+    newest = max((r["last_seen"] for r in comp + zep), default=None)
+    zep_li = "".join(f"<li>{b.seller_base(r['seller_name'])}, {r['plan_name']}: {b.usd(r['price_monthly'])}/mo, {b.care_note(r)}{ref(r)}</li>"
+                     for r in zep)
+    zep_h = (f"""
+<h2>How does it compare with Zepbound?</h2>
+<p>Zepbound is the brand tirzepatide, FDA approved for weight management.{N('label-zepbound')} At the {b.plural(zclinics, 'online clinic')} we track that sell it, Zepbound plans cost:</p>
+<ul>{zep_li}</ul>
+<p>A brand plan gets you the approved product. A compounded plan gets you a pharmacy-made copy the FDA has not checked. Our guide <a href="/learn/semaglutide-vs-tirzepatide-price/">Semaglutide vs tirzepatide</a> puts both medicines side by side, brand and compounded.</p>""") if zep else ""
+    body = f"""
+<h2>What do online clinics charge?</h2>
+<p>Every compounded tirzepatide plan at the {b.plural(clinics, 'online clinic')} we track, cheapest first. Prices are the clinics' published monthly prices{f", checked {nice(newest)}" if newest else ""}.</p>
+{tirz_table(b, comp, N) if comp else "<p>We show these prices once the clinic plans are in our database.</p>"}
+<p>A clinic with an FDA warning letter is still listed. The letter is public record, and the chip opens our <a href="{b.LETTERS_URL}">letters page</a>. To compare the clinics with their checks and the brand plans, see our <a href="/weight-loss/">weight loss page</a>.</p>
+
+<h2>What is in the price, and what is not?</h2>
+<p>Many clinics charge for the medicine and for the care around it: the prescriber, the check-ins and messages. Some fold it into one price, some add a monthly fee.</p>
+{fee_p}
+<p>Ask each clinic before you sign up:</p>
+<ul>
+<li>Does the price change when the dose changes? The dose is set by your prescriber, and some clinics charge more for higher doses.</li>
+<li>Is the price for one month, or for a plan you pay for several months ahead?</li>
+<li>Is there a monthly care fee on top?</li>
+<li>Which pharmacy makes it, and is it a 503A pharmacy or a 503B outsourcing facility?</li>
+</ul>
+
+<h2>Is compounded tirzepatide legal?</h2>
+<p>Compounded tirzepatide is a copy made by a pharmacy for a patient with a prescription. It is not FDA approved: the FDA does not check a compounded medicine's safety, effectiveness or quality before it is sold.{N('fda-compounding')}</p>
+<p>A pharmacy may make copies of a medicine that is on the FDA's drug shortages list, if it meets the conditions in federal law.{N('fda-compounding')} That is how compounded tirzepatide came to be sold. The FDA said the tirzepatide shortage was resolved in October 2024, and its page says tirzepatide is not on the shortage list.{N('fda-glp1-supply')} Online clinics still sell compounded plans.</p>
+<p>Regular pharmacies work under section 503A of the law and are mainly overseen by state boards; outsourcing facilities (503B) follow federal manufacturing rules and the FDA inspects them.{N('fda-compounding')} Our guide <a href="/learn/what-is-a-503a-pharmacy/">What is a 503A pharmacy?</a> explains the difference, and <a href="/learn/compounded-vs-brand-glp-1/">Compounded vs brand GLP-1</a> explains the copy rules.</p>
+{zep_h}
+
+<h2>What has the FDA warned about?</h2>
+<p>The FDA has counted more than 730 reports of side effects linked to compounded tirzepatide, as of 31 May 2026, and says the real number is likely higher because most pharmacies do not have to report them.{N('fda-glp1-concerns')}</p>
+<p>Compounded versions are often sent in vials that hold several doses, which you draw up yourself.{N('fda-glp1-concerns')} We do not give doses. Our <a href="/peptides/tirzepatide/">tirzepatide page</a> has its FDA status and every brand.</p>
+<p>None of this is medical advice. Your prescriber can tell you which medicine and which dose fit you.</p>"""
+    nxt = (("/weight-loss/", "Compare clinic prices"), ("/learn/compounded-vs-brand-glp-1/", "Compounded vs brand guide"))
+    return short, body, nxt
 
 
 def glp1_words(b, r):
@@ -3065,7 +3147,7 @@ TEXTS = {"is-bpc-157-legal": g_bpc, "are-peptides-safe": g_safe, "how-to-read-a-
          "best-peptides-for-weight-loss": g_wl, "peptides-vs-steroids": g_steroids,
          "fda-approved": g_fda_approved, "prescription": g_prescription,
          "injections": g_injections, "supplements": g_supplements, "bpc-157-prescription-online": g_bpc_rx,
-         "copper-peptide-serum": g_copper_serum}
+         "copper-peptide-serum": g_copper_serum, "compounded-tirzepatide-price": g_tirz_price}
 
 
 GUIDE_DATES = {}
@@ -3119,7 +3201,7 @@ def article_schema(b, g):
 
 def related(slug):
     """The related guides strip (pages.md, Guide): up to five other guides as text links, those on the same topic first."""
-    others = sorted((g for g in GUIDES if g["slug"] != slug), key=lambda g: TOPIC[g["slug"]] != TOPIC[slug])
+    others = sorted((g for g in GUIDES if g["slug"] != slug and not g.get("quiet")), key=lambda g: TOPIC[g["slug"]] != TOPIC[slug])
     items = "".join(f'<li><a href="/learn/{g["slug"]}/">{g["title"]}</a></li>' for g in others[:RELATED_MAX])
     return (f'<section class="related" aria-labelledby="related-h"><h2 id="related-h" class="h-sources">Related guides</h2>'
             f'<ul>{items}</ul></section>')
@@ -3153,6 +3235,9 @@ def lead(b, f, N, slug):
     if slug == "compounded-semaglutide-price":
         x = low(f["sema_comp"])
         return f"Compounded semaglutide {x[0]}{x[1]}, checked {nice(x[2])}." if x else ""
+    if slug == "compounded-tirzepatide-price":
+        x = low([r for r in f["tirz_all"] if r.get("product_kind") == "compounded"])
+        return f"Compounded tirzepatide {x[0]}{x[1]}, checked {nice(x[2])}." if x else ""
     if slug == "semaglutide-vs-tirzepatide-price":
         return two("Semaglutide", low(f["sema_all"]), "tirzepatide", low(f["tirz_all"]))
     if slug == "best-peptides-for-weight-loss":  # the two approved brands, from their clinic plans (not Ozempic or Mounjaro)
