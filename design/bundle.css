@@ -767,3 +767,22 @@ p.not-in{margin:4px 0 0}
 .missing-n:focus-visible{outline:3px solid var(--clinic);outline-offset:2px}
 .missing-list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .missing-n:hover .missing-list,.missing-n:focus .missing-list{z-index:60;left:0;top:calc(100% + 6px);width:max-content;max-width:min(32ch,calc(100vw - 32px));height:auto;overflow:visible;clip-path:none;padding:8px 10px;background:var(--ink);color:var(--white);border-radius:var(--radius-control);box-shadow:var(--shadow-card);white-space:normal;font-size:13px}
+/* 3D buttons and tiles (option B round 1, 7 Dec 2026: moved from the preview layer, same values; localhost-look.md, The 3D buttons and tiles). !important stays until the layer is empty, so the cascade is unchanged. */
+.pv-buy.pv-buy-aff{background:linear-gradient(180deg,var(--action-top) 0%,var(--action) 100%)!important;color:#fff!important;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 4px 12px rgba(14,124,79,.22)}
+.pv-buy.pv-buy-aff:hover{background:linear-gradient(180deg,var(--action) 0%,var(--action-edge) 100%)!important}
+.pv-buy:not(.pv-buy-aff){background:#fff!important;color:#0F1D2B!important;border-color:#0F1D2B!important;box-shadow:none}
+.pv-buy:not(.pv-buy-aff):hover{background:#EEF4FA!important}
+.pv-buy{white-space:normal!important;line-height:1.2;padding-top:6px;padding-bottom:6px;overflow-wrap:anywhere}
+.btn-ink{background:linear-gradient(180deg,var(--ink-top) 0%,var(--ink) 100%)!important}
+.pv-buy.pv-buy-aff,.btn-action{background:linear-gradient(180deg,var(--action-top) 0%,var(--action) 100%)!important;border-color:var(--action-edge)!important;color:#fff!important;box-shadow:var(--shadow-paid)!important;transition:transform .12s,box-shadow .12s}
+.pv-buy.pv-buy-aff:hover,.btn-action:hover{background:linear-gradient(180deg,var(--action) 0%,var(--action-edge) 100%)!important;transform:translateY(-1px);box-shadow:var(--shadow-paid-hover)!important}
+.btn-ink{box-shadow:var(--shadow-ink)!important;transition:transform .12s,box-shadow .12s}
+.btn-ink:hover{transform:translateY(-1px);box-shadow:var(--shadow-ink-hover)!important}
+.gs-opt,.pv-opt,.pv-buy:not(.pv-buy-aff),.btn-line,.goal-pill{background:linear-gradient(180deg,var(--tile-top) 0%,var(--tile-low) 100%)!important;border:1px solid var(--tile-line)!important;border-bottom-color:var(--tile-line-low)!important;box-shadow:var(--shadow-tile)!important;transition:transform .12s,box-shadow .12s,border-color .12s}
+.pv-buy:not(.pv-buy-aff){border-color:#0F1D2B!important;border-bottom-color:#0F1D2B!important}
+.gs-opt:hover,.pv-opt:hover,.pv-buy:not(.pv-buy-aff):hover,.btn-line:hover,.goal-pill:hover{transform:translateY(-2px);border-color:#0B5CAD!important;box-shadow:var(--shadow-tile-hover)!important}
+.pv-buy:not(.pv-buy-aff):hover{border-color:#0F1D2B!important}
+.gs-opt:active,.pv-opt:active,.pv-buy:active,.btn-line:active,.goal-pill:active,.btn-action:active,.btn-ink:active{transform:translateY(1px)}
+.pv-opt[aria-pressed="true"],.gs-opt[aria-pressed="true"]{background:linear-gradient(180deg,var(--chosen-top) 0%,var(--chosen-low) 100%)!important;border-color:#0B5CAD!important;box-shadow:var(--shadow-chosen)!important}
+.gs-opt .gs-ic{filter:drop-shadow(0 2px 3px rgba(11,52,96,.18))}
+@media(prefers-reduced-motion:reduce){.gs-opt,.pv-opt,.pv-buy,.btn-line,.goal-pill,.btn-action,.btn-ink{transition:none!important;transform:none!important}}
