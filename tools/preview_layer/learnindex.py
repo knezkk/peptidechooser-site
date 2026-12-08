@@ -25,6 +25,16 @@ for sl, title, desc in re.findall(r'<li><h3><a href="/learn/([^/]+)/">(.*?)</a><
     mins = (re.search(r'(\d+) min read', ps) or [None, ''])[1] or str(max(2, round(len(tx((re.search(r'<main.*?</main>', ps, re.S) or [''])[0]).split()) / 220)))
     chk = (re.search(r'Checked ([A-Z][a-z]{2} \d{1,2}, \d{4})', ps) or [None, ''])[1]
     items[sl] = dict(t=tx(title), d=tx(desc), m=mins, c=chk, k=TOPIC[sl])
+# a guide main builds that the approved copy's hub does not list (queue X15, 8 Dec 2026): its card from guides.py, as main's hub
+# shows it (title and line), so the guide is linked from /learn/ and lands in sitemap-guide.xml
+sys.path.insert(0, os.environ.get('PL_REPO') or os.path.dirname(os.path.dirname(here))); import guides as _G
+for _g in _G.GUIDES:
+    sl = _g['slug']; p = f'{R}/learn/{sl}/index.html'
+    if sl in items or sl not in TOPIC or not os.path.isfile(p): continue
+    ps = open(p, encoding='utf-8').read()
+    if 'http-equiv="refresh"' in ps: continue
+    items[sl] = dict(t=_g['title'], d=_g['line'], m=(re.search(r'(\d+) min read', ps) or [None, '2'])[1],
+                     c=(re.search(r'Checked ([A-Z][a-z]{2} \d{1,2}, \d{4})', ps) or [None, ''])[1], k=TOPIC[sl])
 def card(sl, big=False):
     i = items[sl]; k = i['k']
     meta = ' · '.join(x for x in [f"{i['m']} min read" if i['m'] else '', f"checked {i['c']}" if i['c'] else ''] if x)

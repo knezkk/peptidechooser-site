@@ -18,6 +18,7 @@ until then the pack's frozen JSON is used.
 import hashlib, glob, json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+os.environ.setdefault("PL_REPO", os.path.dirname(os.path.dirname(HERE)))  # the repo, for steps that read guides.py (learnindex, X15)
 SNAPSHOT = False
 ORDER = ["newpairs", "dirs", "pairpage", "patch_pages", "faq_goals", "peplist", "presets", "peppage", "customcmp",
          "legalpage", "letterspage", "sellerpage", "sellersplit", "clinicpages", "learncopy", "learnbody", "learnpage",

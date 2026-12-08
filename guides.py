@@ -1111,7 +1111,7 @@ def g_ghk(b, f, N):
     return short, body, nxt
 
 
-def plan_table(b, rows, N, kind):
+def plan_table(b, rows, N, kind, approved=True):
     """A table of clinic plans (the site's tbl part): clinic as text or our page, plan, what it is or the care fee, per
     month, the FDA letter chip to our letters page and the day the price was checked. No link to any clinic site."""
     trs, named = [], set()
@@ -1119,15 +1119,19 @@ def plan_table(b, rows, N, kind):
         n = r.get("fda_letter_count") or 0
         letter = (f'<a class="chip chip-warn chip-link" href="{b.letter_href(r["seller_slug"])}">FDA letter {nice(r["last_fda_letter_date"])}</a>'
                   if n and r.get("last_fda_letter_date") else '<span class="no-letter">none</span>')
-        what = plan_kind_words(r) if kind == "hair" else glp1_words(b, r) if kind == "glp1" else b.care_note(r)
+        # "clinic": the live guide's clinic table part (tbl-clinics, care fee under the price) for the new price guides
+        # (queue X15, D-21); a substance with no approved product never reads "FDA approved"
+        what = (plan_kind_words(r) if kind == "hair" else glp1_words(b, r) if kind == "glp1"
+                else ("Compounded, not FDA approved" if r.get("product_kind") == "compounded" else glp1_words(b, r) if approved else "Not FDA approved")
+                if kind == "clinic" else b.care_note(r))
         ref = N(f"plan-{r['seller_slug']}-{r['plan_slug']}")
         trs.append(f'<tr><td>{b.clinic_link(r["seller_slug"], b.seller_base(r["seller_name"]))}</td><td data-l="Plan">{b.explain_brand(r["plan_name"], named)}</td>'
                    f'<td data-l="{"Care fee" if kind == "price" else "What it is"}">{what}</td>'
                    f'<td data-l="Per month"><span class="num">{b.usd(r["price_monthly"])}</span>{ref}'
-                   + (f'<span class="sub">{b.care_note(r)}</span>' if kind == "glp1" else "") + '</td>'
+                   + (f'<span class="sub">{b.care_note(r)}</span>' if kind in ("glp1", "clinic") else "") + '</td>'
                    f'<td data-l="FDA letter">{letter}</td><td data-l="Checked">{nice(r["last_seen"])}</td></tr>')
     third = "Care fee" if kind == "price" else "What it is"
-    cls = "tbl tbl-cards tbl-clinics" if kind == "glp1" else "tbl tbl-cards"  # the clinic table part, care fee under the price
+    cls = "tbl tbl-cards tbl-clinics" if kind in ("glp1", "clinic") else "tbl tbl-cards"  # the clinic table part, care fee under the price
     return (f'<div class="tbl-wrap"><table class="{cls}"><thead><tr><th scope="col">Clinic</th><th scope="col">Plan</th>'
             f'<th scope="col">{third}</th><th scope="col">Per month</th><th scope="col">FDA letter</th><th scope="col">Checked</th>'
             f'</tr></thead><tbody>{"".join(trs)}</tbody></table></div>')
@@ -1282,6 +1286,12 @@ def shown_plans(b, rows):
     return sorted(rows, key=lambda r: (float(r["price_monthly"]), r["seller_name"]))
 
 
+def tirz_table(b, comp, N, approved=True):
+    """The clinic table of the tirzepatide guide. Until w2's table from the database lands (queue X8, waits for data
+    task 69: intro and renewal price, membership fee, commitment, price per dose step), the site's plan table."""
+    return plan_table(b, comp, N, "clinic", approved)
+
+
 def g_tirz_price(b, f, N):
     """Compounded tirzepatide cost (queue block X8, owner 7 Dec 2026). Price only: no dose advice (B-6), no paid link
     (site-map rules 4.5), every price from the data with its date (S-4)."""
@@ -1293,10 +1303,9 @@ def g_tirz_price(b, f, N):
     clinics = len({r["seller_slug"] for r in comp})
     zclinics = len({r["seller_slug"] for r in zep})
     # the second sentence of the opening answer: the range, and Zepbound next to it (the lead gives the lowest price and date)
-    short = ((f"Plans run from {b.usd(comp[0]['price_monthly'])} to {b.usd(comp[-1]['price_monthly'])} a month "
-              f"({len(comp)} plans){ref(comp[-1])}" if len(comp) > 1 else "")
-             + (f", against {b.usd(zep[0]['price_monthly'])} a month or more for Zepbound, the FDA-approved brand{ref(zep[0])}" if zep and len(comp) > 1 else "")
-             + ("." if len(comp) > 1 else ""))
+    short = ((f"The highest of the {len(comp)} plans is {b.usd(comp[-1]['price_monthly'])} a month{ref(comp[-1])}" if len(comp) > 1 else "")
+             + ("." if len(comp) > 1 else "")
+             + (f" Zepbound, the FDA-approved brand, starts at {b.usd(zep[0]['price_monthly'])} a month{ref(zep[0])}." if zep and len(comp) > 1 else ""))
     fees = [r for r in comp if r.get("membership_fee_monthly") is not None and float(r["membership_fee_monthly"]) > 0]
     allin = sum(r.get("membership_fee_monthly") is not None and float(r["membership_fee_monthly"]) == 0 for r in comp)
     unknown = sum(r.get("membership_fee_monthly") is None for r in comp)
@@ -1353,8 +1362,7 @@ def g_serm_price(b, f, N):
     orders = b.pep_order_plans("sermorelin")
     ref = lambda r: N(f"plan-{r['seller_slug']}-{r['plan_slug']}")
     clinics = len({r["seller_slug"] for r in plans})
-    short = ((f"Plans run from {b.usd(plans[0]['price_monthly'])} to {b.usd(plans[-1]['price_monthly'])} a month "
-              f"({len(plans)} plans){ref(plans[-1])}. " if len(plans) > 1 else "")
+    short = ((f"The highest of the {len(plans)} plans is {b.usd(plans[-1]['price_monthly'])} a month{ref(plans[-1])}. " if len(plans) > 1 else "")
              + f"No FDA-approved sermorelin is sold today, so what clinics prescribe is made by a pharmacy.{N('drugsfda-serm')}")
     fees = [r for r in plans if r.get("membership_fee_monthly") is not None and float(r["membership_fee_monthly"]) > 0]
     allin = sum(r.get("membership_fee_monthly") is not None and float(r["membership_fee_monthly"]) == 0 for r in plans)
@@ -1371,7 +1379,7 @@ def g_serm_price(b, f, N):
     body = f"""
 <h2>What do online clinics charge for sermorelin?</h2>
 <p>Every sermorelin plan at the {b.plural(clinics, 'online clinic')} we track, cheapest first. Prices are the clinics' published monthly prices{f", checked {nice(newest)}" if newest else ""}.</p>
-{tirz_table(b, plans, N) if plans else "<p>We show these prices once the clinic plans are in our database.</p>"}
+{tirz_table(b, plans, N, approved=False) if plans else "<p>We show these prices once the clinic plans are in our database.</p>"}
 <p>A clinic with an FDA warning letter is still listed. The letter is public record, and the chip opens our <a href="{b.LETTERS_URL}">letters page</a>.</p>
 {order_p}
 
