@@ -3583,6 +3583,13 @@ h2:not(.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .
 .prose .pv-gtable a.pt-pn, .prose .pv-gtable a.pv-sn { color: var(--ink); }
 .prose .pv-gtable a.pt-ours { color: var(--ink-2); }
 .prose .pv-gtable a.pt-ours:hover, .prose .pv-gtable a.pv-sn:hover { color: var(--ink); }
+/* X11 (owner, 7 Dec 2026, 12:40; w2 X15): the "Where to buy" part spans the frame (1132px) at every width, under the
+   side column (the build closes the two-column grid before it); the text above and below it stays 760px. */
+.lg2 .lg-wrap > .lg-wide { max-width: none; }
+.lg2 .lg-body > .pv-gtable { max-width: none; }
+/* its 8th column, "Price by dose" (w2 X8e, B-6a); under 1001px the part's own two-column cards apply */
+@media (min-width: 1001px) { .pv-dose .pt-row { grid-template-columns: minmax(0,1.15fr) minmax(0,1.1fr) 84px minmax(0,.8fr) 84px minmax(0,1.15fr) minmax(0,.75fr) 156px; column-gap: 16px; } }
+@media (min-width: 1600px) { .pv-dose .pt-row { grid-template-columns: minmax(0,1.2fr) minmax(0,1.1fr) 96px minmax(0,.8fr) 96px minmax(0,1.15fr) minmax(0,.75fr) 200px; } }
 /* 8. from 1180px: text 760px, 32px gap, a side column to the right (On this page, sticky; Key facts from the page's tables);
    text + gap + side column = the frame, the same right line as a full-width table. Under 1180px no side column. */
 .lg-side { display: none; }
