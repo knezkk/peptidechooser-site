@@ -9,7 +9,11 @@ part shows it (the monthly price and the plan's terms line under it, data_snapsh
 
 The only differences the owner allowed for a guide (X8d point 5): "Our review", the part's white button to our seller page,
 in place of the green Visit button (a guide carries no paid link, site-map rules 4.5), and no filters, search or sorting.
-Price per dose step has no field yet (data task 70): its column (B-6a, DRAFT) waits for its own block.
+One more owner-named difference (queue block X8e, ODOBRENO PRAVILA - Karlo - 8. 12. 2026 - B-6a): the "Price by dose" column,
+from site.plan_dose_prices (spec 0042, the newest reading per plan): "Same at every dose", the page's dose steps with their
+prices ("2.5 mg $299 · 5 mg $399"), "Not stated", or "Not checked yet" while a plan has no reading. The line "The dose is
+set by your prescriber." stands under the table (B-6a); no advice on a dose and no schedule (B-6). The extra column needs
+w1's grid rule for .pv-dose (to-w1.md). clinic_table() takes the substance, so other guides (sermorelin, w3 X14) use it.
 
 Top 3 picks, from data only (TOP3_RULE); the other rows follow under the part's band "Same products from other clinics"
 and its product group row, paid sellers first (D-14), then cheapest first.
@@ -112,6 +116,35 @@ def _price(r):
     return r["price_standard"] if r.get("price_standard") is not None else r["price_monthly"]
 
 
+DOSE_LINE = "The dose is set by your prescriber."
+
+
+def _mg(v):
+    v = float(v)
+    return f"{v:g}"
+
+
+def _dose(b, r):
+    """The "Price by dose" cell from the plan's newest dose reading (data/site.json plan_doses)."""
+    rd = [x for x in b.DATA.get("plan_doses") or [] if (x["seller_slug"], x["plan_slug"]) == _key(r)]
+    if not rd:
+        return '<span class="pv-muted">Not checked yet</span>'
+    kind = rd[0]["dose_pricing"]
+    if kind == "same_every_dose":
+        return '<span class="pt-fv">Same at every dose</span>'
+    if kind == "per_dose":
+        steps = []
+        for x in rd:
+            if x.get("dose_mg_from") is None or x.get("price_monthly") is None:
+                continue
+            mg = (_mg(x["dose_mg_from"]) if float(x["dose_mg_from"]) == float(x["dose_mg_to"])
+                  else f'{_mg(x["dose_mg_from"])} to {_mg(x["dose_mg_to"])}')
+            steps.append(f'{mg}\u00a0mg {_money(x["price_monthly"]).split("<small>")[0]}')
+        if steps:
+            return '<span class="pt-fv">' + " \u00b7 ".join(steps) + "</span>"
+    return '<span class="pt-fv">Not stated</span>'
+
+
 def _seller(b, r):
     slug, name = r["seller_slug"], b.seller_base(r["seller_name"])
     lg = ((b.CLINIC_PROFILES.get(slug) or {}).get("logo_path") or (b.TOOL_LOGOS.get(slug) or {}).get("logo_path")
@@ -122,15 +155,16 @@ def _seller(b, r):
     return tile + f'<a class="pv-sn" href="/sellers/{slug}/">{escape(name)}</a>'
 
 
-def _row(b, r, tag=None):
+def _row(b, r, sub, tag=None):
     terms = _terms(r)
     return (f'<div class="pt-row{" pt-pick" if tag else ""}" role="row" data-it="{escape(b.clean(r["plan_name"]))}">'
             f'<div class="pt-c pt-prod" role="cell">' + (f'<span class="pt-yours pt-t-{tag.lower()}">{tag}</span>' if tag else "")
-            + '<a class="pt-pn" href="/peptides/tirzepatide/">Tirzepatide</a></div>'
+            + f'<a class="pt-pn" href="/peptides/{sub[0]}/">{escape(sub[1])}</a></div>'
             f'<div class="pt-c pt-seller" role="cell">{_seller(b, r)}</div>'
             f'<div class="pt-c pt-type" role="cell" data-l="FDA status">{_badge("Pharmacy-made", "pharmacy", "b-a", PHARMACY_TIP)}</div>'
             f'<div class="pt-c pt-form" role="cell" data-l="How you take it"><span class="pt-fv">{_form(r)}</span></div>'
             f'<div class="pt-c pt-score" role="cell" data-l="Is the seller legit?">{_verdict(b, r)}</div>'
+            f'<div class="pt-c pt-dose" role="cell" data-l="Price by dose">{_dose(b, r)}</div>'
             f'<div class="pt-c pt-price" role="cell" data-l="Price"><span class="pv-pr">{_money(_price(r))}</span>'
             + (f'<span class="pv-it">{escape(terms)}</span>' if terms else "") + "</div>"
             f'<div class="pt-c pt-act" role="cell"><a class="pt-ours" href="/sellers/{r["seller_slug"]}/">Our review</a></div></div>')
@@ -157,9 +191,10 @@ def top3(b, rows):
     return picks
 
 
-def tirz_clinic_table(b, rows, N=None):
-    """rows: the guide's compounded tirzepatide plans. Only clinics with a page on our site (the row's button goes there)
-    and a monthly price; the part shows nothing else."""
+def clinic_table(b, rows, sub_slug, sub_name):
+    """The "Where to buy" part for one substance's guide: rows are its compounded plans. Only clinics with a page on our
+    site (the row's button goes there) and a monthly price; the part shows nothing else."""
+    sub = (sub_slug, sub_name)
     rows = [r for r in rows if r.get("price_monthly") is not None and r["seller_slug"] in b.PROFILES]
     picks = top3(b, rows)
     order = {"Cheapest": 0, "Recommended": 1, "Premium": 2}
@@ -169,16 +204,21 @@ def tirz_clinic_table(b, rows, N=None):
                                  b.seller_base(r["seller_name"]).lower(), r["plan_slug"]))
     head = ('<div class="pt-row pt-head" role="row">' + "".join(
         f'<div class="pt-c" role="columnheader">{h}</div>' for h in
-        ("Product", "Seller", "FDA status", "How you take it", "Is the seller legit?", "Price", "")) + "</div>")
+        ("Product", "Seller", "FDA status", "How you take it", "Is the seller legit?", "Price by dose", "Price", "")) + "</div>")
     body = ""
     if top:
         body += (f'<div class="pt-band pt-band-top" role="row"><div role="cell"><strong>Our top {len(top)} picks for compounded '
-                 'tirzepatide</strong> <small>(cheapest, best fit and premium)</small></div></div>'
-                 + "".join(_row(b, r, picks[_key(r)]) for r in top))
+                 f'{escape(sub_name.lower())}</strong> <small>(cheapest, best fit and premium)</small></div></div>'
+                 + "".join(_row(b, r, sub, picks[_key(r)]) for r in top))
     if rest:
         body += ('<div class="pt-band" role="row"><div role="cell"><strong>Same products from other clinics</strong></div></div>'
-                 '<div class="pt-group pt-pgroup" role="row"><div role="cell"><strong>Tirzepatide</strong></div></div>'
-                 '<div class="pt-gbody">' + "".join(_row(b, r) for r in rest) + "</div>")
-    return ('<div class="pv-gtable" data-order="paid-first"><div class="pt-table" role="table" '
-            'aria-label="Compounded tirzepatide plans at online clinics">' + head + body + "</div></div><!--/pv-gtable-->"
-            + TIP_SCRIPT)
+                 f'<div class="pt-group pt-pgroup" role="row"><div role="cell"><strong>{escape(sub_name)}</strong></div></div>'
+                 '<div class="pt-gbody">' + "".join(_row(b, r, sub) for r in rest) + "</div>")
+    return ('<div class="pv-gtable pv-dose" data-order="paid-first"><div class="pt-table" role="table" '
+            f'aria-label="Compounded {escape(sub_name.lower())} plans at online clinics">' + head + body + "</div></div><!--/pv-gtable-->"
+            + f'<p class="pv-tnote">{DOSE_LINE}</p>' + TIP_SCRIPT)
+
+
+def tirz_clinic_table(b, rows, N=None):
+    """The tirzepatide guide's table (w3's tirz_table() calls this)."""
+    return clinic_table(b, rows, "tirzepatide", "Tirzepatide")

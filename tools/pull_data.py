@@ -372,6 +372,12 @@ def main():
         "from site.plan_prices order by seller_slug, plan_slug")
     # spec 0036 decision 5: per comparable plan, the cheapest comparable plan of another seller (same medicine, regulatory
     # group and form family), with its intro terms; the site decides what to show (queue block 48)
+    # spec 0042 (data task 70; queue block X8e, owner 8 Dec 2026): the newest dose reading of each listed plan, one row per
+    # dose step ("per_dose") or one row without a step ("same_every_dose", "not_stated"); empty until the view exists
+    d["plan_doses"] = rows(
+        "select seller_slug, plan_slug, dose_pricing, dose_mg_from, dose_mg_to, price_monthly, billing_cycle, "
+        "price_per_cycle, observed_at, source_id, source_url from site.plan_dose_prices "
+        "order by seller_slug, plan_slug, dose_mg_from nulls first") if has_view("plan_dose_prices") else []
     d["cheapest_elsewhere"] = rows(
         "select seller_slug, plan_slug, other_seller_slug, other_seller_name, other_plan_slug, other_plan_name, "
         "other_comparable_monthly, other_price_monthly, other_membership_fee_monthly, other_commitment_months, "

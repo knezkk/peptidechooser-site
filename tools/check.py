@@ -2250,7 +2250,7 @@ def guide_paid_first_rows(html):
     """A guide's tables marked data-order="paid-first" (the "Where to buy" part, queue block X8): each div row as a table
     row of a clinic table, so check_paid_first reads them like any other list."""
     out = ""
-    for t in re.findall(r'<div class="pv-gtable" data-order="paid-first">(.*?)<!--/pv-gtable-->', html, re.S):
+    for t in re.findall(r'<div class="pv-gtable[^"]*" data-order="paid-first">(.*?)<!--/pv-gtable-->', html, re.S):
         rows = "".join("<tr>" + x + "</tr>" for x in t.split('class="pt-row')[1:])
         out += '<table class="tbl tbl-clinics">' + rows + "</table>"
     return out
