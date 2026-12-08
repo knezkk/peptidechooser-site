@@ -119,7 +119,7 @@ async function settle(page) {
         // D-17 (task X4, owner 6 Dec 2026): one size per kind of text. Every section H2 is 28px from 900px and 26px under it,
         // weight 800; every H1 is 44px from 900px and 32px under it. Not section H2s (localhost-look.md, Type): the goal
         // question title, card, list and group headings, fact group heads, "Quick answer", compare column names, summaries.
-        const NOT_SECTION = '.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .cp2-gh h2, .lx-gh h2, .ab-card h2, .decide-card h2, .flow-hd h2, .lg-next h2, .lg-rel h2, .subscribe h2, .lg-l, .vh, .sr-only';
+        const NOT_SECTION = '.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .cp2-gh h2, .lx-gh h2, .ab-card h2, .decide-card h2, .flow-hd h2, .lg-next h2, .lg-rel h2, .subscribe h2, .lg-l, .lg-side h2, .vh, .sr-only';
         const sizes = [];
         const wantH2 = iw >= 900 ? '28px' : '26px', wantH1 = iw >= 900 ? '44px' : '32px';
         for (const e of document.querySelectorAll('h2')) {
@@ -140,6 +140,71 @@ async function settle(page) {
       if (r.sw > r.iw + (p === '/contact/' && w === 320 ? 8 : 0)) problems.push(`${w}px ${p}: page scrolls sideways (${r.sw} > ${r.iw})${r.widest ? ': ' + r.widest : ''}`);
       if (r.outside) problems.push(`${w}px ${p}: ${r.outside} element(s) past the right edge: ${r.which.join(', ')}`);
       if (r.top) problems.push(`${w}px ${p}: first text under the H1 under 90% of the content width: ${r.top}`);
+    }
+    await page.close();
+  }
+  // D-20 (task X10, owner 7 Dec 2026): on every guide, at 390, 900, 1180, 1440 and 1920px, running text is at most 760px and
+  // starts on the H1's left line; no table is wider than its card; from 1180px the side column ends on the frame's right line.
+  // On every page at 390 and 1440px the text in a chip, badge or button sits in the middle top to bottom (1px allowed).
+  const guides = list.filter((p) => /^\/learn\/[^/]+\/$/.test(p));
+  for (const w of [390, 900, 1180, 1440, 1920]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+    for (const p of guides) {
+      await page.goto(`http://127.0.0.1:${port}${p}`, { waitUntil: 'load' }); await settle(page);
+      const r = await page.evaluate(() => {
+        const bad = [], h1 = document.querySelector('main h1');
+        if (!h1 || !document.querySelector('.lg2')) return bad;
+        const L = h1.getBoundingClientRect().left;
+        for (const e of document.querySelectorAll('.lg2 .lg-body p, .lg2 .lg-body li, .lg2 .lg-body > ul, .lg2 .lg-body > ol, .lg2 .lg-ed')) {
+          if (!e.offsetParent || e.closest('table, .pv-gtable, .tbl-wrap')) continue;
+          const b = e.getBoundingClientRect();
+          if (b.width > 760.5 || b.left < L - 1) bad.push(`text ${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 30)}" ${Math.round(b.width)}px at ${Math.round(b.left)} (H1 at ${Math.round(L)})`);
+        }
+        for (const t of document.querySelectorAll('.lg2 table')) {
+          if (!t.offsetParent || t.closest('.pv-gtable')) continue;
+          const c = t.parentElement;
+          // a phone may scroll a wide table inside its card; from 900px nothing scrolls sideways
+          const ox = getComputedStyle(c).overflowX;
+          if (innerWidth < 900 && (ox === 'auto' || ox === 'scroll')) continue;
+          if (t.getBoundingClientRect().width > c.getBoundingClientRect().width + 1) bad.push(`table ${Math.round(t.getBoundingClientRect().width)}px in a ${Math.round(c.getBoundingClientRect().width)}px card`);
+        }
+        const side = document.querySelector('.lg-side'), wrap = document.querySelector('.lg2 .lg-wrap');
+        if (innerWidth >= 1180 && side && side.offsetParent) {
+          const ws = getComputedStyle(wrap), R = wrap.getBoundingClientRect().right - parseFloat(ws.paddingRight);
+          if (Math.abs(side.getBoundingClientRect().right - R) > 1) bad.push(`side column ends at ${Math.round(side.getBoundingClientRect().right)}, the frame at ${Math.round(R)}`);
+        }
+        return bad.slice(0, 4);
+      });
+      if (r.length) problems.push(`${w}px ${p}: guide measure (D-20): ${r.join('; ')}`);
+    }
+    await page.close();
+  }
+  for (const w of [390, 1440]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+    for (const p of list) {
+      await page.goto(`http://127.0.0.1:${port}${p}`, { waitUntil: 'load' }); await settle(page);
+      const r = await page.evaluate(() => {
+        const bad = [];
+        // structural: the space above the text equals the space below (1px allowed). A flex box that centres its content is
+        // centred when its padding and border are the same top and bottom; any other box also needs its text to fill its
+        // height (no extra room under the last line). Measuring the glyphs instead would read the font's own uneven box.
+        for (const e of document.querySelectorAll('.chip, .lg-chip, .pbadge, .btn, .pill')) {
+          if (!e.offsetParent) continue;
+          const b = e.getBoundingClientRect(); if (b.height < 12 || b.height > 64) continue;
+          const c = getComputedStyle(e), n = (v) => parseFloat(v) || 0;
+          const top = n(c.paddingTop) + n(c.borderTopWidth), bot = n(c.paddingBottom) + n(c.borderBottomWidth);
+          const flex = /flex|grid/.test(c.display) && (c.alignItems === 'center' || c.placeItems === 'center');
+          let extra = 0;
+          if (!flex) {
+            const lh = c.lineHeight === 'normal' ? 1.2 * n(c.fontSize) : n(c.lineHeight);
+            const inner = b.height - top - bot, lines = Math.max(1, Math.round(inner / lh));
+            extra = inner - lines * lh;
+          }
+          if (Math.abs(top - bot) > 1.01 || extra > 1.01) bad.push(`${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 2).join('.')} "${e.textContent.trim().slice(0, 20)}" ${top.toFixed(1)}/${(bot + extra).toFixed(1)}`);
+        }
+        return bad;
+      });
+      if (r.length) problems.push(`${w}px ${p}: text not centred top to bottom (D-20): ${r.length}: ${r.slice(0, 3).join('; ')}`);
     }
     await page.close();
   }

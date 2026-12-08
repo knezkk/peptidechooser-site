@@ -3231,8 +3231,7 @@ p.ccl-ck { margin:2px 0 6px; font-size:14px; color:var(--ink-2); }
   .lg-body p, .lg-body li { font-size:16.5px; }
 }
 
-.lg-next .btn-row .btn:first-child { background:#15803d; border-color:#15803d; color:#fff; }
-.lg-next .btn-row .btn:first-child:hover { background:#116a32; }
+/* X10 step 6: the first button in "What to do next" keeps its own colour (btn-ink stays ink; green is only the paid Visit) */
 .lg-next .next-links { list-style:none; padding:0; margin:12px 0 0; } .lg-next .next-links li { margin:0; padding:9px 0; border-top:1px solid color-mix(in srgb,var(--gc) 18%,#fff); }
 .lg2 .lg-ref .tt::after { display:none; max-width:min(280px, calc(100vw - 32px)); }
 .lg2 .lg-ref .tt:hover::after, .lg2 .lg-ref .tt:focus::after { display:block; }
@@ -3558,9 +3557,63 @@ td.act .pick-act,td.act .pick-act .btn{max-width:100%!important;min-width:0!impo
    card and list headings (.h-sources, About cards, the guide's next and related cards, the FDA letters subscribe card, the rungs of the legal ladder in a guide (.lg-l)), fact group heads (.pp-fgh),
    the guide's "Quick answer", the compare column names (.cv-n), the group heads on /learn/ and /compare/clinics/,
    option cards and summaries. The list lives in design/pages/localhost-look.md (Type) and tools/check_layout.js. */
-h2:not(.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .cp2-gh h2, .lx-gh h2, .ab-card h2, .decide-card h2, .flow-hd h2, .lg-next h2, .lg-rel h2, .subscribe h2, .lg-l, .vh, .sr-only) {
+h2:not(.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .cp2-gh h2, .lx-gh h2, .ab-card h2, .decide-card h2, .flow-hd h2, .lg-next h2, .lg-rel h2, .subscribe h2, .lg-l, .lg-side h2, .vh, .sr-only) {
   font-size: 26px !important; line-height: 1.2 !important; font-weight: 800 !important; margin-bottom: 16px !important;
 }
 @media (min-width: 900px) {
-  h2:not(.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .cp2-gh h2, .lx-gh h2, .ab-card h2, .decide-card h2, .flow-hd h2, .lg-next h2, .lg-rel h2, .subscribe h2, .lg-l, .vh, .sr-only) { font-size: 28px !important; }
+  h2:not(.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .cp2-gh h2, .lx-gh h2, .ab-card h2, .decide-card h2, .flow-hd h2, .lg-next h2, .lg-rel h2, .subscribe h2, .lg-l, .lg-side h2, .vh, .sr-only) { font-size: 28px !important; }
 }
+
+/* X10 (owner, 7 Dec 2026; rule D-20): the guide template, measured.
+   1. Running text (paragraphs, lists, notes, the author line) is at most 760px and starts on the H1's left line. */
+.lg2 .lg-body > *, .lg2 .lg-body p, .lg2 .lg-body ul, .lg2 .lg-body ol, .lg2 .lg-body li, .lg2 .lg-ed { max-width: 760px; }
+.lg2 .lg-body > .tbl-wrap { max-width: 760px; }
+/* 2. a cluster of source numbers may break between its numbers (the build adds <wbr>), never before its first number */
+.lg2 .nw .lg-ref { white-space: normal; }
+/* 3. the topic chip's text sits in the middle, top to bottom */
+.lg-top .lg-chip { display: inline-flex; align-items: center; }
+/* 4. a clinic table fits its 760px card: the "Checked" date sits under the price (the build moves it) */
+.lg2 .lg-body .tbl .lg-chk { display: block; }
+/* a clinic table fits the 760px card from 900px: it takes the card's width and its cells wrap */
+@media (min-width: 900px) { .lg2 .tbl-wrap > .tbl-cards { width: 100%; table-layout: fixed; } .lg2 .tbl-wrap > .tbl-cards th, .lg2 .tbl-wrap > .tbl-cards td { white-space: normal; overflow-wrap: anywhere; } }
+/* a short two-column table (FDA letters guide) is not cut on phones: it keeps no minimum width */
+.lg2 .tbl-wrap > .tbl:not(.tbl-cards) { min-width: 0; }
+/* 7. the live "Where to buy" part in a guide takes the guide frame's full width, as on /weight-loss/ (w2 X8d, rule D-21) */
+.prose > .pv-gtable { max-width: none; }
+.prose .pv-gtable a.pt-pn, .prose .pv-gtable a.pv-sn { color: var(--ink); }
+.prose .pv-gtable a.pt-ours { color: var(--ink-2); }
+.prose .pv-gtable a.pt-ours:hover, .prose .pv-gtable a.pv-sn:hover { color: var(--ink); }
+/* 8. from 1180px: text 760px, 32px gap, a side column to the right (On this page, sticky; Key facts from the page's tables);
+   text + gap + side column = the frame, the same right line as a full-width table. Under 1180px no side column. */
+.lg-side { display: none; }
+@media (min-width: 1180px) {
+  .lg2 .lg-wrap > .lg-grid { max-width: none; display: grid; grid-template-columns: 760px minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .lg-main { min-width: 0; }
+  .lg-side { display: block; position: sticky; top: 96px; margin-top: 8px; }
+  .lg-grid .lg-toc-top { display: none; }
+}
+.lg-side-h { margin: 0 0 10px; font-size: 16px; font-weight: 800; line-height: 1.3; color: var(--ink); }
+.lg-toc-side, .lg-facts { padding: 18px 20px; border: 1px solid #DCE7F2; border-radius: 16px; background: #fff; box-shadow: var(--shadow-card); }
+.lg-toc-side ul { list-style: none; margin: 0; padding: 0; }
+.lg-toc-side li { margin: 0; border-top: 1px solid #EDF2F8; }
+.lg-toc-side li:first-child { border-top: 0; }
+.lg-toc-side a { display: block; padding: 8px 0; font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--ink); text-decoration: none; }
+.lg-toc-side a:hover { color: var(--clinic); text-decoration: underline; }
+.lg-facts { margin-top: 16px; }
+.lg-facts dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14.5px; }
+.lg-facts dt { color: var(--ink-2); }
+.lg-facts dd { margin: 0; font-weight: 700; color: var(--ink); text-align: right; }
+
+/* X10 step 3: the legal ladder's chips are flex items again (a later .lg-chip rule had made them inline-block, so their text sat high) */
+.lg-rb .lg-chip { display: flex; align-items: center; line-height: 16px; }
+/* X10 step 3: a chip with a tooltip has its dotted line at the bottom; the same 1px clear at the top keeps its text in the middle */
+.chip.tt { border-top: 1px solid transparent; }
+/* X10, owner 8 Dec 2026 ("b plus c"): sources without numbers. B: one quiet line under a paragraph or list names its sources;
+   C: a price in a table links to its source with a dotted line. */
+.lg2 .lg-srcline { margin: -6px 0 16px !important; font-size: 13.5px !important; line-height: 1.5 !important; color: var(--ink-2); }
+.lg2 .lg-srcline a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+.lg2 .lg-srcline a:hover { color: var(--ink); }
+.lg2 .lg-answer .lg-srcline { margin: 8px 0 0 !important; }
+.lg2 a.lg-pl { color: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
+.lg2 a.lg-pl:hover { color: var(--clinic); }
+
