@@ -175,6 +175,19 @@ GUIDES = [
      "h1": "How much does compounded tirzepatide cost?",
      "desc": "Every compounded tirzepatide plan at the online clinics we track, cheapest first, with care fees, FDA letters and the Zepbound plans next to them.",
      "line": "Every compounded tirzepatide plan we track, with care fees and Zepbound prices."},
+    # queue block X14, batch 1 (owner "može", 8 Dec 2026): titles, H1s and descriptions are w3's proposals and wait for
+    # ODOBRENO SEO at the review (S-2). "quiet" as above while the December core update runs.
+    {"slug": "sermorelin-cost", "title": "Sermorelin cost: what online clinics charge", "quiet": True,
+     "needs": lambda b: bool(b.pep_clinic_plans("sermorelin")),
+     "h1": "How much does sermorelin cost?",
+     "desc": "Every sermorelin plan at the online clinics we track, cheapest first, with care fees and FDA letters, and what a prescription online involves.",
+     "line": "Every sermorelin plan we track, with care fees and what a prescription involves."},
+    # "no_sellers": research use only, so no link to the sellers list either (L-2)
+    {"slug": "is-retatrutide-fda-approved", "title": "Is retatrutide FDA approved? Its status and the trials", "quiet": True,
+     "no_sellers": True,
+     "h1": "Is retatrutide FDA approved? Where it stands, and what is approved.",
+     "desc": "Retatrutide is not FDA approved. Its trials, what research-use shops sell, and the approved weight loss medicines online clinics prescribe today.",
+     "line": "Not approved, still in trials, and the approved options for weight loss."},
 ]
 if not os.environ.get("PC_DRAFTS"):
     GUIDES = [g for g in GUIDES if not g.get("draft")]
@@ -242,7 +255,7 @@ TOPIC = {"is-bpc-157-legal": "legal", "are-peptides-safe": "legal", "how-to-read
          "fda-warning-letters-peptides": "data", "cheapest-bpc-157-per-mg": "data",
          "peptide-seller-checks-by-the-numbers": "data", "ozempic-vs-wegovy-price": "glp1", "finasteride-vs-minoxidil": "hair",
          "what-research-use-only-means": "legal",
-         "best-peptides-for-weight-loss": "glp1", "compounded-tirzepatide-price": "glp1", "peptides-vs-steroids": "body", "fda-approved": "legal",
+         "best-peptides-for-weight-loss": "glp1", "compounded-tirzepatide-price": "glp1", "sermorelin-cost": "body", "is-retatrutide-fda-approved": "glp1", "peptides-vs-steroids": "body", "fda-approved": "legal",
          "prescription": "buying", "injections": "legal", "supplements": "buying"}
 RELATED_MAX = 5
 
@@ -357,6 +370,14 @@ SOURCES = {
                    "2021, PubMed 33567185", "https://pubmed.ncbi.nlm.nih.gov/33567185/"),
     "pm-jastreboff-22": ("Jastreboff AM et al., Tirzepatide once weekly for the treatment of obesity (SURMOUNT-1), N Engl J Med 387(3), "
                          "2022, PubMed 35658024", "https://pubmed.ncbi.nlm.nih.gov/35658024/"),
+    # queue block X14 (8 Dec 2026): retatrutide's status, read on the day
+    "drugsfda-reta": ("Drugs@FDA, searched through openFDA for retatrutide: no approved product, 8 Dec 2026",
+                      "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm"),
+    "drugsfda-serm": ("Drugs@FDA, Geref (sermorelin acetate), NDA 019863 and NDA 020443: discontinued, with a Federal Register "
+                      "determination that it was not discontinued or withdrawn for safety or effectiveness reasons; through openFDA, "
+                      "8 Dec 2026", "https://api.fda.gov/drug/drugsfda.json?search=products.active_ingredients.name:SERMORELIN"),
+    "ctgov-reta": ("ClinicalTrials.gov, studies of retatrutide (LY3437943), searched 8 Dec 2026",
+                   "https://clinicaltrials.gov/search?intr=retatrutide"),
     "pm-jastreboff-23": ("Jastreboff AM et al., Triple-hormone-receptor agonist retatrutide for obesity, a phase 2 trial, N Engl J Med "
                          "389(6), 2023, PubMed 37366315", "https://pubmed.ncbi.nlm.nih.gov/37366315/"),
     # guides 23 to 28
@@ -1322,6 +1343,109 @@ def g_tirz_price(b, f, N):
 <p>Compounded versions are often sent in vials that hold several doses, which you draw up yourself.{N('fda-glp1-concerns')} We do not give doses. Our <a href="/peptides/tirzepatide/">tirzepatide page</a> has its FDA status and every brand.</p>
 <p>None of this is medical advice. Your prescriber can tell you which medicine and which dose fit you.</p>"""
     nxt = (("/weight-loss/", "Compare clinic prices"), ("/learn/compounded-vs-brand-glp-1/", "Compounded vs brand guide"))
+    return short, body, nxt
+
+
+def g_serm_price(b, f, N):
+    """Sermorelin cost (queue block X14, owner 8 Dec 2026), on the model of the tirzepatide guide. Price only: no dose advice
+    (B-6), no paid link (site-map rules 4.5), every price from the data with its date (S-4)."""
+    plans = b.pep_clinic_plans("sermorelin")
+    orders = b.pep_order_plans("sermorelin")
+    ref = lambda r: N(f"plan-{r['seller_slug']}-{r['plan_slug']}")
+    clinics = len({r["seller_slug"] for r in plans})
+    short = ((f"Plans run from {b.usd(plans[0]['price_monthly'])} to {b.usd(plans[-1]['price_monthly'])} a month "
+              f"({len(plans)} plans){ref(plans[-1])}. " if len(plans) > 1 else "")
+             + f"No FDA-approved sermorelin is sold today, so what clinics prescribe is made by a pharmacy.{N('drugsfda-serm')}")
+    fees = [r for r in plans if r.get("membership_fee_monthly") is not None and float(r["membership_fee_monthly"]) > 0]
+    allin = sum(r.get("membership_fee_monthly") is not None and float(r["membership_fee_monthly"]) == 0 for r in plans)
+    unknown = sum(r.get("membership_fee_monthly") is None for r in plans)
+    told = [x for x in ((allin, "says the price is all-in", "say the price is all-in"),
+                        (len(fees), "shows a monthly care fee", "show a monthly care fee")) if x[0]]
+    fee_p = ("<p>" + (f"Of the {len(plans)} plans, " + and_list(f"{n} {one if n == 1 else many}" for n, one, many in told) + ". "
+                      if plans and told else "")
+             + (f"For {unknown} plan{'s' if unknown != 1 else ''} the clinic's page did not show whether a fee is added, so ask before you sign up." if unknown else "")
+             + "</p>")
+    order_p = ("<p>Some clinics sell sermorelin by the order instead of by the month. An order price is not a monthly price, "
+               'so we keep those out of this table; our <a href="/peptides/sermorelin/">sermorelin page</a> lists them.</p>') if orders else ""
+    newest = max((r["last_seen"] for r in plans), default=None)
+    body = f"""
+<h2>What do online clinics charge for sermorelin?</h2>
+<p>Every sermorelin plan at the {b.plural(clinics, 'online clinic')} we track, cheapest first. Prices are the clinics' published monthly prices{f", checked {nice(newest)}" if newest else ""}.</p>
+{tirz_table(b, plans, N) if plans else "<p>We show these prices once the clinic plans are in our database.</p>"}
+<p>A clinic with an FDA warning letter is still listed. The letter is public record, and the chip opens our <a href="{b.LETTERS_URL}">letters page</a>.</p>
+{order_p}
+
+<h2>What is in the price, and what is not?</h2>
+<p>Many clinics charge for the medicine and for the care around it: the prescriber, the check-ins and messages. Some fold it into one price, some add a monthly fee.</p>
+{fee_p}
+<p>Ask each clinic before you sign up:</p>
+<ul>
+<li>Is it an injection, a tablet under the tongue or a troche? Clinics sell sermorelin in different forms, at different prices.</li>
+<li>Does the price change when the dose changes? The dose is set by your prescriber.</li>
+<li>Is the price for one month, or for a plan you pay for several months ahead?</li>
+<li>Is there a monthly care fee on top, and are lab tests included?</li>
+</ul>
+
+<h2>Is sermorelin FDA approved?</h2>
+<p>Not as a product you can buy today. The FDA approved a sermorelin medicine, Geref, years ago. It is no longer sold, and the FDA has determined that it was not taken off the market for reasons of safety or effectiveness.{N('drugsfda-serm')}</p>
+<p>What online clinics sell is compounded sermorelin: a pharmacy makes it for a patient with a prescription. A compounded medicine is not FDA approved, and the FDA does not check its safety, effectiveness or quality before it is sold.{N('fda-compounding')} Our <a href="/peptides/sermorelin/">sermorelin page</a> has its status and every seller we track.</p>
+
+<h2>Can you get sermorelin on prescription online?</h2>
+<p>Yes. Every clinic in the table is an online clinic: a prescriber looks at your answers, and often at your lab results, and decides whether sermorelin fits you. If it does, a pharmacy makes it and sends it to you.</p>
+<p>A prescriber may also say no, or suggest something else. Our <a href="/growth-hormone/">growth hormone page</a> puts sermorelin next to the other options people ask about, with their FDA status.</p>
+<p>None of this is medical advice. Your prescriber can tell you whether sermorelin fits you, and which dose.</p>"""
+    nxt = (("/growth-hormone/", "Compare growth hormone options"), ("/peptides/sermorelin/", "Sermorelin: status and sellers"))
+    return short, body, nxt
+
+
+def g_reta(b, f, N):
+    """Is retatrutide FDA approved? (queue block X14, owner 8 Dec 2026), on the model of /learn/is-bpc-157-legal/. No table of
+    retatrutide sellers and no link to them (L-2); the legal option today is the approved medicines at clinics (B-8)."""
+    st = b.pep_status("retatrutide")
+    shops = len({r["seller_slug"] for r in b.seller_rows("retatrutide")})
+    short = (f"No. Retatrutide is not FDA approved for any use, and no approved product contains it.{N('drugsfda-reta')} "
+             f"It is still being tested in phase 3 trials.{N('ctgov-reta')}")
+    wl = next(g for g in b.ALL_GOALS if g["slug"] == "weight-loss")
+    zep = next((r for r in f["tirz_all"] if r.get("product_kind") in b.BRANDED and b.brand_base(r["plan_name"]) == "Zepbound"
+                and not b.other_use(wl, r)), None)
+    weg = next((r for r in f["sema_all"] if r.get("product_kind") in b.BRANDED and b.brand_base(r["plan_name"]) == "Wegovy"
+                and not b.other_use(wl, r)), None)
+    ref = lambda r: N(f"plan-{r['seller_slug']}-{r['plan_slug']}")
+    brands = [x for x in (
+        f"<li><strong>Wegovy</strong> (semaglutide): FDA approved for weight management.{N('label-wegovy')}"
+        + (f" Plans from {b.usd(weg['price_monthly'])} a month ({weg['plan_name']}) at the clinics we track.{ref(weg)}" if weg else "") + "</li>",
+        f"<li><strong>Zepbound</strong> (tirzepatide): FDA approved for weight management.{N('label-zepbound')}"
+        + (f" Plans from {b.usd(zep['price_monthly'])} a month ({zep['plan_name']}) at the clinics we track.{ref(zep)}" if zep else "") + "</li>")]
+    status = (f"<p>Our database lists it as {st['label'].lower()}: {st['sentence']}.{N('db-peptides')}</p>" if st else "")
+    sold = ((f"<p>We track {b.plural(shops, 'research-use shop')} that list retatrutide.{N('db-sellers')} Their prices are "
+             "not shown here, because what they sell is not a medicine.</p>") if shops else "")
+    letters = (f" Of the {f['letters']} FDA warning letters on our <a href=\"{b.LETTERS_URL}\">letters page</a>, "
+               f"{f['ruo_letters']} went to research-use peptide shops.{N('db-letters')}" if f["letters"] and f["ruo_letters"] else "")
+    body = f"""
+<h2>What is retatrutide?</h2>
+<p>Retatrutide is a weekly injection in development by Eli Lilly, tested under the code LY3437943.{N('ctgov-reta')} It acts on three hormone receptors: GIP, GLP-1 and glucagon. Tirzepatide (Zepbound) acts on two of them, GIP and GLP-1.{N('pm-jastreboff-23')}{N('label-mounjaro')}</p>
+<p>In a phase 2 trial, 338 adults with obesity or overweight took retatrutide or a placebo weekly for 48 weeks. Average weight loss was 8.7% to 24.2% depending on the dose group, against 2.1% on placebo.{N('pm-jastreboff-23')} A phase 2 trial is a mid-sized test; the large trials that decide approval come after it.</p>
+
+<h2>Is retatrutide FDA approved?</h2>
+<p>No. The FDA's database of approved drugs has no product with retatrutide in it.{N('drugsfda-reta')} An approved medicine is one whose maker sent the FDA its trial data and the FDA found that the benefits outweigh the known risks for the people it is meant for.{N('fda-approval')} That has not happened for retatrutide.</p>
+{status}
+<p>It is not a compounded medicine either. A pharmacy may copy an approved medicine only under conditions in federal law,{N('fda-compounding')} and there is no approved retatrutide to copy.</p>
+
+<h2>Where are the trials now?</h2>
+<p>Lilly runs its phase 3 trials under the name TRIUMPH, in people with obesity or overweight, some of them also with type 2 diabetes, knee osteoarthritis, sleep apnea or heart disease. The trial registry lists several of them as completed and others as still running.{N('ctgov-reta')}</p>
+<p>A finished trial is not an approval. The maker first sends the results to the FDA, and the FDA then reviews them.{N('fda-approval')} We change this page when the FDA's database shows an approved product.</p>
+
+<h2>Can you buy retatrutide?</h2>
+<p>Not as a medicine. What is sold online is a powder in a vial from research-use shops, labeled not for use in people. The label is the shop's own wording; it does not mean anyone approved the product, and it tells you nothing about what is in the vial.{letters}</p>
+{sold}
+<p>Our guide on <a href="/learn/what-research-use-only-means/">what research use only means</a> explains the label, and our <a href="/peptides/retatrutide/">retatrutide page</a> has its status and sources.</p>
+
+<h2>What is approved for weight loss today?</h2>
+<p>Two medicines from the same family are FDA approved for weight management, and online clinics prescribe them:</p>
+<ul>{"".join(brands)}</ul>
+<p>Our <a href="/weight-loss/">weight loss page</a> compares every plan we track, brand and compounded, with each clinic's FDA letters.</p>
+<p>None of this is medical advice. Your prescriber can tell you which medicine fits you, and which dose.</p>"""
+    nxt = (("/weight-loss/", "Compare weight loss options"), (b.LETTERS_URL, "See FDA warning letters"))
     return short, body, nxt
 
 
@@ -3152,7 +3276,8 @@ TEXTS = {"is-bpc-157-legal": g_bpc, "are-peptides-safe": g_safe, "how-to-read-a-
          "best-peptides-for-weight-loss": g_wl, "peptides-vs-steroids": g_steroids,
          "fda-approved": g_fda_approved, "prescription": g_prescription,
          "injections": g_injections, "supplements": g_supplements, "bpc-157-prescription-online": g_bpc_rx,
-         "copper-peptide-serum": g_copper_serum, "compounded-tirzepatide-price": g_tirz_price}
+         "copper-peptide-serum": g_copper_serum, "compounded-tirzepatide-price": g_tirz_price,
+         "sermorelin-cost": g_serm_price, "is-retatrutide-fda-approved": g_reta}
 
 
 GUIDE_DATES = {}
@@ -3240,6 +3365,9 @@ def lead(b, f, N, slug):
     if slug == "compounded-semaglutide-price":
         x = low(f["sema_comp"])
         return f"Compounded semaglutide {x[0]}{x[1]}, checked {nice(x[2])}." if x else ""
+    if slug == "sermorelin-cost":
+        x = low(b.pep_clinic_plans("sermorelin"))
+        return f"Sermorelin {x[0]}{x[1]}, checked {nice(x[2])}." if x else ""
     if slug == "compounded-tirzepatide-price":
         x = low(shown_plans(b, [r for r in f["tirz_all"] if r.get("product_kind") == "compounded"]))  # the rows the table shows
         return f"Compounded tirzepatide {x[0]}{x[1]}, checked {nice(x[2])}." if x else ""
@@ -3298,7 +3426,7 @@ def next_links(b, g, skip):
     for x in subs:
         if b.built(f"/peptides/{x}/"):
             out.append((f"/peptides/{x}/", f"{names[x]}: FDA status and prices"))
-        if x in sold and b.built("/sellers/"):
+        if x in sold and b.built("/sellers/") and not g.get("no_sellers"):
             out.append((f"/sellers/#substance={x}", f"Sellers of {names[x]} we track"))
     seen = set(skip)
     out = [(h, t) for h, t in out if not (h in seen or seen.add(h))]

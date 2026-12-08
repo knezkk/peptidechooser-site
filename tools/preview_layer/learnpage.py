@@ -10,6 +10,7 @@ TOPIC = {  # slug -> (topic key, label)
  'peptides-for-hair-loss-what-works': 'hair', 'ghk-cu-for-hair': 'hair', 'injectable-peptides-for-hair-growth': 'hair', 'finasteride-vs-minoxidil': 'hair',
  'peptides-for-skin-what-works': 'skin', 'copper-peptide-serum': 'skin',
  'best-peptides-for-weight-loss': 'weight', 'compounded-semaglutide-price': 'weight', 'compounded-vs-brand-glp-1': 'weight', 'ozempic-vs-wegovy-price': 'weight', 'semaglutide-vs-tirzepatide-price': 'weight', 'compounded-tirzepatide-price': 'weight',  # queue X8b, 7 Dec 2026
+ 'sermorelin-cost': 'muscle', 'is-retatrutide-fda-approved': 'weight',  # queue X14, 8 Dec 2026
 
  'best-peptides-for-muscle-growth': 'muscle', 'peptides-for-recovery-and-joints': 'muscle', 'bpc-157-vs-tb-500': 'muscle', 'bpc-157-prescription-online': 'muscle', 'cheapest-bpc-157-per-mg': 'buying',
  'longevity-peptides-epitalon-mots-c-nad': 'longevity', 'peptides-for-libido-what-is-approved': 'libido',
