@@ -81,7 +81,41 @@ for f in sorted(glob.glob(f'{R}/learn/*/index.html')):
         facts = ('<section class="lg-facts" aria-labelledby="facts-h"><h2 id="facts-h" class="lg-side-h">Key facts</h2><dl>'
                  f'<dt>Price range</dt><dd>{usd(min(prices))} to {usd(max(prices))} a month</dd>'
                  f'<dt>Clinics compared</dt><dd>{len(clinics)}</dd>' + (f'<dt>Checked</dt><dd>{date}</dd>' if date else '') + '</dl></section>')
-    words = len(tx(body + short).split()); mins = max(2, round(words / 220))
+
+    # X10, owner 8 Dec 2026 ("b plus c"): no numbers in the running text. B: each paragraph or list is followed by one quiet
+    # line naming its sources ("Sources: Embody, FDA drug label for Wegovy"), each name linking to its entry in the list at
+    # the end. C: in a table the price itself links to its source. The full numbered list at the end stays.
+    REF = re.compile(r'<sup class="lg-ref">(.*?)</sup>', re.S)
+    def nums(h): return [n for m in REF.finditer(h) for n in re.findall(r'data-n="(\d+)"', m.group(1))]
+    def unmark(h):
+        h = re.sub(r'<span class="nw">([^<]*)(<sup class="lg-ref">.*?</sup>)</span>', r'\1\2', h, flags=re.S)
+        return REF.sub('', h)
+    def srcline(ns):
+        seen, items = set(), []
+        for n in ns:
+            name = stitle.get(n, f'Source {n}').split(': ')[0].strip()
+            if name.count('(') > name.count(')'): name = name[:name.rfind(' (')].strip()  # a cut inside brackets drops the bracket
+            if name.lower() in seen: continue
+            seen.add(name.lower()); items.append((n, name))
+        if not items: return ''
+        shown = items[:5]
+        links = ', '.join(f'<a href="#src-{n}">{H.escape(nm)}</a>' for n, nm in shown)
+        more = f', <a href="#sources">and {len(items) - 5} more</a>' if len(items) > 5 else ''
+        return f'<p class="lg-srcline">{"Sources" if len(items) > 1 else "Source"}: {links}{more}</p>'
+    def price_links(t):
+        t = re.sub(r'(<span class="num">[^<]*</span>)<sup class="lg-ref"><a class="ref tt" href="#src-(\d+)"[^>]*>\d+</a>.*?</sup>',
+                   lambda m: f'<a class="lg-pl" href="#src-{m.group(2)}">{m.group(1)}</a>', t, flags=re.S)
+        return unmark(t)
+    def sources_b(h):
+        out, pos = [], 0
+        for m in re.finditer(r'<table\b.*?</table>|<(p|ul|ol)\b[^>]*>.*?</\1>', h, re.S):
+            out.append(h[pos:m.start()]); blk = m.group(0); pos = m.end()
+            if blk.startswith('<table'): out.append(price_links(blk)); continue
+            ns = nums(blk); out.append(unmark(blk) + srcline(ns))
+        out.append(h[pos:]); return ''.join(out)
+    words = len(tx(body + short).split()); mins = max(2, round(words / 220))  # read time from the text, not the source lines
+    body = sources_b(body)
+    short = sources_b(short)
     nsrc = len(stitle)
     topic = TOPIC.get(sl, 'basics')
     top = (f'<header class="lg-top"><a class="lg-chip lg-t-{topic}" href="/learn/#t-{topic}">{TL[topic]}</a><h1>{h1}</h1>'

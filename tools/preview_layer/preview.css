@@ -3608,3 +3608,12 @@ h2:not(.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .
 .lg-rb .lg-chip { display: flex; align-items: center; line-height: 16px; }
 /* X10 step 3: a chip with a tooltip has its dotted line at the bottom; the same 1px clear at the top keeps its text in the middle */
 .chip.tt { border-top: 1px solid transparent; }
+/* X10, owner 8 Dec 2026 ("b plus c"): sources without numbers. B: one quiet line under a paragraph or list names its sources;
+   C: a price in a table links to its source with a dotted line. */
+.lg2 .lg-srcline { margin: -6px 0 16px !important; font-size: 13.5px !important; line-height: 1.5 !important; color: var(--ink-2); }
+.lg2 .lg-srcline a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+.lg2 .lg-srcline a:hover { color: var(--ink); }
+.lg2 .lg-answer .lg-srcline { margin: 8px 0 0 !important; }
+.lg2 a.lg-pl { color: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
+.lg2 a.lg-pl:hover { color: var(--clinic); }
+
