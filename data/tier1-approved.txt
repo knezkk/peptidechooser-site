@@ -800,3 +800,7 @@ ODOBRENO SEO - Karlo - 14. 12. 2026 - data of 14 Dec 2026: 5 descriptions (mochi
 /sellers/wellmedr/ 444b24147564
 ODOBRENO SEO - Karlo - 7. 12. 2026 - X8 title, H1, description (owner in w3's terminal; new guide /learn/compounded-tirzepatide-price/)
 /learn/compounded-tirzepatide-price/ 1f03149b82c8
+ODOBRENO SEO - Karlo - 8. 12. 2026 - X14 titles and learn count (owner in chat, relayed in w3's queue block X15; new guides /learn/sermorelin-cost/ and /learn/is-retatrutide-fda-approved/, /learn/ description "Thirty-four")
+/learn/sermorelin-cost/ 42e82f9db4d2
+/learn/is-retatrutide-fda-approved/ 03a41469c080
+/learn/ fe0f39d280ac
