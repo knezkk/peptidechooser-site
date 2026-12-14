@@ -7700,7 +7700,8 @@ def main():
                 body = body.replace(f'href="{c}"', f'href="{t}"')
         target = DIST / out
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(page(path, title, desc, body, schema, crumb), encoding="utf-8")
+        # a page scheduled for a later day (guides.py, publish_on) is not built, so a link to it keeps only its words
+        target.write_text(guides.unlink_held(page(path, title, desc, body, schema, crumb)), encoding="utf-8")
     (DIST / "404.html").write_text(page("/404", "Page not found | Peptide Chooser",
                                         "This page does not exist on Peptide Chooser. Go to the home page or compare peptide options by goal; the link may be old or mistyped.", NOT_FOUND), encoding="utf-8")
     # Redirects (owner task w2, 3 Nov 2026; empty until the owner approves a URL change, rule 8): data/redirects.json maps
@@ -7769,7 +7770,7 @@ def main():
         (DIST / "compare" / "data.json").write_text(COMPARE_DATA, encoding="utf-8")
     (DIST / "windows").mkdir(exist_ok=True)
     for k, html in GOAL_PANELS.items():
-        (DIST / "windows" / f"goal-{k}.json").write_text(json.dumps({"html": html}), encoding="utf-8")
+        (DIST / "windows" / f"goal-{k}.json").write_text(json.dumps({"html": guides.unlink_held(html)}), encoding="utf-8")
     (DIST / "assets" / "nav.js").write_text(NAV_SCRIPT + STATE_SCRIPT + EVENTS_SCRIPT + OPT_SCRIPT, encoding="utf-8")
     (DIST / "assets" / "motion.js").write_text(MOTION_CODE, encoding="utf-8")
     if home.JS:
@@ -7780,11 +7781,11 @@ def main():
         (DIST / home.WHERE_JSON).write_text(home.ROWS, encoding="utf-8")
     (DIST / "windows").mkdir(exist_ok=True)
     for key, html in SELLER_WINDOWS.items():
-        (DIST / "windows" / f"{key}.json").write_text(json.dumps({"html": html}), encoding="utf-8")
+        (DIST / "windows" / f"{key}.json").write_text(json.dumps({"html": guides.unlink_held(html)}), encoding="utf-8")
     for g in ALL_GOALS + SUBPAGES:
         for p in g["peptides"]:
             if option_plans(g, p):
-                (DIST / "windows" / f"{clinic_key(g, p)}.json").write_text(json.dumps({"html": clinic_window(g, p)}), encoding="utf-8")
+                (DIST / "windows" / f"{clinic_key(g, p)}.json").write_text(json.dumps({"html": guides.unlink_held(clinic_window(g, p))}), encoding="utf-8")
     (DIST / "search-index.json").write_text(json.dumps(search_index(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     write_sitemaps()
     us_dates_dist()

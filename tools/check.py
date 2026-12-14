@@ -2622,7 +2622,45 @@ def check_t4(P):
     return errs
 
 
-CHECKS = {"words": check_words, "seo": check_seo, "schema": check_schema, "parts": check_parts, "data": check_data, "book": check_book, "events": check_events, "logic": check_logic, "rules33": check_rules33, "addresses": check_addresses, "arch": check_arch, "arch-switch": check_arch_switch, "offers": check_offers, "kept-sellers": check_kept_sellers, "wave-b": check_wave_b, "paid-first": check_paid_first, "goal-prices": check_goal_prices, "paid-tab": check_paid_tab, "plan-links": check_plan_links, "per-order": check_per_order, "price-kinds": check_price_kinds, "us-dates": check_us_dates, "never-sell": check_never_sell, "rating": check_rating, "t4": check_t4, "logos": check_logos}
+
+# Publish dates (guides.py, publish_on; roadmap item 2, rule W-10): a page scheduled for a later US Eastern day is
+# nowhere in the build: no file at its address, and no page, sitemap, llms.txt, pages.json, search index, window or
+# script that names its address. Pages without publish_on are not affected.
+PUBLISH_FILES = (".html", ".xml", ".txt", ".json", ".js")
+
+
+def held_errs(dist, paths):
+    errs = []
+    if not paths:
+        return errs
+    names = {p: re.compile(rf"(?<![\w/-]){re.escape(p)}|{re.escape(SITE + p)}") for p in paths}
+    for p in paths:
+        f = dist / p.strip("/") / "index.html"
+        # a moved address (data/redirects.json) keeps its redirect page; that is not the scheduled page
+        if f.exists() and 'http-equiv="refresh"' not in f.read_text(encoding="utf-8", errors="replace"):
+            errs.append(f"{p.strip('/')}/index.html: built before its publish_on")
+    for f in sorted(dist.rglob("*")):
+        if not (f.is_file() and f.suffix in PUBLISH_FILES):
+            continue
+        rel = f.relative_to(dist).as_posix()
+        if any(rel == p.strip("/") + "/index.html" for p in paths):
+            continue  # reported above
+        text = f.read_text(encoding="utf-8", errors="replace")
+        for p, rx in names.items():
+            if rx.search(text):
+                errs.append(f"{rel}: names {p}, which is not published until {held_day(p)}")
+    return errs
+
+
+def held_day(path):
+    return next((guides.publish_day(e) for e in guides.HELD if guides.entry_path(e) == path), "?")
+
+
+def check_publish_on(P):
+    return held_errs(DIST, guides.held_paths())
+
+
+CHECKS = {"words": check_words, "seo": check_seo, "schema": check_schema, "parts": check_parts, "data": check_data, "book": check_book, "events": check_events, "logic": check_logic, "rules33": check_rules33, "addresses": check_addresses, "arch": check_arch, "arch-switch": check_arch_switch, "offers": check_offers, "kept-sellers": check_kept_sellers, "wave-b": check_wave_b, "paid-first": check_paid_first, "goal-prices": check_goal_prices, "paid-tab": check_paid_tab, "plan-links": check_plan_links, "per-order": check_per_order, "price-kinds": check_price_kinds, "us-dates": check_us_dates, "never-sell": check_never_sell, "rating": check_rating, "t4": check_t4, "logos": check_logos, "publish-on": check_publish_on}
 
 # Plan names against their form (owner task w2, 3 Nov 2026): a clinic's own plan name can name another form than the
 # plan's `dosage_form` ("Ozempic Pill" for a pen). The site cannot change data, so this only warns, never fails, and the
