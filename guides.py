@@ -173,14 +173,14 @@ GUIDES = [
      "needs": lambda b: any(r["substance_slug"] == "tirzepatide" and r.get("product_kind") == "compounded"
                             for r in b.clinic_plans(next(g for g in b.ALL_GOALS if g["slug"] == "weight-loss"))),
      "h1": "How much does compounded tirzepatide cost?",
-     "desc": "Every compounded tirzepatide plan at the online clinics we track, cheapest first, with care fees, FDA letters and the Zepbound plans next to them.",
+     "desc": "The compounded tirzepatide plans at the online clinics we track: our top three picks, price by dose, care fees, FDA letters and Zepbound next to them.",
      "line": "Every compounded tirzepatide plan we track, with care fees and Zepbound prices."},
     # queue block X14, batch 1 (owner "može", 8 Dec 2026): titles, H1s and descriptions are w3's proposals and wait for
     # ODOBRENO SEO at the review (S-2). "quiet" as above while the December core update runs.
     {"slug": "sermorelin-cost", "title": "Sermorelin cost: what online clinics charge", "quiet": True,
      "needs": lambda b: bool(b.pep_clinic_plans("sermorelin")),
      "h1": "How much does sermorelin cost?",
-     "desc": "Every sermorelin plan at the online clinics we track, cheapest first, with care fees and FDA letters, and what a prescription online involves.",
+     "desc": "The sermorelin plans at the online clinics we track: our top three picks, price by dose, care fees and FDA letters, and what a prescription online involves.",
      "line": "Every sermorelin plan we track, with care fees and what a prescription involves."},
     # "no_sellers": research use only, so no link to the sellers list either (L-2)
     {"slug": "is-retatrutide-fda-approved", "title": "Is retatrutide FDA approved? Its status and the trials", "quiet": True,
