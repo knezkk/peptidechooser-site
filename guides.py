@@ -199,7 +199,7 @@ if not os.environ.get("PC_DRAFTS"):
     GROUPS = [g for g in GROUPS if not g.get("draft")]
 
 
-# Publish dates (roadmap item 2, 14 Dec 2026; draft rule W-10 in rules/draft-w10-publish-on.md, waits for ODOBRENO PRAVILA): a guide
+# Publish dates (roadmap item 2, 14 Dec 2026; rule W-10 in rules/w10-publish-on.md, ODOBRENO PRAVILA 14. 12. 2026): a guide
 # or a guide-layout group may carry "publish_on": "YYYY-MM-DD", the US Eastern day it goes live. Until that day the build
 # leaves it out completely: no HTML, no sitemap or llms.txt line, no /learn/ card, count, menu or related link, and a link
 # to it from another page's text loses its <a> and keeps its words (unlink_held). An entry without publish_on is built

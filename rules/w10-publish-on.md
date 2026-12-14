@@ -1,12 +1,12 @@
-# Draft rule W-10: publish dates (`publish_on`)
+# Rule W-10: publish dates (`publish_on`)
 
-State: DRAFT, 14 Dec 2026. Not part of `rules/README.md` until the owner writes `ODOBRENO PRAVILA - Karlo - <date>`; its row W-10 in `README.md` (section W) says DRAFT until then. Roadmap item 2 (`roadmap-automation-2026-12-14.md`).
+State: APPROVED, `ODOBRENO PRAVILA - Karlo - 14. 12. 2026 - W-10 publish dates` (project chat, 20:16 Zagreb). The rule's row is W-10 in `rules/README.md` (section W); this file holds the details. Roadmap item 2 (`roadmap-automation-2026-12-14.md`).
 
 ## The rule
 
 | ID | Rule | Checked by | Status |
 |---|---|---|---|
-| W-10 | A guide or a guide-layout group page may carry a publish date, `"publish_on": "YYYY-MM-DD"`, in its entry in `guides.py`. The date is a US Eastern calendar day (America/New_York). Before that day the page does not exist on the site: no page at its address, no line in the sitemap, `llms.txt`, `pages.json` or the search index, no card or count on /learn/ or Home, no menu or "Related guides" link, and a link to it in another page's text keeps its words but loses the link. From that day the next build publishes it. A page without `publish_on` is built as before. | `check.py` (publish-on); `tools/test_publish_on.py` | draft |
+| W-10 | A guide or a guide-layout group page may carry a publish date, `"publish_on": "YYYY-MM-DD"`, in its entry in `guides.py`. The date is a US Eastern calendar day (America/New_York). Before that day the page does not exist on the site: no page at its address, no line in the sitemap, `llms.txt`, `pages.json` or the search index, no card or count on /learn/ or Home, no menu or "Related guides" link, and a link to it in another page's text keeps its words but loses the link. From that day the next build publishes it. A page without `publish_on` is built as before. | `check.py` (publish-on); `tools/test_publish_on.py` | `ODOBRENO PRAVILA - Karlo - 14. 12. 2026 - W-10 publish dates` |
 
 ## What it does not change
 
