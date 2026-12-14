@@ -93,6 +93,10 @@ jobs:
             python3 -m playwright install chromium >/dev/null
             python3 tools/og.py --pages "$RUNNER_TEMP/og-layer.json" --out dist/assets/og
           fi
+      # review only (side branch, never main): keep the built site so the owner's review shots show the real data
+      - uses: actions/upload-artifact@v4
+        if: always() && github.ref != 'refs/heads/main'
+        with: { name: review-dist, path: dist, retention-days: 5 }
       # after the last build: the words of a title, description or H1 that differ from the live page stop the deploy without the owner's phrase, numbers and data-born pages pass;
       # the full list, old and new, stays in this step's log (owner answer to #94 Q2, 5 Nov 2026)
       - name: tier 1 guard
