@@ -11,13 +11,22 @@ const widths = [390, 640, 900, 1180, 1440, 1920];
     const ctx = await b.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: w <= 640 ? 2 : 1 });
     const pg = await ctx.newPage();
     await pg.goto(`http://127.0.0.1:8799/learn/${p}/`, { waitUntil: 'networkidle' });
+    const rej = pg.getByRole('button', { name: 'Reject' });
+    if (await rej.count()) { try { await rej.first().click({ timeout: 3000 }); } catch (e) {} }
     const h = await pg.evaluate(() => document.body.scrollHeight);
     for (let y = 0; y < h; y += 300) { await pg.evaluate(v => window.scrollTo(0, v), y); await pg.waitForTimeout(120); }
     await pg.waitForTimeout(1200);
     await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(300);
     await pg.screenshot({ path: `review/x17/${p}-${w}-full.png`, fullPage: true });
-    const t = pg.locator('section:has-text("Price by dose")').last();
-    if (await t.count()) { try { await t.screenshot({ path: `review/x17/${p}-${w}-table.png` }); } catch (e) { console.log('no table shot', p, w, e.message); } }
+    const box = await pg.evaluate(() => {
+      const hd = [...document.querySelectorAll('*')].find(e => e.children.length === 0 && e.textContent.trim() === 'Price by dose');
+      if (!hd) return null;
+      let a = hd; while (a && !a.querySelector('.pt-band')) a = a.parentElement;
+      if (!a) return null;
+      const r = a.getBoundingClientRect();
+      return { x: 0, y: Math.max(0, r.top + scrollY - 140), width: innerWidth, height: r.height + 260 };
+    });
+    if (box) await pg.screenshot({ path: `review/x17/${p}-${w}-table.png`, fullPage: true, clip: box });
     const m = await pg.evaluate(() => ({ sideways: document.documentElement.scrollWidth > innerWidth, desc: (document.querySelector('meta[name=description]') || {}).content, title: document.title, h1: (document.querySelector('h1') || {}).textContent }));
     console.log(p, w, JSON.stringify(m));
     await ctx.close();
