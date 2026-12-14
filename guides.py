@@ -16,6 +16,8 @@ from datetime import date
 from html import escape
 from pathlib import Path
 
+import guide_tables
+
 BUILD_DATE = date.today().isoformat()
 
 # The guides, in the order /learn/ and Home's card list them.
@@ -1250,16 +1252,19 @@ def g_sema_price(b, f, N):
     return short, body, nxt, faq
 
 
-def tirz_table(b, comp, N):
-    """The clinic table of the tirzepatide guide. Until w2's table from the database lands (queue X8, waits for data
-    task 69: intro and renewal price, membership fee, commitment, price per dose step), the site's plan table."""
-    return plan_table(b, comp, N, "price")
+def shown_plans(b, rows):
+    """The plans w2's "Where to buy" part shows (guide_tables.clinic_table): a monthly price and a seller page on our site.
+    The guide's counts, its lowest and its highest price come from these rows, at the price the part shows (the standard
+    monthly price, not a first-month offer: guide_tables._price), cheapest first, so the words and the table agree (X17)."""
+    rows = [dict(r, price_monthly=guide_tables._price(r)) for r in rows
+            if r.get("price_monthly") is not None and r["seller_slug"] in b.PROFILES]
+    return sorted(rows, key=lambda r: (float(r["price_monthly"]), r["seller_name"]))
 
 
 def g_tirz_price(b, f, N):
     """Compounded tirzepatide cost (queue block X8, owner 7 Dec 2026). Price only: no dose advice (B-6), no paid link
     (site-map rules 4.5), every price from the data with its date (S-4)."""
-    comp = [r for r in f["tirz_all"] if r.get("product_kind") == "compounded"]
+    comp = shown_plans(b, [r for r in f["tirz_all"] if r.get("product_kind") == "compounded"])
     wl = next(g for g in b.ALL_GOALS if g["slug"] == "weight-loss")
     zep = [r for r in f["tirz_all"] if r.get("product_kind") in b.BRANDED and b.brand_base(r["plan_name"]) == "Zepbound"
            and not b.other_use(wl, r)]
@@ -1291,9 +1296,9 @@ def g_tirz_price(b, f, N):
 <p>A brand plan gets you the approved product. A compounded plan gets you a pharmacy-made copy the FDA has not checked. Our guide <a href="/learn/semaglutide-vs-tirzepatide-price/">Semaglutide vs tirzepatide</a> puts both medicines side by side, brand and compounded.</p>""") if zep else ""
     body = f"""
 <h2>What do online clinics charge?</h2>
-<p>Every compounded tirzepatide plan at the {b.plural(clinics, 'online clinic')} we track, cheapest first. Prices are the clinics' published monthly prices{f", checked {nice(newest)}" if newest else ""}.</p>
-{tirz_table(b, comp, N) if comp else "<p>We show these prices once the clinic plans are in our database.</p>"}
-<p>A clinic with an FDA warning letter is still listed. The letter is public record, and the chip opens our <a href="{b.LETTERS_URL}">letters page</a>. To compare the clinics with their checks and the brand plans, see our <a href="/weight-loss/">weight loss page</a>.</p>
+<p>The compounded tirzepatide plans at the {b.plural(clinics, 'online clinic')} we track: our top three picks first, then the other clinics. Prices are the clinics' published monthly prices{f", checked {nice(newest)}" if newest else ""}.</p>
+{guide_tables.tirz_clinic_table(b, comp) if comp else "<p>We show these prices once the clinic plans are in our database.</p>"}
+<p>A clinic with an FDA warning letter is still listed: the letter is public record, and our <a href="{b.LETTERS_URL}">letters page</a> lists every one. To compare the clinics with their checks and the brand plans, see our <a href="/weight-loss/">weight loss page</a>.</p>
 
 <h2>What is in the price, and what is not?</h2>
 <p>Many clinics charge for the medicine and for the care around it: the prescriber, the check-ins and messages. Some fold it into one price, some add a monthly fee.</p>
@@ -3236,7 +3241,7 @@ def lead(b, f, N, slug):
         x = low(f["sema_comp"])
         return f"Compounded semaglutide {x[0]}{x[1]}, checked {nice(x[2])}." if x else ""
     if slug == "compounded-tirzepatide-price":
-        x = low([r for r in f["tirz_all"] if r.get("product_kind") == "compounded"])
+        x = low(shown_plans(b, [r for r in f["tirz_all"] if r.get("product_kind") == "compounded"]))  # the rows the table shows
         return f"Compounded tirzepatide {x[0]}{x[1]}, checked {nice(x[2])}." if x else ""
     if slug == "semaglutide-vs-tirzepatide-price":
         return two("Semaglutide", low(f["sema_all"]), "tirzepatide", low(f["tirz_all"]))
