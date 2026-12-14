@@ -41,6 +41,8 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # review branch only: pushes the review shots back to this side branch
     steps:
       - uses: actions/checkout@v4
         with:
@@ -97,6 +99,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && github.ref != 'refs/heads/main'
         with: { name: review-dist, path: dist, retention-days: 5 }
+      # review only (side branch, never main): the owner's review shots of the X17 guides, pushed back to this branch
+      - name: review shots
+        if: always() && github.ref != 'refs/heads/main'
+        run: |
+          npm i --no-save playwright@1.49.1 >/dev/null
+          npx playwright install chromium >/dev/null
+          (python3 -m http.server 8799 -d dist >/dev/null 2>&1 &) ; sleep 2
+          node review/shots.js
+          for p in compounded-tirzepatide-price sermorelin-cost is-retatrutide-fda-approved; do mkdir -p review/x17/html/$p; cp dist/learn/$p/index.html review/x17/html/$p/; done
+          git config user.name "review-shots"; git config user.email "review-shots@users.noreply.github.com"
+          git add review/x17 && git commit -qm "Review shots X17 (side branch only)" && git push origin HEAD:${{ github.ref_name }}
       # after the last build: the words of a title, description or H1 that differ from the live page stop the deploy without the owner's phrase, numbers and data-born pages pass;
       # the full list, old and new, stays in this step's log (owner answer to #94 Q2, 5 Nov 2026)
       - name: tier 1 guard
