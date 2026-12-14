@@ -792,3 +792,9 @@ ODOBRENO SEO - Karlo - 6. 12. 2026 - 2 compare pages: cjc-1295-vs-ipamorelin, cj
 ODOBRENO SEO - Karlo - 6. 12. 2026 - new page /compare/alan-meds-vs-superpower/ (owner in w1's terminal; PR #262)
 /compare/alan-meds-vs-superpower/ 045f6e425408
 ODOBRENO SEO - Karlo - 6. 12. 2026 - /sellers/superpower/ (301 from /sellers/superpower-superpower-health-inc/) (owner in w1's terminal, Q11 A; data/seller-moves.json)
+ODOBRENO SEO - Karlo - 14. 12. 2026 - data of 14 Dec 2026: 5 descriptions (mochi-health-vs-embody, core-peptides, good-life-meds, nextgenpeps, wellmedr) (owner in w1's terminal; PR #278)
+/compare/mochi-health-vs-embody/ 682f742eef6c
+/sellers/core-peptides/ 2efde6ca9f1e
+/sellers/good-life-meds/ 86516ce65dc7
+/sellers/nextgenpeps-nextgenpeps-llc/ ed090cd2585d
+/sellers/wellmedr/ 444b24147564
