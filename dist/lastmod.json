@@ -1,7 +1,7 @@
 {
 "/": {
 "d": "2026-10-30",
-"h": "3d4b1649451c575f",
+"h": "e40895365e9354e4",
 "v": 2
 },
 "/about/": {
@@ -51,7 +51,7 @@
 },
 "/learn/": {
 "d": "2026-10-30",
-"h": "82c6be9c3c6411b0",
+"h": "5b61f40bb9c8beb3",
 "v": 2
 },
 "/learn/are-peptides-legal-in-the-us/": {
@@ -132,6 +132,11 @@
 "/learn/is-bpc-157-legal/": {
 "d": "2026-10-30",
 "h": "241dc5a38f33a758",
+"v": 2
+},
+"/learn/is-retatrutide-fda-approved/": {
+"d": "2026-10-30",
+"h": "2f49b0d0dd1065ef",
 "v": 2
 },
 "/learn/longevity-peptides-epitalon-mots-c-nad/": {
@@ -251,7 +256,7 @@
 },
 "/sources/": {
 "d": "2026-10-30",
-"h": "def7c853b7463742",
+"h": "76dde697f615d974",
 "v": 2
 },
 "/testosterone/": {
