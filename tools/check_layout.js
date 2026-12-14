@@ -42,12 +42,73 @@ async function settle(page) {
     && ![...document.querySelectorAll('.pv-load')].some(e => /^Loading/.test(e.textContent.trim())), null, { timeout: 5000 }).catch(() => {});
 }
 
+// X12 (owner, 8 Dec 2026, P-12; w3 X16): rows and cards, measured after scrolling the whole page (the scroll reveal in
+// motion.js fades rows in only when they enter the view):
+//  a. a table row or "Where to buy" card with no visible text;
+//  b. text, a chip or a badge cut by its card: its box runs past an ancestor that clips (overflow hidden or clip); a
+//     sideways scroll box (auto or scroll) is a scroll row by design and stops the search;
+//  c. a "Where to buy" card field whose top (its label) is more than 2px from the field beside it in the same row.
+async function cardChecks(page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); }
+    scrollTo(0, 0);
+    // the reveal fades a row in 550ms after it enters the view, over 420ms: wait until every transition has ended (3s at most)
+    for (let t = 0; t < 30 && document.getAnimations().some((a) => a.playState === 'running'); t++) await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 200));
+  });
+  return page.evaluate(() => {
+    const name = (e) => `${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 2).join('.')} "${(e.textContent || '').trim().slice(0, 30)}"`;
+    // a row in a closed <details> keeps a box in Chrome but is not seen: checkVisibility() leaves it out
+    const shown = (e) => e.offsetParent && e.getBoundingClientRect().height > 0 && e.checkVisibility();
+    const rows = [...document.querySelectorAll('main .pt-row:not(.pt-head), main tbody tr, main .tbl-cards tr')].filter(shown);
+    const empty = [], clipped = [], lines = [];
+    for (const r of rows) {
+      let op = 1;
+      for (let a = r; a && a !== document.body; a = a.parentElement) op *= parseFloat(getComputedStyle(a).opacity);
+      if (!r.innerText.trim() || op < 0.05) empty.push(name(r));
+    }
+    const seen = new Set();
+    for (const e of document.querySelectorAll('main .chip, main .pbadge, main .pill, main .btn, main .pt-c > *, main td > *, main td, main th')) {
+      if (!shown(e) || seen.has(e)) continue; seen.add(e);
+      if (e.matches('.sr-only, .vh') || !e.textContent.trim() && !e.matches('.pbadge')) continue;
+      const b = e.getBoundingClientRect();
+      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+        const ox = getComputedStyle(a).overflowX;
+        if (ox === 'auto' || ox === 'scroll') break;
+        if (ox !== 'hidden' && ox !== 'clip') continue;
+        const ab = a.getBoundingClientRect();
+        if (ab.width <= 2 || ab.height <= 2) break;  // a visually hidden box (a table head kept for screen readers)
+        if (b.right > ab.right + 1 || b.left < ab.left - 1) clipped.push(`${name(e)} in ${name(a).split(' ')[0]}`);
+        break;
+      }
+    }
+    for (const r of rows) {
+      // the card view only: its fields show their label (the table view centres its cells in one line by design)
+      if (!r.matches('.pt-row') || !r.querySelector(':scope > .pt-c[data-l]') || getComputedStyle(r.querySelector(':scope > .pt-c[data-l]'), '::before').content === 'none') continue;
+      const cells = [...r.querySelectorAll(':scope > .pt-c[data-l]')].filter(shown).map((c) => c.getBoundingClientRect());
+      for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) {
+        const x = cells[i], y = cells[j];
+        const sameRow = x.top < y.bottom && y.top < x.bottom, apart = x.right <= y.left + 1 || y.right <= x.left + 1;
+        if (sameRow && apart && Math.abs(x.top - y.top) > 2) { lines.push(`${name(r)} ${Math.round(x.top - y.top)}px`); i = cells.length; break; }
+      }
+    }
+    return { rows: rows.length, empty, clipped, lines };
+  });
+}
+const cardPages = [];
+let report;
+
 (async () => {
   const server = await serve();
   const port = server.address().port;
   const list = pages(DIST);
   const browser = await chromium.launch();
   const problems = [];
+  report = (w, p, c) => {
+    if (c.empty.length) problems.push(`${w}px ${p}: ${c.empty.length} row(s) or card(s) with no visible text: ${c.empty.slice(0, 3).join('; ')}`);
+    if (c.clipped.length) problems.push(`${w}px ${p}: ${c.clipped.length} text(s) or chip(s) cut by their card: ${c.clipped.slice(0, 3).join('; ')}`);
+    if (c.lines.length) problems.push(`${w}px ${p}: ${c.lines.length} card(s) with a field label off its neighbour's line: ${c.lines.slice(0, 3).join('; ')}`);
+  };
   let n = 0;
   for (const w of WIDTHS) {
     const page = await browser.newPage({ viewport: { width: w, height: 900 } });
@@ -206,6 +267,18 @@ async function settle(page) {
         return bad;
       });
       if (r.length) problems.push(`${w}px ${p}: text not centred top to bottom (D-20): ${r.length}: ${r.slice(0, 3).join('; ')}`);
+      const c = await cardChecks(page);
+      if (c.rows && w === 390) cardPages.push(p);
+      report(w, p, c);
+    }
+    await page.close();
+  }
+  // X12 (owner "Pravilna mreža", 8 Dec 2026): the card view between phone and table, on every page that has rows or cards
+  for (const w of [640, 900]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+    for (const p of cardPages) {
+      await page.goto(`http://127.0.0.1:${port}${p}`, { waitUntil: 'load' }); await settle(page);
+      report(w, p, await cardChecks(page));
     }
     await page.close();
   }
