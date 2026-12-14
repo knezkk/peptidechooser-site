@@ -54,7 +54,7 @@ async function cardChecks(page) {
     scrollTo(0, 0);
     // the reveal fades a row in 550ms after it enters the view, over 420ms: a row seen in the last scroll step has not
     // started its fade yet (a timer, not a running animation), so first wait out the delay and the fade (1.1s), then
-    // until every transition has ended (3s at most). Without it the deploy of 14 Dec 2026 saw 11 rows on /bioregulators/ at 640px as empty.
+    // until every transition has ended (3s at most). CH52, owner ODOBRENO PRAVILA - Karlo - 14. 12. 2026. Without it the deploy of 14 Dec 2026 saw 11 rows on /bioregulators/ at 640px as empty.
     await new Promise((r) => setTimeout(r, 1100));
     for (let t = 0; t < 30 && document.getAnimations().some((a) => a.playState === 'running'); t++) await new Promise((r) => setTimeout(r, 100));
     await new Promise((r) => setTimeout(r, 200));
