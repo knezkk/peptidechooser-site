@@ -804,3 +804,6 @@ ODOBRENO SEO - Karlo - 8. 12. 2026 - X14 titles and learn count (owner in chat, 
 /learn/sermorelin-cost/ 42e82f9db4d2
 /learn/is-retatrutide-fda-approved/ 03a41469c080
 /learn/ fe0f39d280ac
+ODOBRENO SEO - Karlo - 14. 12. 2026 - X17 guide texts and descriptions (a) (owner in the Claude project chat, 20:04 UTC; new descriptions of /learn/compounded-tirzepatide-price/ and /learn/sermorelin-cost/, and the X17 body texts in w3's review-x17.md)
+/learn/compounded-tirzepatide-price/ 4f3c1015a079
+/learn/sermorelin-cost/ c6db0d6bd67e
