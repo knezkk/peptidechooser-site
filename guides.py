@@ -12,9 +12,10 @@ import os
 import re
 import subprocess
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 from html import escape
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 BUILD_DATE = date.today().isoformat()
 
@@ -196,6 +197,64 @@ GROUPS = [
 ]
 if not os.environ.get("PC_DRAFTS"):
     GROUPS = [g for g in GROUPS if not g.get("draft")]
+
+
+# Publish dates (roadmap item 2, 14 Dec 2026; draft rule W-9 in rules/draft-w9-publish-on.md, waits for ODOBRENO PRAVILA): a guide
+# or a guide-layout group may carry "publish_on": "YYYY-MM-DD", the US Eastern day it goes live. Until that day the build
+# leaves it out completely: no HTML, no sitemap or llms.txt line, no /learn/ card, count, menu or related link, and a link
+# to it from another page's text loses its <a> and keeps its words (unlink_held). An entry without publish_on is built
+# as before. PC_DRAFTS=1 (the owner's localhost preview) builds every scheduled page too. PC_TODAY=YYYY-MM-DD stands in for
+# today (tests, and a preview of a later day). tools/check.py (publish-on) fails a build that still names a held page.
+SITE_TZ = ZoneInfo("America/New_York")
+
+
+def site_today():
+    """Today in US Eastern time (the site's day: a page dated 15 Dec goes live at 00:00 New York time), or PC_TODAY."""
+    day = os.environ.get("PC_TODAY")
+    return date.fromisoformat(day).isoformat() if day else datetime.now(SITE_TZ).date().isoformat()
+
+
+def publish_day(entry):
+    """The entry's publish_on as YYYY-MM-DD, or None. A date that is not a real calendar day stops the build."""
+    day = entry.get("publish_on")
+    if day is None:
+        return None
+    if not (isinstance(day, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", day)):
+        raise ValueError(f"{entry.get('slug')}: publish_on {day!r} is not YYYY-MM-DD")
+    date.fromisoformat(day)  # raises on 2026-02-30
+    return day
+
+
+def entry_path(entry):
+    return entry.get("path") or f"/learn/{entry['slug']}/"
+
+
+def hold_back(entries, today=None, preview=None):
+    """(kept, held): held are the entries whose publish_on is after today; with preview (PC_DRAFTS) none is held."""
+    today = today or site_today()
+    preview = bool(os.environ.get("PC_DRAFTS")) if preview is None else preview
+    held = [] if preview else [e for e in entries if (publish_day(e) or "") > today]
+    for e in entries:
+        publish_day(e)  # every date is checked, also on a preview build
+    return [e for e in entries if e not in held], held
+
+
+GUIDES, _HELD_GUIDES = hold_back(GUIDES)
+GROUPS, _HELD_GROUPS = hold_back(GROUPS)
+HELD = _HELD_GUIDES + _HELD_GROUPS  # the scheduled pages this build leaves out
+
+
+def held_paths():
+    return [entry_path(e) for e in HELD]
+
+
+def unlink_held(html, paths=None):
+    """Every <a> to a held page (relative or on peptidechooser.com, with or without #part or ?query) becomes its words."""
+    paths = held_paths() if paths is None else paths
+    if not paths:
+        return html
+    alt = "|".join(re.escape(p) for p in paths)
+    return re.sub(rf'<a\b[^>]*\bhref="(?:https://peptidechooser\.com)?(?:{alt})(?:[#?][^"]*)?"[^>]*>(.*?)</a>', r"\1", html, flags=re.S)
 
 
 def rx_group_line():
@@ -3101,7 +3160,11 @@ def guide_dates():
                 last[slug] = [day, day, text]
             elif was[2] != text:
                 was[1:] = [day, text]
-    GUIDE_DATES.update({slug: (v[0], v[1]) for slug, v in last.items()})
+    # a scheduled page was not public before its publish_on: neither date is earlier than that day
+    days = {e["slug"]: publish_day(e) for e in GUIDES + GROUPS + HELD if publish_day(e)}
+    for slug, v in last.items():
+        on = days.get(slug)
+        GUIDE_DATES[slug] = (max(v[0], on), max(v[1], on)) if on else (v[0], v[1])
     return GUIDE_DATES
 
 
