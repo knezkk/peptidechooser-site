@@ -2610,7 +2610,7 @@ def check_t4(P):
 
 
 
-# Publish dates (guides.py, publish_on; roadmap item 2, draft rule W-9): a page scheduled for a later US Eastern day is
+# Publish dates (guides.py, publish_on; roadmap item 2, draft rule W-10): a page scheduled for a later US Eastern day is
 # nowhere in the build: no file at its address, and no page, sitemap, llms.txt, pages.json, search index, window or
 # script that names its address. Pages without publish_on are not affected.
 PUBLISH_FILES = (".html", ".xml", ".txt", ".json", ".js")

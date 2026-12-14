@@ -1,4 +1,4 @@
-"""Publish dates (guides.py publish_on; roadmap item 2, draft rule W-9): a page dated after today (US Eastern) is held back,
+"""Publish dates (guides.py publish_on; roadmap item 2, draft rule W-10): a page dated after today (US Eastern) is held back,
 a link to it keeps only its words, and tools/check.py (publish-on) fails a build that still names it.
 Run: python3 tools/test_publish_on.py"""
 import os
