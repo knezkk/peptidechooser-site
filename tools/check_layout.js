@@ -106,7 +106,8 @@ async function settle(page) {
                 if (x === a) continue;
                 const b = x.getBoundingClientRect();
                 // CH15 (release R1b, owner Q6 B, 4 Dec 2026): a box on either side (the layer puts its pictures on the left)
-                if (b.width > 80 && (b.left >= ab.right - 1 || b.right <= ab.left + 1) && b.top < ab.bottom && b.bottom > ab.top) { beside = true; break; }
+                // CH51 (owner, ODOBRENO PRAVILA - Karlo - 14. 12. 2026): a box from 60px counts, so the FDA letter's 64px date stamp does
+                if (b.width >= 60 && (b.left >= ab.right - 1 || b.right <= ab.left + 1) && b.top < ab.bottom && b.bottom > ab.top) { beside = true; break; }
               }
             }
             // CH15: or 90% of its own reading column, the nearest box up to .wrap (itself included) with a max-width

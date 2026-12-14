@@ -138,11 +138,11 @@ for f in sorted(glob.glob(f'{R}/learn/*/index.html')):
     side_toc = (f'<nav class="lg-toc-side" aria-label="On this page"><h2 class="lg-side-h">On this page</h2><ul>' + ''.join(f'<li><a href="#{i}">{H.escape(t)}</a></li>' for i, t in toc) + '</ul></nav>') if len(toc) > 2 else ''
     side = f'<aside class="lg-side">{side_toc}{facts}</aside>' if (side_toc or facts) else ''
     # the side column stands beside the text only: a full-width part (the "Where to buy" table) closes the grid before it
-    cut = body.find('<div class="pv-gtable"')
+    cut = body.find('<div class="pv-gtable')
     b1, b2 = (body[:cut], body[cut:]) if cut >= 0 else (body, '')
     grid = (f'<div class="lg-grid"><div class="lg-main">{top}<div class="prose lg-body">{b1}</div></div>{side}</div>' if side
             else f'{top}<div class="prose lg-body">{b1}</div>')
-    rest = f'<div class="prose lg-body">{b2}</div>' if b2 else ''
+    rest = f'<div class="prose lg-body lg-wide">{b2}</div>' if b2 else ''
     newA = (f'<article class="page guide lg2"><div class="wrap lg-wrap">{grid}{rest}{nexth}{faq}{relh}{srch}{ed}</div></article>')
     s = s[:m0] + newA + s[m1:]
     # sources open themselves when someone follows a number
