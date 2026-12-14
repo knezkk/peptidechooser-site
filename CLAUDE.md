@@ -69,6 +69,9 @@ Before question 1: does a live page already target this search? Two searches are
 
 ## Hand-off with the owner's assistant
 
+**Rule W-9 in `rules/README.md` (ODOBRENO PRAVILA - Karlo - 14. 12. 2026 - W-9 project flow):** new work runs in the Claude project "Peptidechooser Site", not on the Mac. The coordinator opens one thread per task; the thread works on its own branch with a draft PR, posts pictures, texts, score and click questions in the project, and after the owner's phrase or "push" typed in the project it merges, checks the live page and records the phrase. An approval phrase also counts when the owner types it in the project chat or a thread of the project. The Mac setup below only finishes the chain open on 14 Dec 2026 (PRs #280 to #283, peptide-data #176), then gets no new tasks.
+
+
 The owner's assistant writes the next task into `.handoff/next.md`; the owner types `/go` (`.claude/skills/go/SKILL.md`) and the agent runs it and writes the full report into `.handoff/report.md` (the PR, the screenshot paths, the checks, and open questions under `## Questions`). An approval phrase counts only inside `.handoff/next.md`, on its own line in that task's block of `.handoff/queue.md`, or typed by the owner in the terminal. `.handoff/` is never committed (owner, ODOBRENO PRAVILA - Karlo - 31. 10. 2026).
 
 Work runs in parallel worktrees named w1, w2, w3 and w4, each on its own branch with its own PR. Only w1 merges to `main` (after the owner's phrase); w2, w3 and w4 stop at a ready PR and say so in their report (owner, ODOBRENO PRAVILA - Karlo - 3. 11. 2026).
@@ -79,6 +82,8 @@ Every 30 s it looks for a changed `queue.md` or `next.md` with an open task, run
 It uses the owner's `defaultMode` from `~/.claude/settings.json` (or `GO_PERMISSION_MODE`; if neither, `acceptEdits`) and stops with "LOGIN EXPIRED" when the login runs out.
 
 ## Who owns what
+
+W-1 and W-9 (approved 14 Dec 2026): after the switch these stay as kinds of work, not agents; the project thread that did the work merges its own PR after the owner's "push".
 
 - **w1** (`peptidechooser-site`): the design book (`design/`), `assets/site.css`, `design/bundle.css`, tokens, every new part; the only agent that merges to `main`.
 - **w2** (`-w2`): data on the site: `build.py` data paths, `tools/pull_data.py`, `tools/check.py`, `/out/`, `data/`.
