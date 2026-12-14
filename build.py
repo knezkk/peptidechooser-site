@@ -590,7 +590,8 @@ def nav_cats(path):
         "sellers": [("/sellers/#clinics", "Online clinics first"), ("/compare/", "Compare any two"), ("/how-we-rate/", "How we rate")],
         "peptides": [(f"/peptides/{x}/", re.sub(r" *\(.*\)$", "", sub_label(x))) for x in top_substances()]
                     + [("/fda-warning-letters/", "FDA warning letters")],
-        "learn": [(f'/learn/{g["slug"]}/', g["title"]) for g in guides.GUIDES[-3:]],  # the guides added last
+        # the guides added last; a "quiet" guide (guides.py, December core update, queue X8) stays out of this list
+        "learn": [(f'/learn/{g["slug"]}/', g["title"]) for g in [g for g in guides.GUIDES if not g.get("quiet")][-3:]],
         "about": [("/disclosure/", "How we make money"), ("/contact/", "Contact"), ("/corrections/", "Corrections")],
     }
     panels = [("goal", "By goal", "".join(goal_cols))]
@@ -6147,7 +6148,7 @@ def pep_letters_section(slug):
 
 def pep_guides(slug):
     words = {pep_short(slug).lower(), slug.replace("-", " ")}
-    found = [g for g in guides.GUIDES if any(w in g["title"].lower() for w in words)]
+    found = [g for g in guides.GUIDES if not g.get("quiet") and any(w in g["title"].lower() for w in words)]
     if not found:
         return ""
     items = "".join(f'<li><a href="/learn/{g["slug"]}/">{g["title"]}</a></li>' for g in found)
@@ -6681,7 +6682,7 @@ def list_group_page(g):
              '<p class="small" style="margin-top:16px">Checks are facts we hold about the seller, not a safety or quality grade. <a href="/how-we-rate/">How we rate</a></p>'
              '</div></section>') if where else ""
     words = {w for x in rows for w in (pep_short(x).lower(), x.replace("-", " "))}
-    gds = [x for x in guides.GUIDES if any(w in x["title"].lower() for w in words)][:5]
+    gds = [x for x in guides.GUIDES if not x.get("quiet") and any(w in x["title"].lower() for w in words)][:5]
     guide_li = lambda x: f'<li><a href="/learn/{x["slug"]}/">{escape(x["title"])}</a></li>'
     gd = (f'<section class="section"><div class="wrap"><section class="related" aria-labelledby="gguides-h"><h2 id="gguides-h" class="h-sources">Guides</h2>'
           f'<ul>{"".join(guide_li(x) for x in gds)}</ul></section></div></section>') if gds else ""
@@ -7042,7 +7043,7 @@ def cmp_sub_cell(slug, goals):
     plan = pep_low_plan(slug) if approved else next(iter(pep_clinic_plans(slug)), None)
     opt = next((p for g in goals for p in g["peptides"] if subs_of(p) == [slug]), None) or \
         next((p for g in goals for p in g["peptides"] if slug in subs_of(p)), None)
-    guides_ = [g for g in guides.GUIDES if any(w in g["title"].lower() for w in (pep_short(slug).lower(), slug.replace("-", " ")))]
+    guides_ = [g for g in guides.GUIDES if not g.get("quiet") and any(w in g["title"].lower() for w in (pep_short(slug).lower(), slug.replace("-", " ")))]
     return [
         f'<span class="chip chip-{s["chip"]}">{s["label"]}</span><span class="cmp-sub">{s["sentence"]}. '
         f'<a href="{escape(s["url"])}" rel="nofollow">{host}</a>, {nice_date(s["seen"])}</span>',
