@@ -3624,3 +3624,52 @@ h2:not(.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .
 .lg2 a.lg-pl { color: inherit; text-decoration: underline dotted; text-underline-offset: 4px; }
 .lg2 a.lg-pl:hover { color: var(--clinic); }
 
+/* X12 (owner "Pravilna mreža", 8 Dec 2026, P-12): every "Where to buy" card (Home, goal pages, guides) is an even grid.
+   Fields start on one top line, the label on its own line, the value under it; nothing stands alone or lower.
+   Under 640px: product and seller full width, then two columns (FDA status | How you take it; Is the seller legit? |
+   Price by dose or Price), Price full width when the table has "Price by dose", the button row full width under it.
+   640 to 1000px: product and seller on the first line, then every field in one row of equal columns, the button at the end. */
+@media (max-width: 1000px) {
+  .pt-table .pt-row:not(.pt-head, .sl-row) { align-items: start; }
+  .pt-table .pt-row:not(.pt-head, .sl-row) > .pt-c { grid-column: auto; justify-content: flex-start; align-items: flex-start; }
+  .pt-table .pt-row:not(.pt-head, .sl-row) > .pt-c[data-l]::before { display: block; line-height: 1.3; white-space: nowrap; }
+  .pt-table .pt-row:not(.pt-head, .sl-row) > .pt-act { align-items: stretch; }
+}
+@media (max-width: 639px) {
+  .pt-table .pt-row:not(.pt-head, .sl-row), .pt-table .pt-gbody > .pt-row:not(.sl-row) { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .pt-table .pt-row:not(.pt-head, .sl-row) > :is(.pt-prod, .pt-seller, .pt-act) { grid-column: 1 / -1; }
+  .pv-dose .pt-row:not(.pt-head) > .pt-price { grid-column: 1 / -1; }
+}
+@media (min-width: 640px) and (max-width: 1000px) {
+  .pt-table .pt-row:not(.pt-head, .sl-row), .pt-table .pt-gbody > .pt-row:not(.sl-row) { grid-template-columns: repeat(4, minmax(0,1fr)) 148px; column-gap: 14px; }
+  .pv-dose .pt-table .pt-row:not(.pt-head), .pv-dose .pt-table .pt-gbody > .pt-row { grid-template-columns: repeat(5, minmax(0,1fr)) 148px; }
+  .pt-table .pt-row:not(.pt-head, .sl-row) > .pt-prod { grid-column: 1 / 3; }
+  .pt-table .pt-row:not(.pt-head, .sl-row) > .pt-seller { grid-column: 3 / -1; align-self: end; }
+  .pt-table .pt-row:not(.pt-head, .sl-row) > .pt-act { align-self: center; }
+}
+/* 640 to 899px a column is too narrow for "Is the seller legit?" on one line: every label keeps two lines, so the
+   labels start on one line and the values under them too */
+@media (min-width: 640px) and (max-width: 899px) {
+  .pt-table .pt-row:not(.pt-head, .sl-row) > .pt-c[data-l]::before { white-space: normal; min-height: 2.6em; }
+}
+/* w3 X16: an "FDA letter <date>" chip wraps inside its fixed column in guide clinic tables instead of being cut */
+.lg2 .tbl-wrap > .tbl-cards .chip { white-space: normal; }
+/* X12: the theme's rounded table frame (overflow hidden, "v89 theme") also stopped the sideways scroll the book gives a
+   table wider than its frame (bundle.css, the 980px clinic tables from 641 to 1179px), so their Visit buttons were cut at
+   768 to 1024px on /weight-loss/pills/, /weight-loss/new-drugs/, /menopause/. The frame scrolls again; the corners stay round. */
+.tbl-wrap { overflow-x: auto; overflow-y: hidden; }
+/* and from 641 to 1179px a clinic table fits its frame instead of scrolling: no 980px minimum, narrower price and button
+   columns; a long plan name is cut with an ellipsis as on wide screens (site.css, Clinic tables) */
+@media (min-width: 641px) and (max-width: 1179px) {
+  :is(.goal-sec, .pep-sold) .tbl-clinics { min-width: 0; width: 100%; }
+  .goal-sec .tbl-clinics th:nth-child(2) { width: 112px; }
+  .goal-sec .tbl-clinics th:nth-child(3) { width: 150px; }
+  :is(.goal-sec, .pep-sold) .tbl-clinics th:last-child { width: 184px; }
+  .pep-sold .tbl-clinics th:nth-child(1) { width: 150px; }
+  .pep-sold .tbl-clinics th:nth-child(3) { width: 112px; }
+}
+/* and the sellers table of a group page (/bioregulators/, "tbl-where"): from 641 to 1179px its cells after the second may
+   wrap (a price and the button stay on one line), so it fits its frame (it ran 18 to 28px past it and cut "Our review") */
+@media (min-width: 641px) and (max-width: 1179px) {
+  .tbl-where.tbl-sellers td:nth-child(n+3), .tbl-where.tbl-sellers th:nth-child(n+3) { white-space: normal; }
+}
