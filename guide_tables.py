@@ -222,3 +222,8 @@ def clinic_table(b, rows, sub_slug, sub_name):
 def tirz_clinic_table(b, rows, N=None):
     """The tirzepatide guide's table (w3's tirz_table() calls this)."""
     return clinic_table(b, rows, "tirzepatide", "Tirzepatide")
+
+
+def serm_clinic_table(b, rows, N=None):
+    """The sermorelin guide's table (/learn/sermorelin-cost/, w3 X14; w3's table call there uses this)."""
+    return clinic_table(b, rows, "sermorelin", "Sermorelin")
