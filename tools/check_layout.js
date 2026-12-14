@@ -42,12 +42,73 @@ async function settle(page) {
     && ![...document.querySelectorAll('.pv-load')].some(e => /^Loading/.test(e.textContent.trim())), null, { timeout: 5000 }).catch(() => {});
 }
 
+// X12 (owner, 8 Dec 2026, P-12; w3 X16): rows and cards, measured after scrolling the whole page (the scroll reveal in
+// motion.js fades rows in only when they enter the view):
+//  a. a table row or "Where to buy" card with no visible text;
+//  b. text, a chip or a badge cut by its card: its box runs past an ancestor that clips (overflow hidden or clip); a
+//     sideways scroll box (auto or scroll) is a scroll row by design and stops the search;
+//  c. a "Where to buy" card field whose top (its label) is more than 2px from the field beside it in the same row.
+async function cardChecks(page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); }
+    scrollTo(0, 0);
+    // the reveal fades a row in 550ms after it enters the view, over 420ms: wait until every transition has ended (3s at most)
+    for (let t = 0; t < 30 && document.getAnimations().some((a) => a.playState === 'running'); t++) await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 200));
+  });
+  return page.evaluate(() => {
+    const name = (e) => `${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 2).join('.')} "${(e.textContent || '').trim().slice(0, 30)}"`;
+    // a row in a closed <details> keeps a box in Chrome but is not seen: checkVisibility() leaves it out
+    const shown = (e) => e.offsetParent && e.getBoundingClientRect().height > 0 && e.checkVisibility();
+    const rows = [...document.querySelectorAll('main .pt-row:not(.pt-head), main tbody tr, main .tbl-cards tr')].filter(shown);
+    const empty = [], clipped = [], lines = [];
+    for (const r of rows) {
+      let op = 1;
+      for (let a = r; a && a !== document.body; a = a.parentElement) op *= parseFloat(getComputedStyle(a).opacity);
+      if (!r.innerText.trim() || op < 0.05) empty.push(name(r));
+    }
+    const seen = new Set();
+    for (const e of document.querySelectorAll('main .chip, main .pbadge, main .pill, main .btn, main .pt-c > *, main td > *, main td, main th')) {
+      if (!shown(e) || seen.has(e)) continue; seen.add(e);
+      if (e.matches('.sr-only, .vh') || !e.textContent.trim() && !e.matches('.pbadge')) continue;
+      const b = e.getBoundingClientRect();
+      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+        const ox = getComputedStyle(a).overflowX;
+        if (ox === 'auto' || ox === 'scroll') break;
+        if (ox !== 'hidden' && ox !== 'clip') continue;
+        const ab = a.getBoundingClientRect();
+        if (ab.width <= 2 || ab.height <= 2) break;  // a visually hidden box (a table head kept for screen readers)
+        if (b.right > ab.right + 1 || b.left < ab.left - 1) clipped.push(`${name(e)} in ${name(a).split(' ')[0]}`);
+        break;
+      }
+    }
+    for (const r of rows) {
+      // the card view only: its fields show their label (the table view centres its cells in one line by design)
+      if (!r.matches('.pt-row') || !r.querySelector(':scope > .pt-c[data-l]') || getComputedStyle(r.querySelector(':scope > .pt-c[data-l]'), '::before').content === 'none') continue;
+      const cells = [...r.querySelectorAll(':scope > .pt-c[data-l]')].filter(shown).map((c) => c.getBoundingClientRect());
+      for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) {
+        const x = cells[i], y = cells[j];
+        const sameRow = x.top < y.bottom && y.top < x.bottom, apart = x.right <= y.left + 1 || y.right <= x.left + 1;
+        if (sameRow && apart && Math.abs(x.top - y.top) > 2) { lines.push(`${name(r)} ${Math.round(x.top - y.top)}px`); i = cells.length; break; }
+      }
+    }
+    return { rows: rows.length, empty, clipped, lines };
+  });
+}
+const cardPages = [];
+let report;
+
 (async () => {
   const server = await serve();
   const port = server.address().port;
   const list = pages(DIST);
   const browser = await chromium.launch();
   const problems = [];
+  report = (w, p, c) => {
+    if (c.empty.length) problems.push(`${w}px ${p}: ${c.empty.length} row(s) or card(s) with no visible text: ${c.empty.slice(0, 3).join('; ')}`);
+    if (c.clipped.length) problems.push(`${w}px ${p}: ${c.clipped.length} text(s) or chip(s) cut by their card: ${c.clipped.slice(0, 3).join('; ')}`);
+    if (c.lines.length) problems.push(`${w}px ${p}: ${c.lines.length} card(s) with a field label off its neighbour's line: ${c.lines.slice(0, 3).join('; ')}`);
+  };
   let n = 0;
   for (const w of WIDTHS) {
     const page = await browser.newPage({ viewport: { width: w, height: 900 } });
@@ -106,7 +167,8 @@ async function settle(page) {
                 if (x === a) continue;
                 const b = x.getBoundingClientRect();
                 // CH15 (release R1b, owner Q6 B, 4 Dec 2026): a box on either side (the layer puts its pictures on the left)
-                if (b.width > 80 && (b.left >= ab.right - 1 || b.right <= ab.left + 1) && b.top < ab.bottom && b.bottom > ab.top) { beside = true; break; }
+                // CH51 (owner, ODOBRENO PRAVILA - Karlo - 14. 12. 2026): a box from 60px counts, so the FDA letter's 64px date stamp does
+                if (b.width >= 60 && (b.left >= ab.right - 1 || b.right <= ab.left + 1) && b.top < ab.bottom && b.bottom > ab.top) { beside = true; break; }
               }
             }
             // CH15: or 90% of its own reading column, the nearest box up to .wrap (itself included) with a max-width
@@ -119,7 +181,7 @@ async function settle(page) {
         // D-17 (task X4, owner 6 Dec 2026): one size per kind of text. Every section H2 is 28px from 900px and 26px under it,
         // weight 800; every H1 is 44px from 900px and 32px under it. Not section H2s (localhost-look.md, Type): the goal
         // question title, card, list and group headings, fact group heads, "Quick answer", compare column names, summaries.
-        const NOT_SECTION = '.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .cp2-gh h2, .lx-gh h2, .ab-card h2, .decide-card h2, .flow-hd h2, .lg-next h2, .lg-rel h2, .subscribe h2, .lg-l, .vh, .sr-only';
+        const NOT_SECTION = '.gs-h, .h-sources, .pp-fgh, .lg-answer-h, .cv-n, footer h2, summary h2, .cp2-gh h2, .lx-gh h2, .ab-card h2, .decide-card h2, .flow-hd h2, .lg-next h2, .lg-rel h2, .subscribe h2, .lg-l, .lg-side h2, .vh, .sr-only';
         const sizes = [];
         const wantH2 = iw >= 900 ? '28px' : '26px', wantH1 = iw >= 900 ? '44px' : '32px';
         for (const e of document.querySelectorAll('h2')) {
@@ -140,6 +202,83 @@ async function settle(page) {
       if (r.sw > r.iw + (p === '/contact/' && w === 320 ? 8 : 0)) problems.push(`${w}px ${p}: page scrolls sideways (${r.sw} > ${r.iw})${r.widest ? ': ' + r.widest : ''}`);
       if (r.outside) problems.push(`${w}px ${p}: ${r.outside} element(s) past the right edge: ${r.which.join(', ')}`);
       if (r.top) problems.push(`${w}px ${p}: first text under the H1 under 90% of the content width: ${r.top}`);
+    }
+    await page.close();
+  }
+  // D-20 (task X10, owner 7 Dec 2026): on every guide, at 390, 900, 1180, 1440 and 1920px, running text is at most 760px and
+  // starts on the H1's left line; no table is wider than its card; from 1180px the side column ends on the frame's right line.
+  // On every page at 390 and 1440px the text in a chip, badge or button sits in the middle top to bottom (1px allowed).
+  const guides = list.filter((p) => /^\/learn\/[^/]+\/$/.test(p));
+  for (const w of [390, 900, 1180, 1440, 1920]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+    for (const p of guides) {
+      await page.goto(`http://127.0.0.1:${port}${p}`, { waitUntil: 'load' }); await settle(page);
+      const r = await page.evaluate(() => {
+        const bad = [], h1 = document.querySelector('main h1');
+        if (!h1 || !document.querySelector('.lg2')) return bad;
+        const L = h1.getBoundingClientRect().left;
+        for (const e of document.querySelectorAll('.lg2 .lg-body p, .lg2 .lg-body li, .lg2 .lg-body > ul, .lg2 .lg-body > ol, .lg2 .lg-ed')) {
+          if (!e.offsetParent || e.closest('table, .pv-gtable, .tbl-wrap')) continue;
+          const b = e.getBoundingClientRect();
+          if (b.width > 760.5 || b.left < L - 1) bad.push(`text ${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 30)}" ${Math.round(b.width)}px at ${Math.round(b.left)} (H1 at ${Math.round(L)})`);
+        }
+        for (const t of document.querySelectorAll('.lg2 table')) {
+          if (!t.offsetParent || t.closest('.pv-gtable')) continue;
+          const c = t.parentElement;
+          // a phone may scroll a wide table inside its card; from 900px nothing scrolls sideways
+          const ox = getComputedStyle(c).overflowX;
+          if (innerWidth < 900 && (ox === 'auto' || ox === 'scroll')) continue;
+          if (t.getBoundingClientRect().width > c.getBoundingClientRect().width + 1) bad.push(`table ${Math.round(t.getBoundingClientRect().width)}px in a ${Math.round(c.getBoundingClientRect().width)}px card`);
+        }
+        const side = document.querySelector('.lg-side'), wrap = document.querySelector('.lg2 .lg-wrap');
+        if (innerWidth >= 1180 && side && side.offsetParent) {
+          const ws = getComputedStyle(wrap), R = wrap.getBoundingClientRect().right - parseFloat(ws.paddingRight);
+          if (Math.abs(side.getBoundingClientRect().right - R) > 1) bad.push(`side column ends at ${Math.round(side.getBoundingClientRect().right)}, the frame at ${Math.round(R)}`);
+        }
+        return bad.slice(0, 4);
+      });
+      if (r.length) problems.push(`${w}px ${p}: guide measure (D-20): ${r.join('; ')}`);
+    }
+    await page.close();
+  }
+  for (const w of [390, 1440]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+    for (const p of list) {
+      await page.goto(`http://127.0.0.1:${port}${p}`, { waitUntil: 'load' }); await settle(page);
+      const r = await page.evaluate(() => {
+        const bad = [];
+        // structural: the space above the text equals the space below (1px allowed). A flex box that centres its content is
+        // centred when its padding and border are the same top and bottom; any other box also needs its text to fill its
+        // height (no extra room under the last line). Measuring the glyphs instead would read the font's own uneven box.
+        for (const e of document.querySelectorAll('.chip, .lg-chip, .pbadge, .btn, .pill')) {
+          if (!e.offsetParent) continue;
+          const b = e.getBoundingClientRect(); if (b.height < 12 || b.height > 64) continue;
+          const c = getComputedStyle(e), n = (v) => parseFloat(v) || 0;
+          const top = n(c.paddingTop) + n(c.borderTopWidth), bot = n(c.paddingBottom) + n(c.borderBottomWidth);
+          const flex = /flex|grid/.test(c.display) && (c.alignItems === 'center' || c.placeItems === 'center');
+          let extra = 0;
+          if (!flex) {
+            const lh = c.lineHeight === 'normal' ? 1.2 * n(c.fontSize) : n(c.lineHeight);
+            const inner = b.height - top - bot, lines = Math.max(1, Math.round(inner / lh));
+            extra = inner - lines * lh;
+          }
+          if (Math.abs(top - bot) > 1.01 || extra > 1.01) bad.push(`${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 2).join('.')} "${e.textContent.trim().slice(0, 20)}" ${top.toFixed(1)}/${(bot + extra).toFixed(1)}`);
+        }
+        return bad;
+      });
+      if (r.length) problems.push(`${w}px ${p}: text not centred top to bottom (D-20): ${r.length}: ${r.slice(0, 3).join('; ')}`);
+      const c = await cardChecks(page);
+      if (c.rows && w === 390) cardPages.push(p);
+      report(w, p, c);
+    }
+    await page.close();
+  }
+  // X12 (owner "Pravilna mreža", 8 Dec 2026): the card view between phone and table, on every page that has rows or cards
+  for (const w of [640, 900]) {
+    const page = await browser.newPage({ viewport: { width: w, height: 900 } });
+    for (const p of cardPages) {
+      await page.goto(`http://127.0.0.1:${port}${p}`, { waitUntil: 'load' }); await settle(page);
+      report(w, p, await cardChecks(page));
     }
     await page.close();
   }
@@ -206,7 +345,7 @@ async function settle(page) {
         for (const e of ctrls) {
           const b = e.getBoundingClientRect();
           // CH37 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): on the approved layer pages the smallest control is 16px tall (the build's pages keep 44px)
-          const layer = !!document.querySelector('link[href*="/assets/preview.css"]');
+          const layer = !!document.querySelector('link[href*="/assets/preview.css"], link[href*="/assets/pc.css"], link[href*="/assets/pc-src.css"]');
           if (b.height >= (layer ? 16 : 44)) continue;
           const foot = e.matches('a.ref, sup a'), chip = e.matches('a.chip-link'), inline = getComputedStyle(e).display === 'inline';
           if ((inline && inText(e) && !e.classList.contains('btn')) || ((foot || (chip && inText(e))) && b.height >= 24)) continue;
@@ -217,7 +356,7 @@ async function settle(page) {
           if (!seen(e) || e.closest('sup, a.ref, .tile')) continue; // a tile's monogram is a picture, hidden from screen readers (layout.md, Touch)
           if (![...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue;
           const fs = parseFloat(getComputedStyle(e).fontSize);
-          if (fs < (document.querySelector('link[href*="/assets/preview.css"]') ? 9.7 : 13)) tiny.add(`${name(e)} ${fs}px`);  // CH37: 9.7px on layer pages (the approved smallest is 9.775px)
+          if (fs < (document.querySelector('link[href*="/assets/preview.css"], link[href*="/assets/pc.css"], link[href*="/assets/pc-src.css"]') ? 9.7 : 13)) tiny.add(`${name(e)} ${fs}px`);  // CH37: 9.7px on layer pages (the approved smallest is 9.775px)
         }
         // overlap: buttons, fields and block links (a link wrapping inside a sentence has a box that spans its lines)
         const boxes = ctrls.filter((e) => !e.closest('sup') && !e.matches('a.ref') && getComputedStyle(e).display !== 'inline').map((e) => [e, e.getBoundingClientRect()]);

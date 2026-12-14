@@ -58,6 +58,14 @@ def logos(wt):
           f"(left out, no paid link: {', '.join(sorted(k for k in entries if not k.startswith('_') and k not in keep)) or 'none'})")
 
 
+def design(wt):
+    """Option B (task X9, owner, 6 Dec 2026): the base builds with main's design book files (design/tokens.json and
+    design/bundle.css), so a part that moves out of the layer into the book reaches the pages. Their compiled values were
+    the same as the base's when this started (7 Dec 2026); each round adds what it moves."""
+    for f in ("tokens.json", "bundle.css"):
+        shutil.copy2(os.path.join(ROOT, "design", f), os.path.join(wt, "design", f))
+
+
 def main():
     dist = os.path.abspath(sys.argv[1])
     if not os.path.isfile(os.path.join(dist, "index.html")):
@@ -73,6 +81,7 @@ def main():
             if os.path.isfile(src):
                 shutil.copy2(src, os.path.join(wt, "data", f))
         logos(wt)
+        design(wt)
         r = subprocess.run([sys.executable, "build.py"], cwd=wt, capture_output=True, text=True)
         if r.returncode:
             die("the base build failed:\n" + (r.stdout + r.stderr)[-2000:])

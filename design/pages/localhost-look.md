@@ -63,6 +63,8 @@ Measured in the browser (computed styles) at 1440px, with Home, the where-to-buy
 
 ## The 3D buttons and tiles (v92)
 
+**Source (option B round 1, 7 Dec 2026):** these rules live in `design/bundle.css` (block "3D buttons and tiles") with the tokens `action-top`, `action-edge`, `ink-top`, `tile-top`, `tile-low`, `tile-line`, `tile-line-low`, `chosen-top`, `chosen-low` (colour) and `shadow-paid`, `shadow-paid-hover`, `shadow-ink`, `shadow-ink-hover`, `shadow-tile`, `shadow-tile-hover`, `shadow-chosen` (with `shadow-card` in the border group); the preview layer no longer draws them. They keep `!important` until the layer is empty, so the cascade does not change.
+
 Every button and every choice tile is raised: a vertical gradient, a 1px light line inside the top, a 2px darker line inside the bottom and a soft drop shadow. All use the same moves:
 
 - **Hover:** lifts 1px (buttons) or 2px (tiles), the drop shadow grows; tiles get a `clinic` border.

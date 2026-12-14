@@ -97,6 +97,12 @@ PEP_SIGNALS = {"goal page": r'id="evidence"', "shop table": r'class="tbl (?:tbl-
 AUTHOR_LINE = re.compile(r'<p class="small meta"><a href="/about/">Peptide Chooser editorial team</a>\. Checked [A-Z][a-z]{2,8} \d{1,2}, \d{4}\.</p>')
 
 
+
+# CH50 (task X9, owner Q19 C, 7 Dec 2026): a layer page loads preview.css, or the one file the layer joins it into
+# (pc.css, pc-src.css); the same pages as before, read by the new file name
+def layer_page(html):
+    return any(x in html for x in ("/assets/preview.css", "/assets/pc.css", "/assets/pc-src.css"))
+
 def served_301():
     """the sources _redirects answers with a 301 (Cloudflare applies it before files)"""
     f = DIST / "_redirects"
@@ -951,7 +957,7 @@ def check_parts(P):
             # only sellers and substances that are in the build's rows.
             # CH36 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the archive page of a shop gone from the data (main builds it, the layer keeps it) has no row in the approved tables
             built = {n.split("/")[1] for n in P if n.startswith("sellers/") and n != "sellers/index.html" and n not in _lists
-                     and (n.split("/")[1] in _known or not layer_seller((DIST / n).read_text(encoding="utf-8")) and "preview.css" not in (DIST / "sellers/index.html").read_text(encoding="utf-8"))}
+                     and (n.split("/")[1] in _known or not layer_seller((DIST / n).read_text(encoding="utf-8")) and not layer_page((DIST / "sellers/index.html").read_text(encoding="utf-8")))}
             trs = re.findall(r"<tr( [^>]*)?><td>(?:<span class=\"cell-pic\"><span class=\"tile[^>]*>(?:<img [^>]*>|[^<]*)</span>)?<a class=\"name\" href=\"/sellers/([^\"/]+)/\"", html)
             rows = {s for _, s in trs}
             # CH43 (R2, 5 Dec 2026): a row may also lead to the archive page of a shop gone from the data (the approved base
@@ -2530,7 +2536,7 @@ def check_rating(P):
             if m.group(1) in want and m.group(3) != want[m.group(1)]:
                 errs.append(f"{name}: {m.group(1)} rated {m.group(4)} here, {RATING.LABELS[want[m.group(1)]]} on its page")
     how = (DIST / "how-we-rate" / "index.html")
-    if how.exists() and 'id="rating"' not in how.read_text(encoding="utf-8") and "/assets/preview.css" not in how.read_text(encoding="utf-8"):  # CH34
+    if how.exists() and 'id="rating"' not in how.read_text(encoding="utf-8") and not layer_page(how.read_text(encoding="utf-8")):  # CH34
         errs.append("how-we-rate/index.html: no #rating section")
     return errs
 
@@ -2594,7 +2600,7 @@ def check_t4(P):
         robots = P[name].meta.get("robots", "")
         url = f"{SITE}/{name[:-len('index.html')]}"
         if sellers and on:
-            if robots != "noindex,follow" and "/assets/preview.css" not in html:  # CH35 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved pair pages carry no robots tag
+            if robots != "noindex,follow" and not layer_page(html):  # CH35 (release R1c, owner 5 Dec 2026: the approved localhost 1:1; docs/check-changes-dec04.md): the approved pair pages carry no robots tag
                 errs.append(f"{name}: two sellers compared without noindex,follow (T4)")
             if f"<loc>{url}</loc>" in sitemap or url in llms:
                 errs.append(f"{name}: T4 page in the sitemap or llms.txt")
