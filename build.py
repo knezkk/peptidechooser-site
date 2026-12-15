@@ -5314,6 +5314,8 @@ if PROFILES:
 # /search-index.json holds one entry per page, substance with a database status and seller; the header field and /search/
 # filter it in the page. /compare/ puts two clinic plans or two sellers side by side from data embedded in the page.
 NOINDEX = {"/search/"}
+# owner, 15 Dec 2026: the whole of peptidechooser.com leaves Google (see _headers below)
+SITE_NOINDEX = True
 # T4 (queue block 60, owner 22 Nov 2026, wave 1 quality fix after the core update): every comparison of two sellers
 # (/compare/<seller>-vs-<seller>/) carries noindex,follow and leaves sitemap.xml and llms.txt; the page stays live, linked and
 # in the site search. False puts them back in Google's index.
@@ -7757,7 +7759,12 @@ def main():
              if (DIST / "out" / n / "index.html").exists() and not (DIST / "out" / o / "index.html").exists()}
     (DIST / "_redirects").write_text("# Server redirects on Cloudflare Pages (301), task 4C (site map rules, section 8).\n"
                                      + "".join(f"{o} {n} 301\n" for o, n in sorted(_301.items())))
-    (DIST / "_headers").write_text("# Cloudflare Pages only: keep the project's pages.dev address out of Google.\n"
+    # The whole site leaves Google (owner, 15 Dec 2026, thread "Recover traffic after Google update drop": the site
+    # starts again on a new domain with new text, and peptidechooser.com is taken out of Google with no redirect).
+    # Every address answers X-Robots-Tag: noindex; pages stay live for visitors and the sitemap stays, so Google recrawls
+    # and drops them sooner. False puts the site back in Google's index.
+    _site_noindex = "# The whole site is out of Google (SITE_NOINDEX, 15 Dec 2026)\n/*\n  X-Robots-Tag: noindex\n" if SITE_NOINDEX else ""
+    (DIST / "_headers").write_text(_site_noindex + "# Cloudflare Pages only: keep the project's pages.dev address out of Google.\n"
                                    "https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n"
                                    "# data files the pages read: fetched by Google, never indexed (task X1)\n"
                                    + "".join(f"{p}\n  X-Robots-Tag: noindex\n" for p in ("/*.json", "/windows/*")))
