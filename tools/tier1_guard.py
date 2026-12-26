@@ -20,7 +20,8 @@ the live site. Words stop the deploy; numbers and data-born pages pass and are l
   medicine list, the plan count, the price, the care fee, the letter count and the checks-met count, with their dates (owner,
   5 Nov 2026; ODOBRENO PRAVILA - Karlo - 5. 11. 2026). The comparison blanks those slots in the template, not a word list.
   A sentence the build does not write that way is hand-written and stops; the title and H1 must still be the same words.
-Anything else stops the deploy, unless the owner approved exactly that new text: under a line with the phrase
+Anything else stops the deploy, unless the owner approved exactly that new text. The owner says "odobreno" (rule P-2, rules/README.md);
+the agent then writes the log line itself, never before his word. The guard reads that log line: under a line with
 ODOBRENO SEO - Karlo - <date>, in the commit message or in data/tier1-approved.txt, a line "<path> <hash>" as this script prints
 it. The hash is of the new text, so an approval covers that text and nothing later. When in doubt the guard stops: a text it
 cannot place is a change of words.
@@ -500,7 +501,7 @@ def main():
             if old[k] != new[k]:
                 report.append(f"  {k}\n    old: {old[k] or '(none)'}\n    new: {new[k] or '(none)'}")
     if open_:
-        report.append("\nTo approve after the owner's phrase, put these lines under it, in the commit message or in data/tier1-approved.txt:")
+        report.append("\nAfter the owner's \"odobreno\" for these texts, write these lines in the commit message or in data/tier1-approved.txt:")
         report.append("ODOBRENO SEO - Karlo - <date>")
         report += [f"{path} {shape_stamp(new)}" for path, _, _, new, _ in open_]
     if unread:

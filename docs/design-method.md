@@ -35,7 +35,7 @@ When a brief is thin, do what the video recommends: rewrite it into this pattern
 5. Verify in a real browser at 390, 1440 and 2560 px: no console errors, keyboard works, contrast 4.5:1, touch targets 44 px, reduced motion respected, page works with JavaScript off.
 6. Run `python3 build.py && python3 tools/check.py && node tools/check_layout.js`. Fix the page, never the check.
 7. Deliver: before/after screenshots in `shots/`, a plain-words report (what changed, what you decided, what you were unsure about), and the design book updated so it describes what is built.
-8. Stop. Publishing is the owner's decision (`ODOBRENO DIZAJN - Karlo - <date>`); you never push to `main`.
+8. Stop. Publishing is the owner's decision ("odobreno" for the design, then "push"; rules P-2 and P-3); you never push to `main`.
 
 ## 5. What "premium" means on this site, concretely
 
