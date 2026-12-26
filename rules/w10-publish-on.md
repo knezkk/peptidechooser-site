@@ -10,7 +10,7 @@ State: APPROVED, `ODOBRENO PRAVILA - Karlo - 14. 12. 2026 - W-10 publish dates` 
 
 ## What it does not change
 
-- Approval. A date is not approval. The page's title, description and H1 still need `ODOBRENO SEO`, and nothing goes live without the owner's "push" (P-2, `CLAUDE.md` rule 2). `publish_on` only decides which day an approved page first appears.
+- Approval. A date is not approval. The page's title, description and H1 still need the owner's "odobreno" (P-2), and nothing goes live without the owner's "push" (P-2, `CLAUDE.md` rule 2). `publish_on` only decides which day an approved page first appears.
 - Protected pages (S-3). A live page is never given a later `publish_on`: that would take it off the site.
 - Addresses (A-3). The address is fixed when the page is written, not on its publish day.
 
