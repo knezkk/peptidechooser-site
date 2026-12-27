@@ -809,3 +809,5 @@ ODOBRENO SEO - Karlo - 14. 12. 2026 - X17 guide texts and descriptions (a) (owne
 /learn/sermorelin-cost/ c6db0d6bd67e
 ODOBRENO SEO - Karlo - 27. 12. 2026 - DirectMeds seller description, $297/mo to $49/mo (approval card in the Claude project thread, 00:05 UTC)
 /sellers/direct-meds/ 2fe44df20499
+ODOBRENO SEO - Karlo - 27. 12. 2026 - AIO Peptides seller description, 51 products from $0.044/mg (approval card in the Claude project thread, 00:06 UTC)
+/sellers/aio-peptides/ 2492c4002c2d
