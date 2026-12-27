@@ -37,6 +37,11 @@
       "title": "Lost Coast Aminos reviews: lab reports, FDA letters, prices",
       "h1": "Lost Coast Aminos review"
     },
+    "/sellers/nextgenpeps-nextgenpeps-llc/": {
+      "title": "NextGenPeps review: prices, lab reports | Peptide Chooser",
+      "h1": "NextGenPeps review",
+      "kept": "27 Dec 2026: not here for its impressions. The shop put its catalog behind an account page, so this becomes a page of a shop no longer in our data; it keeps the title that is live instead of taking the pattern of build.py seller_title()."
+    },
     "/sellers/sesame-sesame-care/": {
       "title": "Sesame review: plans, prices and checks | Peptide Chooser",
       "h1": "Sesame review"
