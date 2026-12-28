@@ -66,6 +66,18 @@ def design(wt):
         shutil.copy2(os.path.join(ROOT, "design", f), os.path.join(wt, "design", f))
 
 
+def kept_titles(wt):
+    """The base's build.py reads its own data/rule8.json. A page added to main's list since (marked "kept") keeps its live
+    title in the base too; the base's own entries stay as they are."""
+    import json
+    from pathlib import Path
+    kept = json.loads((Path(ROOT) / "data" / "rule8.json").read_text(encoding="utf-8"))["pages"]
+    f = Path(wt) / "data" / "rule8.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    d["pages"].update({k: v for k, v in kept.items() if v.get("kept") and k not in d["pages"]})
+    f.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
 def main():
     dist = os.path.abspath(sys.argv[1])
     if not os.path.isfile(os.path.join(dist, "index.html")):
@@ -82,6 +94,7 @@ def main():
                 shutil.copy2(src, os.path.join(wt, "data", f))
         logos(wt)
         design(wt)
+        kept_titles(wt)
         r = subprocess.run([sys.executable, "build.py"], cwd=wt, capture_output=True, text=True)
         if r.returncode:
             die("the base build failed:\n" + (r.stdout + r.stderr)[-2000:])

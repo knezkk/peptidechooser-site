@@ -42,6 +42,16 @@
       "h1": "NextGenPeps review",
       "kept": "27 Dec 2026: not here for its impressions. The shop put its catalog behind an account page, so this becomes a page of a shop no longer in our data; it keeps the title that is live instead of taking the pattern of build.py seller_title()."
     },
+    "/sellers/peptira/": {
+      "title": "Peptira reviews 2026: is it legit? | Peptide Chooser",
+      "h1": "Peptira review",
+      "kept": "28 Dec 2026: not here for its impressions. The title this page got while the shop was out of our data; it stays the live title, in and out of the data (build.py gone_title(), tools/preview_layer/base.py)."
+    },
+    "/sellers/renova-peptides/": {
+      "title": "Renova Peptides reviews 2026: is it legit? | Peptide Chooser",
+      "h1": "Renova Peptides review",
+      "kept": "28 Dec 2026: not here for its impressions. The title this page got while the shop was out of our data; it stays the live title, in and out of the data (build.py gone_title(), tools/preview_layer/base.py)."
+    },
     "/sellers/sesame-sesame-care/": {
       "title": "Sesame review: plans, prices and checks | Peptide Chooser",
       "h1": "Sesame review"
