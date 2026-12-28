@@ -4157,6 +4157,8 @@ def seller_title(r):
     kept = RULE8.get(f'/sellers/{r["seller_slug"]}/')
     if kept:
         return kept["title"]
+    if r.get("gone"):
+        return gone_title(r)
     # one pattern for every seller page (queue block 39; Sheet rows 569 and 582): the name first, then "review <year>: is it
     # legit?", the middle words dropped first when the title runs over 60 characters, then the year; the brand stays
     end, n = " | Peptide Chooser", search_name(r)
@@ -4165,6 +4167,20 @@ def seller_title(r):
     tries = [f"{n} reviews {SEO_YEAR}: is it legit? {mid}{end}", f"{n} reviews {SEO_YEAR}: is it legit?{end}",
              f"{n} reviews {SEO_YEAR}: is it legit?", f"{n} review{end}"]
     return next((t for t in tries if len(t) <= 60), f"{n} review")
+
+
+def gone_title(r):
+    """A seller no longer in our data keeps the title its page had while it was tracked. The live pages come from the preview
+    layer's base (tools/preview_layer/base.py), so this is that build's pattern, not the one above: a shop that locks its
+    catalog, or opens it again, must not change its title, which stops the whole deploy at the Tier 1 guard (28 Dec 2026)."""
+    name, end = seller_name(r), " | Peptide Chooser"
+    if r["seller_slug"] in CLINIC_PROFILES:
+        base = re.sub(r"\s*\(.*\)", "", name).strip()
+        tries = [f"{n} review{w}{end}" for n in dict.fromkeys((name, base))
+                 for w in (": plans, prices and checks", ": plans, prices, checks", ": plans and prices", "")]
+        return next((t for t in tries if len(t) <= 60), f"{base} review")
+    tries = [f"{name} review{w}{end}" for w in (": prices, lab reports, FDA letters", ": prices, lab reports", ": lab reports", "")]
+    return next((t for t in tries if len(t) <= 60), f"{name} review")
 
 
 # Affiliate clinics people search as "<brand> reviews" and "is <brand> legit" (owner, ODOBRENO SEO - Karlo - 14. 11. 2026 -
