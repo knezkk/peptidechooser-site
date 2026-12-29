@@ -95,4 +95,15 @@ for s in pp.SITES:
     assert not after.select("[data-key], [data-px]")
     cells = lambda x: [c.get_text(" ", strip=True) for c in x.select('#compare td[data-label="Price"], #picks .price')]
     assert cells(before) == cells(after), s
+# serums (site.watched_products): a marked one follows the database, an unmarked one stays a hand read
+ARG, COPPER = "p/500553", "p/500555"
+serum = lambda k, p, seen: dict(k=k, p=p, mem=None, cf=None, cm=None, low=None, seen=seen)  # noqa: E731
+items, problems, _ = pp.merge(SNAP, ROWS + [serum(ARG, "9.70", "2026-12-30")], soups(), TODAY)
+assert not problems and items[ARG] == dict(SNAP[ARG], seen="2026-12-30") and items[COPPER] == SNAP[COPPER]
+assert "Prices checked 26 to 30 Dec 2026" in text("skin", items)
+items, problems, _ = pp.merge(SNAP, ROWS + [serum(ARG, "10.20", "2026-12-30")], soups(), TODAY)
+assert not problems and items[ARG]["price"] == 10.2 and "$10.20" in text("skin", items)
+items, problems, _ = pp.merge(SNAP, ROWS + [serum(ARG, "19.70", "2026-12-30")], soups(), TODAY)
+assert len(problems) == 1 and "jump" in problems[0] and items[ARG] == SNAP[ARG]
+
 print("prices: all tests pass")

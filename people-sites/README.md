@@ -12,7 +12,7 @@ The four sites for people: peptidesfor.skin, peptidesfor.hair, peptidesfor.energ
   `site.plan_prices` and takes a new price or date on its own unless a rule in `tools/pull_prices.py` holds it back
   (older than our last read, a jump over 25%, changed fees, a changed order). What is held back keeps the committed
   price and date and turns the run red after the deploy. To accept such a change: edit `data/prices.json` and the
-  words on the page in one commit. Serum prices are in that file by hand until the database shows them.
+  words on the page in one commit. A serum (`p/<product id>`) follows the database once its size is marked there for the daily read (`site.watched_products`, peptide-data spec 0044); an unmarked serum stays a hand read in that file.
 - `tools/test_prices.py`: the tests of those rules.
 
 Build: `pip install beautifulsoup4`, then `python3 build_site.py`. The result is in `out/<site>/`.
