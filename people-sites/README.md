@@ -6,6 +6,13 @@ The four sites for people: peptidesfor.skin, peptidesfor.hair, peptidesfor.energ
 - `build_site.py`, `hims.py`, `restart.css`, `restart.js`: the builder and the shared look.
 - `icons/`: the goal pictures.
 - `tools/check_links.py`: every internal link of a build must exist.
+- `data/prices.json`, `prices.py`, `tools/pull_prices.py`: prices and dates. The pages name each price by its key in the
+  peptide-data database (`data-key`, `data-px`); the build fills the numbers in. Each day the workflow reads
+  `site.plan_prices` and takes a new price or date on its own unless a rule in `tools/pull_prices.py` holds it back
+  (older than our last read, a jump over 25%, changed fees, a changed order). What is held back keeps the committed
+  price and date and turns the run red after the deploy. To accept such a change: edit `data/prices.json` and the
+  words on the page in one commit. Serum prices are in that file by hand until the database shows them.
+- `tools/test_prices.py`: the tests of those rules.
 
 Build: `pip install beautifulsoup4`, then `python3 build_site.py`. The result is in `out/<site>/`.
 
@@ -16,4 +23,5 @@ Build: `pip install beautifulsoup4`, then `python3 build_site.py`. The result is
 Deploy: `.github/workflows/people-sites.yml` puts each site on its own Cloudflare Pages project (`peptidesfor-skin`, `-hair`,
 `-energy`, `-men`). A branch gets a preview address; only `main` publishes the launch build.
 
-Rules: `rules/README.md` (A-7 for addresses). Prices come only from dated reads; no dose advice.
+Rules: `rules/README.md` (A-7 for addresses). Prices come only from dated reads; no dose advice. No price is typed into a
+page: it goes into `data/prices.json` with its date.

@@ -1,0 +1,288 @@
+{
+ "items": {
+  "bmimd/sermorelin-tablets": {
+   "price": 99.0,
+   "seen": "2026-12-26",
+   "low": 69.0
+  },
+  "bodybuilding-health/nad": {
+   "price": 129.0,
+   "seen": "2026-12-26",
+   "mem": 0.0
+  },
+  "bodybuilding-health/sermorelin": {
+   "price": 129.0,
+   "seen": "2026-12-26",
+   "mem": 0.0
+  },
+  "coreage-rx/nad-injectable": {
+   "price": 93.0,
+   "seen": "2026-12-26"
+  },
+  "coreage-rx/nad-nasal": {
+   "price": 93.0,
+   "seen": "2026-12-26"
+  },
+  "coreage-rx/sermorelin": {
+   "price": 99.0,
+   "seen": "2026-12-26"
+  },
+  "dudemeds/commercial-testosterone-injection": {
+   "price": 115.0,
+   "seen": "2026-12-05",
+   "cm": 3.0
+  },
+  "eden-eden-health-international-inc/nad-injections-500mg": {
+   "price": 196.0,
+   "seen": "2026-12-18"
+  },
+  "eden-eden-health-international-inc/nad-nasal-spray": {
+   "price": 135.0,
+   "seen": "2026-12-18"
+  },
+  "everprime/nad-injection": {
+   "price": 189.0,
+   "seen": "2026-12-26",
+   "low": 161.0
+  },
+  "everprime/nad-nasal-spray": {
+   "price": 179.0,
+   "seen": "2026-12-26",
+   "low": 152.0
+  },
+  "everprime/sermorelin": {
+   "price": 179.0,
+   "seen": "2026-12-26"
+  },
+  "gala-health/nad-injection": {
+   "price": 149.0,
+   "seen": "2026-12-26"
+  },
+  "gala-health/sermorelin-injection": {
+   "price": 149.0,
+   "seen": "2026-12-26"
+  },
+  "healthrx/mots-c": {
+   "price": 199.0,
+   "seen": "2026-12-26",
+   "low": 129.0
+  },
+  "healthrx/nad-injection": {
+   "price": 161.0,
+   "seen": "2026-12-26",
+   "low": 129.0
+  },
+  "healthrx/nad-nasal-spray": {
+   "price": 134.0,
+   "seen": "2026-12-26",
+   "low": 107.0
+  },
+  "healthrx/sermorelin": {
+   "price": 179.0,
+   "seen": "2026-12-26",
+   "low": 143.0
+  },
+  "hims-hers-health-hims-hers/rx-hair-loss-spray": {
+   "price": 29.0,
+   "seen": "2026-12-26"
+  },
+  "hone-health/testosterone-cream": {
+   "price": 60.0,
+   "seen": "2026-12-26",
+   "mem": 25.0,
+   "cf": 65.0
+  },
+  "hone-health/testosterone-cypionate-injections": {
+   "price": 28.0,
+   "seen": "2026-12-26",
+   "mem": 25.0,
+   "cf": 65.0
+  },
+  "keeps/minoxidil-spray": {
+   "price": 45.0,
+   "seen": "2026-12-26",
+   "cm": 3.0
+  },
+  "keeps/oral-minoxidil": {
+   "price": 30.0,
+   "seen": "2026-12-14"
+  },
+  "lttl/compounded-nad-injections": {
+   "price": 99.0,
+   "seen": "2026-12-26"
+  },
+  "lttl/compounded-sermorelin-injections": {
+   "price": 99.0,
+   "seen": "2026-12-26"
+  },
+  "male-excel-excel-medical/testosterone-cypionate-injections": {
+   "price": 62.5,
+   "seen": "2026-12-26",
+   "mem": 99.0,
+   "cf": 99.0
+  },
+  "maximus-maximus-health-inc/injectable-testosterone": {
+   "price": 99.99,
+   "seen": "2026-12-26",
+   "cf": 0.0,
+   "cm": 10.0
+  },
+  "maximus-maximus-health-inc/oral-testosterone": {
+   "price": 138.99,
+   "seen": "2026-12-26",
+   "cf": 0.0,
+   "cm": 9.0
+  },
+  "maximus-maximus-health-inc/testosterone-cream": {
+   "price": 99.99,
+   "seen": "2026-12-26",
+   "cf": 0.0,
+   "cm": 9.0
+  },
+  "mydrhank/finasteride": {
+   "price": 38.0,
+   "seen": "2026-12-26",
+   "cf": 0.0
+  },
+  "mydrhank/nad-injection": {
+   "price": 155.0,
+   "seen": "2026-12-26",
+   "cf": 0.0
+  },
+  "mydrhank/nad-nasal-spray": {
+   "price": 137.0,
+   "seen": "2026-12-26",
+   "cf": 0.0
+  },
+  "mydrhank/sermorelin": {
+   "price": 137.0,
+   "seen": "2026-12-26",
+   "cf": 0.0
+  },
+  "p/500553": {
+   "price": 9.7,
+   "seen": "2026-12-26",
+   "source": "hand read"
+  },
+  "p/500555": {
+   "price": 32.0,
+   "seen": "2026-12-26",
+   "source": "hand read"
+  },
+  "p/500556": {
+   "price": 19.9,
+   "seen": "2026-12-26",
+   "source": "hand read"
+  },
+  "p/500557": {
+   "price": 24.0,
+   "seen": "2026-12-26",
+   "source": "hand read"
+  },
+  "p/500558": {
+   "price": 12.0,
+   "seen": "2026-12-26",
+   "source": "hand read"
+  },
+  "p/500559": {
+   "price": 21.0,
+   "seen": "2026-12-26",
+   "source": "hand read"
+  },
+  "p/500560": {
+   "price": 57.0,
+   "seen": "2026-12-26",
+   "source": "hand read"
+  },
+  "p/5411": {
+   "price": 95.0,
+   "seen": "2026-12-26",
+   "source": "hand read"
+  },
+  "peter-md/trt-1-month-plan": {
+   "price": 139.0,
+   "seen": "2026-12-26"
+  },
+  "peter-md/trt-12-month-plan": {
+   "price": 79.0,
+   "seen": "2026-12-26",
+   "cm": 12.0
+  },
+  "peter-md/trt-6-month-plan": {
+   "price": 109.0,
+   "seen": "2026-12-26",
+   "cm": 6.0
+  },
+  "precision-telemed/sermorelin-injection": {
+   "price": 179.99,
+   "seen": "2026-12-26"
+  },
+  "ro-ro-body/finasteride": {
+   "price": 20.0,
+   "seen": "2026-12-26",
+   "cm": 3.0,
+   "low": 16.0
+  },
+  "ro-ro-body/minoxidil": {
+   "price": 16.0,
+   "seen": "2026-12-26",
+   "cm": 3.0,
+   "low": 13.0
+  },
+  "ro-ro-body/oral-minoxidil": {
+   "price": 30.0,
+   "seen": "2026-12-26",
+   "cm": 3.0,
+   "low": 24.0
+  },
+  "rugiet/sermorelin-injection": {
+   "price": 149.0,
+   "seen": "2026-12-26"
+  },
+  "rxspan-md/nad-flex-dose-tablet": {
+   "price": 199.0,
+   "seen": "2026-12-26",
+   "cf": 0.0
+  },
+  "rxspan-md/nad-injection": {
+   "price": 249.0,
+   "seen": "2026-12-26",
+   "cf": 0.0
+  },
+  "rxspan-md/nad-nasal-spray": {
+   "price": 249.0,
+   "seen": "2026-12-26",
+   "cf": 0.0
+  },
+  "rxspan-md/sermorelin-odt": {
+   "price": 179.0,
+   "seen": "2026-12-26",
+   "cf": 0.0
+  },
+  "skinnyrx-lean-rx-inc/compounded-injectable-sermorelin": {
+   "price": 199.0,
+   "seen": "2026-12-26",
+   "mem": 0.0
+  },
+  "strut-health-strut-health-llc/oral-finasteride": {
+   "price": 25.0,
+   "seen": "2026-12-26"
+  },
+  "wellorithm/nad-injection": {
+   "price": 200.0,
+   "seen": "2026-12-26",
+   "cf": 0.0,
+   "cm": 3.0
+  },
+  "wellorithm/sermorelin-injection": {
+   "price": 200.0,
+   "seen": "2026-12-26",
+   "cf": 0.0
+  },
+  "winona/minoxidil-hair-serum": {
+   "price": 50.0,
+   "seen": "2026-12-26",
+   "cm": 3.0
+  }
+ }
+}
