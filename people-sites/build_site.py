@@ -653,6 +653,12 @@ def build(site):
         d = OUT / site / path.strip("/")
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(out_page(url, SELLER_NAMES.get(path.split("/")[2], path.split("/")[2])))
+    # without a 404.html Cloudflare Pages answers every unknown address with the home page (a soft 404)
+    (OUT / site / "404.html").write_text(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Page not found</title>\n'
+        '<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        '<style>body{font:18px/1.5 system-ui,sans-serif;max-width:34em;margin:18vh auto;padding:0 24px;color:#1c1c1c}a{color:inherit}</style></head>\n'
+        f'<body><h1>Page not found</h1><p>This address does not open a page. <a href="/">Go to the peptidesfor.{site} home page</a>.</p></body></html>\n')
     shutil.copy(HERE / "restart.css", OUT / site / "restart.css")
     shutil.copy(HERE / "restart.js", OUT / site / "restart.js")
     for f in ICONS.glob(f"{site}-*.webp"):
