@@ -9,7 +9,7 @@
   border:1px solid var(--rs-ink);color:var(--rs-ink);background:var(--rs-white)}
 .ck button:hover{background:var(--rs-card)}
 body .ck button:focus-visible,body footer .links .ck-open:focus-visible{outline:2px solid var(--rs-tone);outline-offset:2px}
-footer .links .ck-open{all:unset;display:block;width:fit-content;padding:4px 0;cursor:pointer}
+footer .links .ck-open{all:unset;display:block;width:fit-content;padding:4px 0;font-size:16px;cursor:pointer}
 footer .links .ck-open:hover{text-decoration:underline;text-decoration-thickness:1px}
-@media(max-width:700px){.ck{left:12px;right:12px;bottom:12px;width:auto;padding:16px}}
+@media(max-width:700px){footer .links .ck-open{padding:11px 0;line-height:22px}.ck{left:12px;right:12px;bottom:12px;width:auto;padding:16px}}
 @media print{.ck{display:none}}
