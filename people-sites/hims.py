@@ -329,6 +329,8 @@ def topic(src, site, cfg, url, crumbs_html, icon_src):
     if money:
         ch = money.select_one(".cheapest")
         n_sell = len([r for r in money.find("table").find_all("tr") if len(r.find_all("td")) >= 3 and not r.find("button")])
+        n_sell = money.find("table").get("data-total", n_sell)      # an article shows the cheapest as cards and all rows in a table
+        all_href = money.find("table").get("data-all", "#where")
         links = ch.find_all("a", href=re.compile("^http")) if ch else []
         if links:
             offer = ('<div class="hm-offer"><p>' + ch.decode_contents() + '</p>'
@@ -336,6 +338,8 @@ def topic(src, site, cfg, url, crumbs_html, icon_src):
     nxt = op.find_next_sibling("section")
     first_btn = (f'<a class="hm-btn" href="#{nxt.get("id")}">{_txt(nxt.find("h2"))}</a>'
                  if not money and nxt is not None and nxt.get("id") and nxt.find("h2") else "")
+    # when the first section is the glance table both buttons would say the same, so an article names the second one
+    second = glance["data-second"].split("|") if glance is not None and glance.get("data-second") else (f"#{gid}", glance_h2)
     hero = f"""<section class="rs-wrap hm-prod">
   {crumbs_html}
   <div class="hm-split">
@@ -344,7 +348,7 @@ def topic(src, site, cfg, url, crumbs_html, icon_src):
       <h1>{h1}</h1>
       <div class="hm-intro">{ans.decode_contents() if ans else ''}</div>
       {offer}
-      <div class="hm-cta">{f'<a class="hm-btn hm-ghost" href="#where">All {n_sell} sellers and prices</a>' if money else first_btn}{f'<a class="hm-btn hm-ghost" href="#{gid}">{glance_h2}</a>' if glance else ''}</div>
+      <div class="hm-cta">{f'<a class="hm-btn hm-ghost" href="{all_href}">All {n_sell} {"plans" if all_href != "#where" else "sellers"} and prices</a>' if money else first_btn}{f'<a class="hm-btn hm-ghost" href="{second[0]}">{second[1]}</a>' if glance else ''}</div>
       <div class="hm-acc">{acc}</div>
     </div>
   </div>

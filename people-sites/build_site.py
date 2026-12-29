@@ -16,6 +16,7 @@ import re
 import hims
 import stats
 import prices
+import articles
 import shutil
 
 from bs4 import BeautifulSoup
@@ -115,7 +116,7 @@ import time
 VER = str(int(time.time()))  # stops the browser showing an old stylesheet
 HUBS = set()  # folder addresses that open a page on the site being built
 FOLDER_NAMES = dict(products="Products", clinics="Clinics", learn="Learn", compare="Compare",
-                    peptides="Peptides", concerns="Concerns")
+                    peptides="Peptides", concerns="Concerns", treatments="Treatments")
 
 
 def soup_of(path):
@@ -176,9 +177,10 @@ def header(site, cfg):
     else:
         col1 = mi("compare") + mi("picks")
     col1 += '<h5 class="rs-sub">By goal</h5>' + goals
-    subs = "".join(mi(None, h, t, i, s) for h, t, i, s in cfg["subs"])
+    subs = "".join(mi(None, h, t, i, s) for h, t, i, s in cfg["subs"] if folder(h) != "compare")
+    versus = "".join(mi(None, h, t, i, s) for h, t, i, s in cfg["subs"] if folder(h) == "compare")
     col2 = mi("types") + subs if folder(p["types"]) == folder(cfg["subs"][0][0]) else subs + mi("types")
-    col3 = (mi("extra") if "extra" in p else "") + mi("research") + mi("faq")
+    col3 = (mi("extra") if "extra" in p else "") + versus + mi("research") + mi("faq")
     return f"""<div class="rs-head" role="banner">
   <div class="rs-wrap rs-bar">
     <a class="rs-logo" href="/">peptidesfor<span>.{site}</span></a>
@@ -430,7 +432,7 @@ def home(site, cfg, src):
     if "extra" in p:
         smalls.append(small(p["extra"], L["extra"][0], L["extra"][1], cfg["extra_icon"]))
     smalls.append(small(p["research"], *L["research"][:2], "research"))
-    if len(smalls) < 4:
+    if len(smalls) not in (4, 6, 8):   # full rows only: 4 in a row, or 3 when there are 6
         smalls.append(small(p["faq"], *L["faq"][:2], "answers"))
     main = hims.home_main(site, cfg, src, first, tail, ''.join(big(k) for k in dict.fromkeys(sorted(['compare', 'picks', 'types'], key=lambda k: ['compare', 'picks', 'types'].index(k))) if not (k == 'picks' and p['picks'] == p['compare'])), ''.join(smalls), cfg['cta'])
     body = f"""<body class="p8 p9 rs rs-{site} rs-home">
@@ -487,9 +489,9 @@ def learn_hub(site, cfg, src):
     out.write_text(html)
 
 
-def reshell(site, cfg, rel):
-    """Existing pages (peptides, concerns, about ...) keep their content and get the new header and theme."""
-    src = soup_of(SRC / site / rel)
+def reshell(site, cfg, rel, src=None):
+    """Existing pages (peptides, concerns, about ...) and articles keep their content and get the new header and theme."""
+    src = src or soup_of(SRC / site / rel)
     for x in src.select("body > .mock, body > header, .bento"):
         x.decompose()
     nav = src.select_one("nav.crumbs")
@@ -511,6 +513,7 @@ def reshell(site, cfg, rel):
     js = src.new_tag("script", src="/restart.js?v=" + VER)
     src.body.append(js)
     url = "/" + rel.replace("index.html", "")
+    (OUT / site / rel).parent.mkdir(parents=True, exist_ok=True)
     (OUT / site / rel).write_text(fix_text(fix_links(str(src), site, cfg, url), cfg))
 
 
@@ -522,7 +525,7 @@ SELLER_SLUGS = {"theordinary.com": "the-ordinary", "ulta.com": "ulta", "us.medik
                 "galahealth.co": "gala-health", "rxspanmd.com": "rxspan-md", "wellorithm.com": "wellorithm", "rugiet.com": "rugiet",
                 "precisiontelemed.com": "precision-telemed", "skinnyrx.com": "skinnyrx", "honehealth.com": "hone-health",
                 "getpetermd.com": "peter-md", "maximustribe.com": "maximus", "maleexcel.com": "male-excel", "dudemeds.com": "dudemeds",
-                "everprime.com": "everprime", "diviofficial.com": "divi"}
+                "everprime.com": "everprime", "joineverprime.com": "everprime", "diviofficial.com": "divi"}
 SELLER_NAMES = {"the-ordinary": "The Ordinary", "ulta": "Ulta Beauty", "medik8": "Medik8", "good-molecules": "Good Molecules", "briogeo": "Briogeo",
                 "ro": "Ro", "strut-health": "Strut Health", "hims": "Hims", "keeps": "Keeps", "winona": "Winona", "coreage-rx": "CoreAge Rx",
                 "lttl": "Lttl", "healthrx": "HealthRX", "bmimd": "bmiMD", "mydrhank": "MyDrHank", "eden": "Eden",
@@ -573,7 +576,9 @@ def out_page(url, name):
 
 
 def build(site):
-    cfg = SITES[site]
+    arts, hidden = articles.split(site)   # an article is left out of the launch build until its publish date
+    cfg = dict(SITES[site])
+    cfg["subs"] = cfg["subs"] + [(a["url"], a["menu"], a["icon"], a["menu_sub"]) for a in arts]
     HUBS.clear()
     HUBS.update({u for u in cfg["pages"].values() if u.count("/") == 2} | {"/learn/"})
     # nothing is deleted (owner's file rule, 28 Dec 2026): the copy writes over the last build
@@ -584,7 +589,13 @@ def build(site):
         page(site, cfg, src, key)
     for f in sorted((SRC / site).glob("*/**/index.html")):
         reshell(site, cfg, str(f.relative_to(SRC / site)))
+    for a in arts:
+        first = SRC / site / SITES[site]["subs"][0][0].strip("/") / "index.html"   # theme and footer of a page already there
+        reshell(site, cfg, a["url"].strip("/") + "/index.html", articles.soup(site, a, HUBS, soup_of(first)))
     learn_hub(site, cfg, src)
+    for u in hidden:
+        if (OUT / site / u.strip("/") / "index.html").exists():
+            raise SystemExit(f"{site}{u} waits for its publish date but {OUT} holds it from an earlier build; build into a new PFX_OUT folder")
     # launch flag: which pages Google may index (the preview itself stays noindex everywhere)
     no = {cfg["pages"][k] for k in NOINDEX_KEYS[site] if k in cfg["pages"]}
     indexable = []
@@ -658,6 +669,7 @@ def build(site):
         t = f.read_text()
         t2 = re.sub(r'<a\b[^>]*\bhref="https?://[^"]*"[^>]*>', _ext, t)
         t2 = re.sub(seller_tag, _out, t2)
+        t2 = articles.unlink(t2, hidden)
         t2 = stats.add(site, str(f.relative_to(OUT / site)), t2, VER)
         f.write_text(t2)
     for url, path in outs.items():
@@ -685,7 +697,8 @@ def build(site):
         t = f.read_text()
         if 'rel="icon"' not in t:
             f.write_text(t.replace("</head>", FAVICON + "</head>", 1))
-    print(site, "pages:", 1 + len(cfg["pages"]), "+ reshelled:", len(list((SRC / site).glob("*/**/index.html"))))
+    print(site, "pages:", 1 + len(cfg["pages"]), "+ reshelled:", len(list((SRC / site).glob("*/**/index.html"))),
+          "+ articles:", len(arts), "waiting:", len(hidden))
 
 
 if __name__ == "__main__":

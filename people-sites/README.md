@@ -4,6 +4,11 @@ The four sites for people: peptidesfor.skin, peptidesfor.hair, peptidesfor.energ
 
 - `src/<site>/`: the page texts, tables, prices and pictures.
 - `build_site.py`, `hims.py`, `restart.css`, `restart.js`: the builder and the shared look.
+- `articles/<site>/<page>.html`, `articles.py`: articles with a publish date. A file starts with its address, title,
+  `publish_on` (a day in US Eastern time) and price rows; the text follows in short tags. The launch build leaves an
+  article out until its day (no page, no sitemap line, no menu entry, links to it become plain text), and the daily run
+  publishes it. To move an article, change `publish_on`. Test a day with
+  `PFX_LAUNCH=1 PFX_TODAY=2027-01-03 PFX_OUT=out-test python3 build_site.py`. A preview build shows every article.
 - `icons/`: the goal pictures.
 - `favicons/`: the browser tab icon of each site (`.ico` 16/32/48, 192 px PNG, 180 px for phones).
 - `tools/check_links.py`: every internal link of a build must exist.
