@@ -43,12 +43,13 @@ used = set().union(*(pp.keys_of(s) for s in soups().values()))
 assert used == set(SNAP), used ^ set(SNAP)
 assert {k for k in used if not k.startswith("p/")} == {r["k"] for r in ROWS}
 
-# 1. the database as it was: no price moves, Gala stays at the later hand read, dates get newer
+# 1. the database as it was: no price moves, dates get newer
 items, problems, notices = run()
 assert not problems, problems
 assert all(items[k]["price"] == SNAP[k]["price"] for k in items)
-assert items["gala-health/nad-injection"] == SNAP["gala-health/nad-injection"]
-assert sum("gala-health" in n for n in notices) == 2, notices
+# Gala Health: $149 per 28 days is stored as $161.42 a month (13 four-week supplies a year); read on the page 29 Dec
+assert items["gala-health/nad-injection"] == SNAP["gala-health/nad-injection"] and SNAP["gala-health/nad-injection"]["price"] == 161.42
+assert not notices, notices
 assert items[CORE_N]["seen"] == "2026-12-29" and items["mydrhank/finasteride"]["seen"] == "2026-12-26"
 assert "Prices checked 26 to 29 Dec 2026" in text("energy", items)
 
