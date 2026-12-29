@@ -5,6 +5,7 @@ The four sites for people: peptidesfor.skin, peptidesfor.hair, peptidesfor.energ
 - `src/<site>/`: the page texts, tables, prices and pictures.
 - `build_site.py`, `hims.py`, `restart.css`, `restart.js`: the builder and the shared look.
 - `icons/`: the goal pictures.
+- `favicons/`: the browser tab icon of each site (`.ico` 16/32/48, 192 px PNG, 180 px for phones).
 - `tools/check_links.py`: every internal link of a build must exist.
 - `data/prices.json`, `prices.py`, `tools/pull_prices.py`: prices and dates. The pages name each price by its key in the
   peptide-data database (`data-key`, `data-px`); the build fills the numbers in. Each day the workflow reads
