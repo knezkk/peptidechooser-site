@@ -6,6 +6,8 @@ on:
   push:
     branches: [main, "claude/people-sites-**"]
     paths: ["people-sites/**", ".github/workflows/people-sites.yml"]
+  schedule:
+    - cron: "20 11 * * *"   # every day, after the price reader in peptide-data (10:45 UTC): fresh prices and dates
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,8 +28,14 @@ jobs:
         with: { node-version: "22" }
       - name: build
         working-directory: people-sites
+        env: { SITE_DATABASE_URL: "${{ secrets.SITE_DATABASE_URL }}" }   # the read-only role, as in pages.yml
         run: |
           pip install -q beautifulsoup4==4.12.3
+          if [ -n "$SITE_DATABASE_URL" ]; then pip install -q "psycopg[binary]==3.2.3"; fi
+          python3 tools/test_prices.py
+          # prices and dates from the database; what the rules in tools/pull_prices.py do not take stays as committed
+          python3 tools/pull_prices.py --out "$RUNNER_TEMP/prices.json" --problems "$RUNNER_TEMP/price-problems.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          export PFX_PRICES="$RUNNER_TEMP/prices.json"
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then export PFX_LAUNCH=1; fi
           python3 build_site.py
           python3 tools/check_links.py out
@@ -44,3 +52,11 @@ jobs:
             fi
             npx wrangler pages deploy "out/$s" --project-name="peptidesfor-$s" --branch="$GITHUB_REF_NAME" --commit-dirty=true
           done
+      - name: prices a person has to look at
+        # after the deploy on purpose: the sites are published with the last good prices, then the run turns red
+        run: |
+          if [ -s "$RUNNER_TEMP/price-problems.txt" ]; then
+            echo "Not taken from the database; the pages keep the committed price and its date:"
+            cat "$RUNNER_TEMP/price-problems.txt"
+            exit 1
+          fi

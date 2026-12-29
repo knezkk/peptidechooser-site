@@ -15,6 +15,7 @@ import pathlib
 import re
 import hims
 import stats
+import prices
 import shutil
 
 from bs4 import BeautifulSoup
@@ -139,7 +140,7 @@ _SRC = {}
 
 def _src(site):
     if site not in _SRC:
-        _SRC[site] = soup_of(SRC / site / "index.html")
+        _SRC[site] = prices.apply(site, soup_of(SRC / site / "index.html"))
     return _SRC[site]
 
 
@@ -577,7 +578,7 @@ def build(site):
     HUBS.update({u for u in cfg["pages"].values() if u.count("/") == 2} | {"/learn/"})
     # nothing is deleted (owner's file rule, 28 Dec 2026): the copy writes over the last build
     shutil.copytree(SRC / site, OUT / site, dirs_exist_ok=True)
-    src = soup_of(SRC / site / "index.html")
+    src = prices.apply(site, soup_of(SRC / site / "index.html"))  # prices and dates from data/prices.json
     home(site, cfg, src)
     for key in cfg["pages"]:
         page(site, cfg, src, key)
