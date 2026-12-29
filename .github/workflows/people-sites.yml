@@ -33,11 +33,6 @@ jobs:
           python3 tools/check_links.py out
       - name: Cloudflare secrets are set
         run: test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID missing"; exit 1; }
-      # read-only: which rights the token has (names only, no ids)
-      - name: token rights probe
-        run: |
-          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/user/tokens/verify" | python3 -c "import json,sys; d=json.load(sys.stdin); print('verify:', d.get('success'), (d.get('result') or {}).get('status'))"
-          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones?per_page=50" | python3 -c "import json,sys; d=json.load(sys.stdin); print('zones list success:', d.get('success'), [e.get('message') for e in d.get('errors',[])]); [print(' zone', z['name'], z.get('status'), sorted(z.get('permissions',[]))) for z in (d.get('result') or [])]"
       - name: deploy
         working-directory: people-sites
         run: |
