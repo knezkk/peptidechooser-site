@@ -557,6 +557,11 @@ def out_paths(urls):
     return outs
 
 
+FAVICON = ('<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">\n'
+           '<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">\n'
+           '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n')
+
+
 def out_page(url, name):
     e = url.replace("&", "&amp;").replace('"', "&quot;")
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Continue to {name}</title>\n'
@@ -672,6 +677,13 @@ def build(site):
     (OUT / site / "not-counted" / "index.html").write_text(stats.not_counted_page(site))
     for f in ICONS.glob(f"{site}-*.webp"):
         shutil.copy(f, OUT / site / "img" / ("g-" + f.name[len(site) + 1:]))
+    # the icon in the browser tab, in Google results and on a phone's home screen
+    for src_name, name in ((f"{site}.ico", "favicon.ico"), (f"{site}-192.png", "icon-192.png"), (f"{site}-apple.png", "apple-touch-icon.png")):
+        shutil.copy(HERE / "favicons" / src_name, OUT / site / name)
+    for f in (OUT / site).rglob("*.html"):
+        t = f.read_text()
+        if 'rel="icon"' not in t:
+            f.write_text(t.replace("</head>", FAVICON + "</head>", 1))
     print(site, "pages:", 1 + len(cfg["pages"]), "+ reshelled:", len(list((SRC / site).glob("*/**/index.html"))))
 
 
