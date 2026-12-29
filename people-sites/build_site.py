@@ -525,14 +525,14 @@ SELLER_SLUGS = {"theordinary.com": "the-ordinary", "ulta.com": "ulta", "us.medik
                 "galahealth.co": "gala-health", "rxspanmd.com": "rxspan-md", "wellorithm.com": "wellorithm", "rugiet.com": "rugiet",
                 "precisiontelemed.com": "precision-telemed", "skinnyrx.com": "skinnyrx", "honehealth.com": "hone-health",
                 "getpetermd.com": "peter-md", "maximustribe.com": "maximus", "maleexcel.com": "male-excel", "dudemeds.com": "dudemeds",
-                "everprime.com": "everprime", "joineverprime.com": "everprime", "diviofficial.com": "divi"}
+                "everprime.com": "everprime", "joineverprime.com": "everprime", "diviofficial.com": "divi", "biossance.com": "biossance"}
 SELLER_NAMES = {"the-ordinary": "The Ordinary", "ulta": "Ulta Beauty", "medik8": "Medik8", "good-molecules": "Good Molecules", "briogeo": "Briogeo",
                 "ro": "Ro", "strut-health": "Strut Health", "hims": "Hims", "keeps": "Keeps", "winona": "Winona", "coreage-rx": "CoreAge Rx",
                 "lttl": "Lttl", "healthrx": "HealthRX", "bmimd": "bmiMD", "mydrhank": "MyDrHank", "eden": "Eden",
                 "bodybuilding-health-plus": "Bodybuilding Health+", "gala-health": "Gala Health", "rxspan-md": "RxSpan MD",
                 "wellorithm": "Wellorithm", "rugiet": "Rugiet", "precision-telemed": "Precision Telemed", "skinnyrx": "SkinnyRx",
                 "hone-health": "Hone Health", "peter-md": "Peter MD", "maximus": "Maximus", "male-excel": "Male Excel", "dudemeds": "DudeMeds",
-                "everprime": "EverPrime", "divi": "Divi"}
+                "everprime": "EverPrime", "divi": "Divi", "biossance": "Biossance"}
 
 
 def out_paths(urls):
