@@ -14,6 +14,7 @@ import os
 import pathlib
 import re
 import hims
+import stats
 import shutil
 
 from bs4 import BeautifulSoup
@@ -582,8 +583,8 @@ def build(site):
     no = {cfg["pages"][k] for k in NOINDEX_KEYS[site] if k in cfg["pages"]}
     indexable = []
     for f in (OUT / site).rglob("index.html"):
-        if (OUT / site / "out") in f.parents:
-            continue  # redirect pages of an earlier build in the same folder
+        if (OUT / site / "out") in f.parents or f.parent.name == "not-counted":
+            continue  # redirect pages and the /not-counted/ page of an earlier build in the same folder
         u = "/" + str(f.parent.relative_to(OUT / site)).replace(".", "") + "/"
         u = u.replace("//", "/")
         flag = "noindex,follow" if u in no else "index,follow"
@@ -628,7 +629,7 @@ def build(site):
     (OUT / site / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{locs}</urlset>\n')
     (OUT / site / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n")
     # Cloudflare Pages: the project's own pages.dev addresses (and every preview address) stay out of Google
-    (OUT / site / "_headers").write_text("https://:project.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n")
+    (OUT / site / "_headers").write_text("https://:project.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n" + stats.HEADERS)
     # every link that leaves the site opens in a new tab
     def _ext(m):
         tag = m.group(0)
@@ -641,7 +642,8 @@ def build(site):
         return tag[:-1] + ' target="_blank">'
     # a link to a seller goes through /out/<seller>/ (one place to count clicks and, later, to hold the paid link);
     # links to sources (studies, FDA, a product page cited as proof) stay direct
-    pages = [f for f in (OUT / site).rglob("*.html") if (OUT / site / "out") not in f.parents]
+    pages = [f for f in (OUT / site).rglob("*.html") if (OUT / site / "out") not in f.parents
+             and f.name != "404.html" and f.parent.name != "not-counted"]
     seller_tag = r'<a\b(?=[^>]*\bnofollow\b)[^>]*\bhref="(https?://[^"]*)"[^>]*>'
     outs = out_paths(u for f in pages for u in re.findall(seller_tag, f.read_text()))
     def _out(m):
@@ -650,8 +652,8 @@ def build(site):
         t = f.read_text()
         t2 = re.sub(r'<a\b[^>]*\bhref="https?://[^"]*"[^>]*>', _ext, t)
         t2 = re.sub(seller_tag, _out, t2)
-        if t2 != t:
-            f.write_text(t2)
+        t2 = stats.add(site, str(f.relative_to(OUT / site)), t2, VER)
+        f.write_text(t2)
     for url, path in outs.items():
         d = OUT / site / path.strip("/")
         d.mkdir(parents=True, exist_ok=True)
@@ -664,6 +666,10 @@ def build(site):
         f'<body><h1>Page not found</h1><p>This address does not open a page. <a href="/">Go to the peptidesfor.{site} home page</a>.</p></body></html>\n')
     shutil.copy(HERE / "restart.css", OUT / site / "restart.css")
     shutil.copy(HERE / "restart.js", OUT / site / "restart.js")
+    shutil.copy(HERE / "stats.css", OUT / site / "stats.css")
+    shutil.copy(HERE / "stats.js", OUT / site / "stats.js")
+    (OUT / site / "not-counted").mkdir(exist_ok=True)
+    (OUT / site / "not-counted" / "index.html").write_text(stats.not_counted_page(site))
     for f in ICONS.glob(f"{site}-*.webp"):
         shutil.copy(f, OUT / site / "img" / ("g-" + f.name[len(site) + 1:]))
     print(site, "pages:", 1 + len(cfg["pages"]), "+ reshelled:", len(list((SRC / site).glob("*/**/index.html"))))

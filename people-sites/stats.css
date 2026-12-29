@@ -1,0 +1,15 @@
+/* cookie notice and the "Cookie preferences" button in the footer */
+.ck[hidden]{display:none}
+.ck{position:fixed;left:24px;bottom:24px;z-index:60;width:min(440px,calc(100vw - 48px));box-sizing:border-box;padding:20px 22px;border-radius:16px;
+  background:var(--rs-white);color:var(--rs-ink);border:1px solid var(--rs-line);box-shadow:0 18px 50px rgba(var(--rs-shadow),.22);font:400 16px/1.5 "Outfit",system-ui,sans-serif}
+.ck p{margin:0 0 14px;font-size:16px;line-height:1.5;color:var(--rs-ink)}
+.ck a{color:inherit;text-decoration:underline}
+.ck div{display:flex;gap:10px}
+.ck button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;min-height:44px;padding:9px 18px;border-radius:10px;font-weight:500;font-size:16px;
+  border:1px solid var(--rs-ink);color:var(--rs-ink);background:var(--rs-white)}
+.ck button:hover{background:var(--rs-card)}
+.ck button:focus-visible,.ck-open:focus-visible{outline:2px solid var(--rs-tone);outline-offset:2px}
+.ck-open{all:unset;cursor:pointer}
+.ck-open:hover{text-decoration:underline}
+@media(max-width:700px){.ck{left:12px;right:12px;bottom:12px;width:auto;padding:16px}}
+@media print{.ck{display:none}}
