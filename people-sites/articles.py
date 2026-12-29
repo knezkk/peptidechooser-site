@@ -170,7 +170,22 @@ def money_section(a, items, title, intro):
     total = f' data-total="{len(rows)}" data-all="#{a["all_id"]}"' if a.get("all_id") else ""
     sticky = (f'<div class="stickybuy" hidden=""><p><b>Cheapest:</b> {unit} at {r["where"]}</p><a class="btn" href="{r["url"]}" rel="nofollow">See offer</a>'
               '<button aria-label="Close" class="x" type="button"></button></div>')
-    return (f'<section class="money" id="where"><div class="wrap"><div class="grid prose"><div class="rail"><h2>{title}</h2></div><div class="body">{intro}'
+    it = items[r["key"]]
+    good = [r["note"]] if r.get("note") else []
+    if it.get("mem"):
+        good.append(f'{cash(it["price"])} plan plus {cash(it["mem"])} a month membership')
+    if it.get("cf"):
+        good.append(f'first visit {cash(it["cf"])}')
+    if ml:
+        big, per, sub = f"${v:.2f}", "per ml", f'{cash(it["price"])} for the {r["ml"]} ml bottle'
+        facts = [("Sold by", r["where"]), ("Bottle size", r.get("pack", "")), ("What is in it", "; ".join(good))]
+    else:
+        big, per = cash(v), "a month"
+        sub = f'{cash(it["low"])} a month on the longest plan' if it.get("low") else ""
+        facts = [("Clinic", r["where"]), ("Plan", r.get("pack", "")), ("Good to know", "; ".join(good))]
+    pick = json.dumps(dict(name=r["name"], url=r["url"], big=big, per=per, sub=sub, facts=[f for f in facts if f[1]],
+                           same=[x["name"] + " from " + x["where"] for x in ties[1:]])).replace("</", "<\\/")
+    return (f'<section class="money" id="where"><script class="ar-pickdata" type="application/json">{pick}</script><div class="wrap"><div class="grid prose"><div class="rail"><h2>{title}</h2></div><div class="body">{intro}'
             f'<p class="cheapest"><b>Cheapest today:</b> {one}, {unit}.{more}</p><p class="unit">{a["unit"]}</p>'
             f'<table{total}><tbody>{body}</tbody></table><p class="dateline">{head}<span class="tip">{tip}</span></p></div></div></div></section>', sticky)
 
@@ -213,8 +228,28 @@ def evidence(level):
 
 
 def section(sid, title, inner):
-    return (f'<section id="{sid}"><div class="wrap"><div class="grid prose"><div class="rail"><h2>{title}</h2></div>'
-            f'<div class="body">{inner}</div></div></div></section>')
+    return (f'<section class="ar-sec" id="{sid}"><div class="rs-wrap"><div class="ar-box"><div class="ar-h"><h2>{title}</h2></div>'
+            f'<div class="prose"><div class="body">{inner}</div></div></div></div></section>')
+
+
+def steps(tag):
+    """A list whose every point opens with a bold name: a numbered one becomes a row of numbered cards, a plain one a row of tiles."""
+    for lst in tag.find_all(["ol", "ul"]):
+        lis = lst.find_all("li", recursive=False)
+        if lst.find_parent(["faq", "about", "sources", "log", "q", "li"]) or not 2 <= len(lis) <= 6 or not all(li.contents and getattr(li.contents[0], "name", "") == "b" for li in lis):
+            continue
+        out = []
+        for li in lis:
+            name = li.contents[0].get_text().strip().rstrip(".:")
+            rest = "".join(str(x) for x in li.contents[1:]).strip()
+            out.append((name, rest[:1].upper() + rest[1:]))
+        if lst.name == "ol":
+            html = "".join(f'<div class="ar-step"><span class="hm-n">{i + 1}</span><h3>{k}</h3><p>{v}</p></div>' for i, (k, v) in enumerate(out))
+            html = f'<div class="ar-steps" style="--n:{3 if len(lis) == 6 else len(lis)}">{html}</div>'
+        else:
+            html = "".join(f'<div class="ar-fact"><dt>{k}</dt><dd>{v}</dd></div>' for k, v in out)
+            html = f'<div class="ar-facts"><dl data-n="{len(lis)}">{html}</dl></div>'
+        lst.replace_with(BeautifulSoup(html, "html.parser"))
 
 
 def heading(t):
@@ -232,6 +267,7 @@ def questions(tag, opened=False):
 
 def _tables(tag, a, items):
     """Plain <table data-n="3,4,5"> and <pricetable kind=""> become the site's table."""
+    steps(tag)
     for e in tag.find_all("evidence"):
         e.replace_with(BeautifulSoup(evidence(e["level"]), "html.parser"))
     for p in tag.find_all("pricetable"):
@@ -239,6 +275,10 @@ def _tables(tag, a, items):
     for t in tag.find_all("table", attrs={"data-n": True}):
         trs = t.find_all("tr")
         rows = [[c.decode_contents().strip() for c in tr.find_all(["td", "th"])] for tr in trs]
+        if len(rows[0]) == 2 and len(rows) <= 7:   # two columns leave the right half empty: even tiles instead
+            tiles = "".join(f'<div class="ar-fact"><dt>{k}</dt><dd>{v}</dd></div>' for k, v in rows[1:])
+            t.replace_with(BeautifulSoup(f'<div class="ar-facts"><dl data-n="{len(rows) - 1}">{tiles}</dl></div>', "html.parser"))
+            continue
         t.replace_with(BeautifulSoup(table(rows[0], rows[1:], t["data-n"].split(",")), "html.parser"))
 
 
@@ -284,7 +324,8 @@ def soup(site, a, hubs, template, items=None):
              f'A doctor has not reviewed this page.</div></div><div class="faq abt">{questions(get("about"))}{dated}'
              f'<details><summary>Sources</summary><div class="ans"><ol>{get("sources").decode_contents().strip()}</ol></div></details>'
              f'<details><summary>Update log</summary><div class="ans"><ul>{get("log").decode_contents().strip()}</ul></div></details></div>')
-    parts += section("about", "About this <em>page</em>", about)
+    parts += (f'<section id="about"><div class="wrap"><div class="grid prose"><div class="rail"><h2>About this <em>page</em></h2></div>'
+              f'<div class="body">{about}</div></div></div></section>')
     css = template.head.find("style")
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
@@ -295,7 +336,7 @@ def soup(site, a, hubs, template, items=None):
 {"".join('<script type="application/ld+json">' + json.dumps(x) + '</script>' + chr(10) for x in ld)}<link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Outfit" rel="stylesheet"/>
 <link href="/v5.css" rel="stylesheet"/>
-<script>document.documentElement.className='js'</script>{css}</head><body class="p8 p9">
+<script>document.documentElement.className='js'</script>{css}</head><body class="p8 p9 art" data-photo="{a.get('photo', '')}">
 <div class="opening topic"><nav aria-label="Breadcrumb" class="crumbs"><ol><li>Home</li><li>{a['crumb']}</li></ol></nav><h1>{heading(a['h1'])}</h1>
 <div class="answer">{get('answer').decode_contents().strip()}</div></div>
 {parts}

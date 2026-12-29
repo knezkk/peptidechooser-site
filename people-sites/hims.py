@@ -312,6 +312,8 @@ def topic(src, site, cfg, url, crumbs_html, icon_src):
     money = src.select_one("section.money")
     if not op:
         return False
+    if "art" in (src.body.get("class") or []):
+        return article(src, site, cfg, crumbs_html, op, money)
     h1 = op.find("h1").decode_contents()
     ans = op.select_one(".answer")
     quick = src.select_one("section.nqsec")
@@ -372,4 +374,92 @@ def topic(src, site, cfg, url, crumbs_html, icon_src):
     money.replace_with(BeautifulSoup(new, "html.parser"))
     if glance:
         glance.insert_after(BeautifulSoup(f'<div class="rs-wrap hm-photo"><img src="/img/{site}-hero.jpg" alt="" width="2000" height="1333"></div>', "html.parser"))
+    return True
+
+
+# ---------- articles (29 Dec 2026): the pick in a panel of its own, facts as tiles, a picture for every section ----------
+
+SEC_ICONS = dict(proof="research", works="research", does="research", effect="research", year="price", cost="price", prices="price",
+                 extra="price", buy="price", sold="price", form="versus", compare="compare", both="compare", mix="compare",
+                 instead="compare", better="compare", side="check", who="check", doctor="check", ask="check", pick="picks",
+                 choose="picks", all="picks", rank="picks", use="types", what="types", type="types", types="types", inside="types",
+                 status="answers", fda="answers", law="answers", rules="answers", december="answers", risk="check", safety="check")
+SPARE = ["research", "check", "compare", "picks", "types", "answers"]
+
+
+def _icons(site):
+    from build_site import ICONS
+    return {f.stem.split("-", 1)[1] for f in ICONS.glob(f"{site}-*.webp")}
+
+
+def article(src, site, cfg, crumbs_html, op, money):
+    import json
+    h1 = op.find("h1").decode_contents()
+    ans = op.select_one(".answer")
+    photo = src.body.get("data-photo") or f"{site}-hero"
+    del src.body["data-photo"]
+    hero = f"""<section class="rs-wrap ar-hero">
+  {crumbs_html}
+  <div class="ar-top">
+    <div class="ar-txt"><h1>{h1}</h1><div class="ar-intro">{ans.decode_contents() if ans else ''}</div></div>
+    <div class="ar-photo"><img src="/img/{photo}.jpg" alt="" width="1536" height="1024"></div>
+  </div>
+</section>"""
+    # the cheapest offer, on a panel nobody can miss
+    if money:
+        table = money.find("table")
+        d = json.loads(money.select_one(".ar-pickdata").string)
+        n = table.get("data-total") or len([r for r in table.find_all("tr") if len(r.find_all("td")) >= 3])
+        all_href = table.get("data-all", "#where")
+        facts = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in d["facts"])
+        same = f'<p class="ar-same">The same price: {", ".join(d["same"])}.</p>' if d["same"] else ""
+        hero += f"""<section class="rs-wrap ar-pickwrap"><div class="ar-pick">
+  <div class="ar-pk-main"><span class="ar-tag">Cheapest today</span><p class="ar-pk-name">{d["name"]}</p><dl style="--n:{len(d["facts"])}">{facts}</dl>{same}</div>
+  <div class="ar-pk-buy"><p class="ar-pk-price"><b>{d["big"]}</b> {d["per"]}</p>{f'<p class="ar-pk-sub">{d["sub"]}</p>' if d["sub"] else ''}
+    <a class="hm-btn" href="{d["url"]}" rel="nofollow">{cfg["see"]}</a>
+    <a class="ar-all" href="{all_href}">All {n} {"plans" if all_href != "#where" else "sellers"} and prices</a></div>
+</div></section>"""
+    # quick answers: three cards, open
+    quick = src.select_one("section.nqsec")
+    if quick:
+        lis = quick.select("li")
+        cards = ""
+        for li in lis:
+            h3 = li.find("h3")
+            body = "".join(str(x) for x in li.find_all(recursive=False) if x is not h3)
+            cards += f'<div class="ar-q"><h2>{h3.decode_contents()}</h2>{body}</div>'
+        hero += f'<section class="rs-wrap ar-quick" style="--n:{len(lis)}">{cards}</section>'
+        quick.decompose()
+    op.replace_with(BeautifulSoup(hero, "html.parser"))
+    if money:
+        h2 = money.find("h2").decode_contents()
+        cheapest, unit, date = money.select_one(".cheapest"), money.select_one(".unit"), money.select_one(".dateline")
+        extra = "".join(str(x) for x in money.select(".body > p") if x is not cheapest and x is not date and x is not unit)
+        rows = "".join(f'<h3 class="hm-grp">{name}</h3>' * bool(name) + f'<div class="hm-row" style="--n:{min(len(cs), 4)}">{"".join(cs)}</div>'
+                       for name, cs in cards_from_table(table, cfg["see"]))
+        money.replace_with(BeautifulSoup(f"""<section class="rs-wrap hm-sec hm-where ar-where" id="where">
+  <div class="hm-h"><h2>{h2}</h2></div>
+  {extra}
+  {rows}
+  <p class="hm-small">{date.find(string=True).strip() if date else ''}</p>
+</section>""", "html.parser"))
+    # the short facts: tiles in even rows instead of a two-column table with an empty right half
+    glance = src.select_one("section.glance")
+    if glance:
+        trs = [tr.find_all("td") for tr in glance.select("tbody tr")]
+        tiles = "".join(f'<div class="ar-fact"><dt>{a.decode_contents()}</dt><dd>{b.decode_contents()}</dd></div>' for a, b in trs)
+        glance.replace_with(BeautifulSoup(f"""<section class="rs-wrap hm-sec ar-facts" id="{glance.get("id", "glance")}">
+  <div class="hm-h"><h2>{glance.find("h2").decode_contents()}</h2></div>
+  <dl data-n="{len(trs)}">{tiles}</dl>
+</section>""", "html.parser"))
+    # a picture beside every section heading, never the same twice in a row
+    have, last = _icons(site), ""
+    for i, sec in enumerate(src.select("section.ar-sec")):
+        name = SEC_ICONS.get(sec["id"], "")
+        if name not in have or name == last:
+            name = next(x for x in SPARE[i % len(SPARE):] + SPARE if x in have and x != last)
+        last = name
+        sec.select_one(".ar-h").insert(0, BeautifulSoup(f'<img src="/img/g-{name}.webp" alt="" width="72" height="72">', "html.parser"))
+        if i % 2:
+            sec["class"] = sec["class"] + ["ar-alt"]
     return True
