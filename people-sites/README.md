@@ -5,6 +5,7 @@ The four sites for people: peptidesfor.skin, peptidesfor.hair, peptidesfor.energ
 - `src/<site>/`: the page texts, tables, prices and pictures.
 - `build_site.py`, `hims.py`, `restart.css`, `restart.js`: the builder and the shared look.
 - `icons/`: the goal pictures.
+- `favicons/`: the browser tab icon of each site (`.ico` 16/32/48, 192 px PNG, 180 px for phones).
 - `tools/check_links.py`: every internal link of a build must exist.
 
 Build: `pip install beautifulsoup4`, then `python3 build_site.py`. The result is in `out/<site>/`.
