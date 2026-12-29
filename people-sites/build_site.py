@@ -604,6 +604,9 @@ def build(site):
             t2 = t2.replace("such as the lowest price per ml.", "such as the lowest price.")
         # launch state: no paid links yet, so the label sentence says so
         t2 = t2.replace("Some buttons on this site are paid links. If you click one and buy, the seller may pay us a fee. You pay the same price. Every paid button carries the words “Paid link” under it.", "This site earns from paid links. If you click one and buy, the seller may pay us a fee. You pay the same price. Right now no link on this site is paid. When that changes, every paid button will carry the words “Paid link” under it.")
+        # the Disclosure intro and the footer line say the same (ODOBRENO SEO - Karlo - 29. 12. 2026)
+        t2 = (t2.replace("Some buttons on this site are paid links: if you buy, the seller may pay us a fee at no extra cost to you.", "This site earns from paid links: if you buy through one, the seller may pay us a fee at no extra cost to you. Right now no link on this site is paid.")
+                .replace("Some links are paid links: we earn a fee if you buy, at no extra cost to you.", "This site earns from paid links: we earn a fee if you buy, at no extra cost to you. No link is paid yet."))
         if t2 != t:
             t = t2
             f.write_text(t)
