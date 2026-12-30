@@ -24,7 +24,7 @@ Build: `pip install beautifulsoup4`, then `python3 build_site.py`. The result is
 
 - A plain build is a preview: every page carries `noindex`.
 - `PFX_LAUNCH=1 python3 build_site.py` is the launch build: each page carries its real robots tag and is listed in `sitemap.xml` when Google may index it.
-- Links to sellers go through `/out/<seller>/`. No link is a paid link yet.
+- Links to sellers go through `/out/<seller>/`. `data/paid.json` holds the paid links per site, `paid.py` puts them on the home page and the price hubs (`/clinics/`, `/products/`) with `rel="sponsored"` and "Paid link" under the button. Every other page keeps the plain link (`/out/<seller>/.../plain/`), as the Disclosure page says. A site with no entry keeps the sentence "No link is paid yet".
 
 Deploy: `.github/workflows/people-sites.yml` puts each site on its own Cloudflare Pages project (`peptidesfor-skin`, `-hair`,
 `-energy`, `-men`). A branch gets a preview address; only `main` publishes the launch build.

@@ -17,6 +17,7 @@ import hims
 import stats
 import prices
 import articles
+import paid
 import shutil
 
 from bs4 import BeautifulSoup
@@ -620,10 +621,10 @@ def build(site):
         t2 = re.sub(r'<section[^>]*>(?:(?!</section>).)*?(?:Assumption to confirm with the owner before launch|This page is a draft\. The owner has not approved)(?:(?!</section>).)*?</section>', "", t2, flags=re.S)
         if site != "skin":
             t2 = t2.replace("such as the lowest price per ml.", "such as the lowest price.")
-        # launch state: no paid links yet, so the label sentence says so
-        t2 = t2.replace("Some buttons on this site are paid links. If you click one and buy, the seller may pay us a fee. You pay the same price. Every paid button carries the words “Paid link” under it.", "This site earns from paid links. If you click one and buy, the seller may pay us a fee. You pay the same price. Right now no link on this site is paid. When that changes, every paid button will carry the words “Paid link” under it.")
+        # a site without a paid link says so; a site with one keeps the sentences written in src/
+        t2 = t2 if paid.DATA[site] else t2.replace("Some buttons on this site are paid links. If you click one and buy, the seller may pay us a fee. You pay the same price. Every paid button carries the words “Paid link” under it.", "This site earns from paid links. If you click one and buy, the seller may pay us a fee. You pay the same price. Right now no link on this site is paid. When that changes, every paid button will carry the words “Paid link” under it.")
         # the Disclosure intro and the footer line say the same (ODOBRENO SEO - Karlo - 29. 12. 2026)
-        t2 = (t2.replace("Some buttons on this site are paid links: if you buy, the seller may pay us a fee at no extra cost to you.", "This site earns from paid links: if you buy through one, the seller may pay us a fee at no extra cost to you. Right now no link on this site is paid.")
+        t2 = t2 if paid.DATA[site] else (t2.replace("Some buttons on this site are paid links: if you buy, the seller may pay us a fee at no extra cost to you.", "This site earns from paid links: if you buy through one, the seller may pay us a fee at no extra cost to you. Right now no link on this site is paid.")
                 .replace("Some links are paid links: we earn a fee if you buy, at no extra cost to you.", "This site earns from paid links: we earn a fee if you buy, at no extra cost to you. No link is paid yet."))
         if t2 != t:
             t = t2
@@ -663,19 +664,32 @@ def build(site):
              and f.name != "404.html" and f.parent.name != "not-counted"]
     seller_tag = r'<a\b(?=[^>]*\bnofollow\b)[^>]*\bhref="(https?://[^"]*)"[^>]*>'
     outs = out_paths(u for f in pages for u in re.findall(seller_tag, f.read_text()))
-    def _out(m):
-        return m.group(0).replace(f'href="{m.group(1)}"', f'href="{outs[m.group(1)]}"', 1)
+    tracked = {u: to for u, to in paid.links(site).items() if u in outs}
+    plain = set()   # paid sellers that a page without paid links also links to
     for f in pages:
         t = f.read_text()
+        paid_page = str(f.relative_to(OUT / site)) in paid.PAID_PAGES
+        def _out(m):
+            url, path = m.group(1), outs[m.group(1)]
+            if url in tracked and not paid_page:
+                path += "plain/"
+                plain.add(url)
+            return m.group(0).replace(f'href="{url}"', f'href="{path}"', 1)
         t2 = re.sub(r'<a\b[^>]*\bhref="https?://[^"]*"[^>]*>', _ext, t)
         t2 = re.sub(seller_tag, _out, t2)
+        if paid_page:
+            t2 = paid.label(t2, {outs[u] for u in tracked})
         t2 = articles.unlink(t2, hidden)
         t2 = stats.add(site, str(f.relative_to(OUT / site)), t2, VER)
         f.write_text(t2)
     for url, path in outs.items():
         d = OUT / site / path.strip("/")
         d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(out_page(url, SELLER_NAMES.get(path.split("/")[2], path.split("/")[2])))
+        name = SELLER_NAMES.get(path.split("/")[2], path.split("/")[2])
+        (d / "index.html").write_text(paid.out_page(tracked[url], name) if url in tracked else out_page(url, name))
+        if url in plain:
+            (d / "plain").mkdir(exist_ok=True)
+            (d / "plain" / "index.html").write_text(out_page(url, name))
     # without a 404.html Cloudflare Pages answers every unknown address with the home page (a soft 404)
     (OUT / site / "404.html").write_text(
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Page not found</title>\n'
