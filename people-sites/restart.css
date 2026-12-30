@@ -417,6 +417,7 @@ a.hm-all i{position:absolute;right:28px;bottom:28px;z-index:1;width:48px;height:
 }
 
 /* ===== Articles (29 Dec 2026): pick panel, quick answers as cards, facts as tiles, a picture by every section ===== */
+/* ODOBRENO DIZAJN - Karlo - 30. 12. 2026 - new article layout on the 28 new articles */
 .rs .ar-hero{padding-top:28px}
 .rs .ar-top{display:grid;grid-template-columns:7fr 5fr;gap:56px;align-items:center;margin-top:20px}
 .rs .ar-txt{min-width:0}

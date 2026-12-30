@@ -31,3 +31,7 @@ Deploy: `.github/workflows/people-sites.yml` puts each site on its own Cloudflar
 
 Rules: `rules/README.md` (A-7 for addresses). Prices come only from dated reads; no dose advice. No price is typed into a
 page: it goes into `data/prices.json` with its date.
+
+## Approvals
+
+- ODOBRENO DIZAJN - Karlo - 30. 12. 2026 - new article layout on the 28 new articles (topic photo, "Cheapest today" panel, facts as tiles, a picture by every section heading). Written in the project chat as the answer to the request for the article layout. It does not cover the article texts or the pages that were already live.
