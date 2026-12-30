@@ -47,7 +47,7 @@ rxspan-md/nad-injection|249||0|||2026-12-05
 rxspan-md/nad-nasal-spray|249||0|||2026-12-05
 rxspan-md/sermorelin-odt|179||0|||2026-12-08
 skinnyrx-lean-rx-inc/compounded-injectable-sermorelin|199|0||||2026-12-08
-strut-health-strut-health-llc/oral-finasteride|25|||||2026-12-28
+strut-health-strut-health-llc/oral-finasteride|25||||16.33|2026-12-30
 wellorithm/nad-injection|200||0|3||2026-12-15
 wellorithm/sermorelin-injection|200||0|||2026-12-15
 winona/minoxidil-hair-serum|50|||3||2026-12-14

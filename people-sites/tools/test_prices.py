@@ -2,6 +2,7 @@
 
 Run: python3 tools/test_prices.py     (plain asserts, no test runner needed)
 The fixture is site.plan_prices as read on 29 Dec 2026 for the plans the four sites show.
+One row is newer: Strut finasteride, read again on 30 Dec 2026 ($25 for 30 days, $49 for 90 days = $16.33 a month).
 """
 import json
 import sys
@@ -89,6 +90,14 @@ assert items[CORE_N]["price"] == 93 and problems
 # 9. an older database row never replaces a later read
 items, problems, _ = run({"mydrhank/finasteride": dict(p="45", seen="2026-12-05")})
 assert items["mydrhank/finasteride"] == SNAP["mydrhank/finasteride"] and not problems
+
+# 9b. a plan shown at its longer-plan price ("base" is the one-month price): the lower price is followed, never the base
+STRUT = "strut-health-strut-health-llc/oral-finasteride"
+items, problems, _ = run({STRUT: dict(low="16", seen="2026-12-31")})
+assert not problems and items[STRUT] == dict(SNAP[STRUT], price=16.0, seen="2026-12-31")
+for ch in (dict(p="27"), dict(low=None)):
+    items, problems, _ = run({STRUT: dict(ch, seen="2026-12-31")})
+    assert items[STRUT] == SNAP[STRUT] and STRUT in problems[0], problems
 
 # 10. with the committed file, apply() leaves no marker behind and changes no price
 for s in pp.SITES:

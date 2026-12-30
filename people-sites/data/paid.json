@@ -1,7 +1,7 @@
 {
   "note": "Paid links of the people sites. One entry per page of a seller: 'page' is the plain address written in the page, 'to' is the network's tracking link for this site only (aff_id: hair 14685, energy 14686, men 14687; url_id is the landing page in Katalys). A program goes in only after it has approved that site. Payout and approval dates are in the affiliate tracker.",
   "hair": [
-    {"seller": "strut-health", "network": "katalys", "approved": "2026-12-30", "page": "https://www.struthealth.com/hair-loss", "to": "https://track.revoffers.com/aff_c?offer_id=384&aff_id=14685&url_id=12945"}
+    {"seller": "strut-health", "network": "katalys", "approved": "2026-12-30", "page": "https://www.struthealth.com/hair-loss/finasteride/oral", "to": "https://track.revoffers.com/aff_c?offer_id=384&aff_id=14685&url_id=12945"}
   ],
   "energy": [
     {"seller": "coreage-rx", "network": "katalys", "approved": "2026-12-30", "page": "https://www.coreagerx.com/product/nad-injectable/", "to": "https://track.revoffers.com/aff_c?offer_id=1632&aff_id=14686&url_id=13019"},
@@ -14,7 +14,7 @@
   "men": [
     {"seller": "coreage-rx", "network": "katalys", "approved": "2026-12-30", "page": "https://www.coreagerx.com/product/sermorelin/", "to": "https://track.revoffers.com/aff_c?offer_id=1632&aff_id=14687&url_id=12689"},
     {"seller": "peter-md", "network": "katalys", "approved": "2026-12-30", "page": "https://getpetermd.com/mens-trt/", "to": "https://track.revoffers.com/aff_c?offer_id=1344&aff_id=14687"},
-    {"seller": "strut-health", "network": "katalys", "approved": "2026-12-30", "page": "https://www.struthealth.com/hair-loss", "to": "https://track.revoffers.com/aff_c?offer_id=384&aff_id=14687&url_id=12945"}
+    {"seller": "strut-health", "network": "katalys", "approved": "2026-12-30", "page": "https://www.struthealth.com/hair-loss/finasteride/oral", "to": "https://track.revoffers.com/aff_c?offer_id=384&aff_id=14687&url_id=12945"}
   ],
   "skin": []
 }

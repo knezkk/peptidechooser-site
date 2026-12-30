@@ -327,8 +327,9 @@
    "mem": 0.0
   },
   "strut-health-strut-health-llc/oral-finasteride": {
-   "price": 25.0,
-   "seen": "2026-12-26"
+   "price": 16.33,
+   "seen": "2026-12-30",
+   "base": 25.0
   },
   "wellorithm/nad-injection": {
    "price": 200.0,

@@ -9,6 +9,8 @@ moves away from it on its own only when nothing written around it can become fal
   3. A fee, a commitment or a longer-plan price that changed is not taken: the pages write those out in words.
   4. Order stays. In every table group and every list of three picks, "cheaper than", "same price as" between
      neighbours must stay as it is, because the pages say "Lowest price", "Second lowest", "Same price".
+     A plan with "base" in data/prices.json is shown at its longer-plan price (lowest_monthly), with the length and the
+     one-month price ("base") written on the page; a changed or missing one of the two is not taken.
   5. A plan that left the database, or has no price there, keeps its last price and date.
 
 Whatever is not taken stays at the committed value with its old date, is listed in --problems, and the workflow turns
@@ -91,6 +93,13 @@ def merge(snapshot, rows, site_soups, today):
             problems.append(f"{k}: not in the database any more, or it has no price there. Shown: {prices.money(old['price'])}, {old['seen']}.")
             continue
         new, seen = float(r["p"]), str(r["seen"])[:10]
+        if "base" in old:
+            if seen < old["seen"]:
+                continue
+            if new != old["base"] or r.get("low") is None:
+                problems.append(f"{k}: shown at its longer-plan price, but the one-month price ({prices.money(old['base'])} -> {prices.money(new)}) or the longer plan changed in the database. Kept as shown.")
+                continue
+            new, r = float(r["low"]), dict(r, low=None)
         if seen < old["seen"]:
             if new != old["price"]:
                 notices.append(f"{k}: the database says {prices.money(new)} (seen {seen}); the page keeps {prices.money(old['price'])}, read later ({old['seen']}).")
