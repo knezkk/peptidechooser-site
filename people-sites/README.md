@@ -24,7 +24,7 @@ Build: `pip install beautifulsoup4`, then `python3 build_site.py`. The result is
 
 - A plain build is a preview: every page carries `noindex`.
 - `PFX_LAUNCH=1 python3 build_site.py` is the launch build: each page carries its real robots tag and is listed in `sitemap.xml` when Google may index it.
-- Links to sellers go through `/out/<seller>/`. No link is a paid link yet.
+- Links to sellers go through `/out/<seller>/`. `data/paid.json` holds the paid links per site, `paid.py` puts them on the home page and the price hubs (`/clinics/`, `/products/`) with `rel="sponsored"` and "Paid link" under the button. Every other page keeps the plain link (`/out/<seller>/.../plain/`), as the Disclosure page says. A site with no entry keeps the sentence "No link is paid yet".
 
 Deploy: `.github/workflows/people-sites.yml` puts each site on its own Cloudflare Pages project (`peptidesfor-skin`, `-hair`,
 `-energy`, `-men`). A branch gets a preview address; only `main` publishes the launch build.
@@ -36,3 +36,4 @@ page: it goes into `data/prices.json` with its date.
 
 - ODOBRENO DIZAJN - Karlo - 30. 12. 2026 - new article layout on the 28 new articles (topic photo, "Cheapest today" panel, facts as tiles, a picture by every section heading). Written in the project chat as the answer to the request for the article layout. It does not cover the article texts or the pages that were already live.
 - ODOBRENO SEO - Karlo - 30. 12. 2026 - texts of the first four articles (31 Dec 2026): /peptides/copper-peptides/ (skin), /treatments/finasteride/ (hair), /treatments/nad-plus/ (energy), /treatments/trt/ (men). Written in the project chat as the answer to the request for those four texts, together with "scheduliraj automatski push da krene": the branch is merged and each approved article goes live by itself on its day. An article carries "approved" in its file once its text is approved; without it the launch build keeps it back.
+- ODOBRENO SEO - Karlo - 30. 12. 2026 - paid link wording on hair, energy and men: "No link is paid yet" is replaced by "Some buttons on this site are paid links" (intro, footer and Disclosure page), with "Paid link" at every paid button. Tapped on the approval card in the project thread. Skin keeps the old wording. "push" written in the project chat on 30. 12. 2026.

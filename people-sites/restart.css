@@ -510,3 +510,10 @@ body.art #faq{margin-top:24px}
 .rs .ar-sec .ar-fact dt{font-size:17px;color:var(--rs-tone-d)}
 .rs .ar-sec .ar-fact dd{font-size:16px;line-height:1.5}
 @media (max-width:1023px){.rs .ar-facts dl[data-n="2"] .ar-fact{grid-column:auto}}
+
+/* the label of a paid link (rules L-1; the Disclosure page promises it under every paid button) */
+.rs .paidl{color:var(--rs-soft);font-size:13px;line-height:18px;font-weight:400;letter-spacing:0;text-transform:none}
+.rs .hm-card .paidl{display:block;text-align:center}
+.rs td .paidl{display:block;margin-top:2px}
+@media(min-width:1024px){.rs .hm-row:has(.paidl) .hm-card:not(:has(.paidl)){padding-bottom:50px}}   /* 24 + the label's 18 + the gap of 8: buttons stay on one line */
+@media(max-width:1023px){.rs td .paidl{display:inline-block;margin:0 0 0 10px;vertical-align:middle}}   /* the phone row draws its line right under the seller button */
