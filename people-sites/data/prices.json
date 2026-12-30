@@ -32,6 +32,11 @@
    "seen": "2026-12-05",
    "cm": 3.0
   },
+  "dudemeds/oral-trt-enclomiphene": {
+   "price": 125.0,
+   "seen": "2026-12-05",
+   "cm": 3.0
+  },
   "eden-eden-health-international-inc/nad-injections-500mg": {
    "price": 196.0,
    "seen": "2026-12-18"
@@ -86,6 +91,12 @@
    "price": 29.0,
    "seen": "2026-12-26"
   },
+  "hone-health/enclomiphene": {
+   "price": 42.0,
+   "seen": "2026-12-29",
+   "mem": 25.0,
+   "cf": 65.0
+  },
   "hone-health/testosterone-cream": {
    "price": 60.0,
    "seen": "2026-12-26",
@@ -120,6 +131,12 @@
    "seen": "2026-12-26",
    "mem": 99.0,
    "cf": 99.0
+  },
+  "maximus-maximus-health-inc/enclomiphene": {
+   "price": 99.99,
+   "seen": "2026-12-17",
+   "cf": 0.0,
+   "cm": 9.0
   },
   "maximus-maximus-health-inc/injectable-testosterone": {
    "price": 99.99,
@@ -197,6 +214,51 @@
   "p/5411": {
    "price": 95.0,
    "seen": "2026-12-26",
+   "source": "hand read"
+  },
+  "p/abib-bouncing-drop": {
+   "price": 35.0,
+   "seen": "2026-12-29",
+   "source": "hand read"
+  },
+  "p/biossance-rapid-plumping": {
+   "price": 69.0,
+   "seen": "2026-12-29",
+   "source": "hand read"
+  },
+  "p/bondi-boost-hg-lock": {
+   "price": 30.0,
+   "seen": "2026-12-29",
+   "source": "hand read"
+  },
+  "p/bondi-boost-procapil": {
+   "price": 25.0,
+   "seen": "2026-12-29",
+   "source": "hand read"
+  },
+  "p/coco-eve-tripeptide": {
+   "price": 35.0,
+   "seen": "2026-12-29",
+   "source": "hand read"
+  },
+  "p/divi-scalp-serum": {
+   "price": 48.0,
+   "seen": "2026-12-29",
+   "source": "hand read"
+  },
+  "p/peach-lily-pro-firming": {
+   "price": 49.0,
+   "seen": "2026-12-29",
+   "source": "hand read"
+  },
+  "p/ulta-ordinary-hair-30": {
+   "price": 15.0,
+   "seen": "2026-12-29",
+   "source": "hand read"
+  },
+  "p/virtue-density-booster": {
+   "price": 52.0,
+   "seen": "2026-12-29",
    "source": "hand read"
   },
   "peter-md/trt-1-month-plan": {

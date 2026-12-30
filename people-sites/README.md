@@ -4,6 +4,11 @@ The four sites for people: peptidesfor.skin, peptidesfor.hair, peptidesfor.energ
 
 - `src/<site>/`: the page texts, tables, prices and pictures.
 - `build_site.py`, `hims.py`, `restart.css`, `restart.js`: the builder and the shared look.
+- `articles/<site>/<page>.html`, `articles.py`: articles with a publish date. A file starts with its address, title,
+  `publish_on` (a day in US Eastern time) and price rows; the text follows in short tags. The launch build leaves an
+  article out until its day (no page, no sitemap line, no menu entry, links to it become plain text), and the daily run
+  publishes it. To move an article, change `publish_on`. Test a day with
+  `PFX_LAUNCH=1 PFX_TODAY=2027-01-03 PFX_OUT=out-test python3 build_site.py`. A preview build shows every article.
 - `icons/`: the goal pictures.
 - `favicons/`: the browser tab icon of each site (`.ico` 16/32/48, 192 px PNG, 180 px for phones).
 - `tools/check_links.py`: every internal link of a build must exist.
@@ -26,3 +31,8 @@ Deploy: `.github/workflows/people-sites.yml` puts each site on its own Cloudflar
 
 Rules: `rules/README.md` (A-7 for addresses). Prices come only from dated reads; no dose advice. No price is typed into a
 page: it goes into `data/prices.json` with its date.
+
+## Approvals
+
+- ODOBRENO DIZAJN - Karlo - 30. 12. 2026 - new article layout on the 28 new articles (topic photo, "Cheapest today" panel, facts as tiles, a picture by every section heading). Written in the project chat as the answer to the request for the article layout. It does not cover the article texts or the pages that were already live.
+- ODOBRENO SEO - Karlo - 30. 12. 2026 - texts of the first four articles (31 Dec 2026): /peptides/copper-peptides/ (skin), /treatments/finasteride/ (hair), /treatments/nad-plus/ (energy), /treatments/trt/ (men). Written in the project chat as the answer to the request for those four texts, together with "scheduliraj automatski push da krene": the branch is merged and each approved article goes live by itself on its day. An article carries "approved" in its file once its text is approved; without it the launch build keeps it back.

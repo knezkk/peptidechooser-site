@@ -32,7 +32,7 @@ def load():
 
 def money(v):
     v = round(float(v) + 1e-9, 2)
-    return "$" + (f"{v:.2f}" if v % 1 else f"{int(v):,}")
+    return "$" + (f"{v:,.2f}" if v % 1 else f"{int(v):,}")
 
 
 def plain(v):

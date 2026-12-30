@@ -38,8 +38,10 @@ def text(site, items):
     return " ".join(prices.apply(site, soups()[site], items).get_text(" ", strip=True).replace("\xa0", " ").split())
 
 
-# every key on the pages is in the committed file, and every plan key was in the database on 29 Dec
+# every key on the pages and in the articles is in the committed file, and every plan key was in the database on 29 Dec
 used = set().union(*(pp.keys_of(s) for s in soups().values()))
+used |= {r["key"] for s in pp.SITES for f in sorted((ROOT / "articles" / s).glob("*.html"))
+         for r in json.loads(f.read_text().split("</script>", 1)[0].split(">", 1)[1]).get("rows", [])}
 assert used == set(SNAP), used ^ set(SNAP)
 assert {k for k in used if not k.startswith("p/")} == {r["k"] for r in ROWS}
 

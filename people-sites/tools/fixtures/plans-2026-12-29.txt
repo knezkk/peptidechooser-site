@@ -5,6 +5,7 @@ coreage-rx/nad-injectable|93|||||2026-12-29
 coreage-rx/nad-nasal|93|||||2026-12-29
 coreage-rx/sermorelin|99|||||2026-12-29
 dudemeds/commercial-testosterone-injection|115|||3||2026-12-05
+dudemeds/oral-trt-enclomiphene|125|||3||2026-12-05
 eden-eden-health-international-inc/nad-injections-500mg|196|||||2026-12-29
 eden-eden-health-international-inc/nad-nasal-spray|135|||||2026-12-29
 everprime/nad-injection|189||||161|2026-12-18
@@ -17,6 +18,7 @@ healthrx/nad-injection|161||||129|2026-12-27
 healthrx/nad-nasal-spray|134||||107|2026-12-27
 healthrx/sermorelin|179||||143|2026-12-27
 hims-hers-health-hims-hers/rx-hair-loss-spray|29|||||2026-12-05
+hone-health/enclomiphene|42|25|65|||2026-12-29
 hone-health/testosterone-cream|60|25|65|||2026-12-29
 hone-health/testosterone-cypionate-injections|28|25|65|||2026-12-29
 keeps/minoxidil-spray|45|||3||2026-12-16
@@ -24,6 +26,7 @@ keeps/oral-minoxidil|30|||||2026-12-14
 lttl/compounded-nad-injections|99|||||2026-12-29
 lttl/compounded-sermorelin-injections|99|||||2026-12-29
 male-excel-excel-medical/testosterone-cypionate-injections|62.5|99|99|||2026-12-29
+maximus-maximus-health-inc/enclomiphene|99.99||0|9||2026-12-17
 maximus-maximus-health-inc/injectable-testosterone|99.99||0|10||2026-12-17
 maximus-maximus-health-inc/oral-testosterone|138.99||0|9||2026-12-17
 maximus-maximus-health-inc/testosterone-cream|99.99||0|9||2026-12-17

@@ -79,7 +79,7 @@ def keys_of(soup):
 def merge(snapshot, rows, site_soups, today):
     """-> (items for the build, problems, notices)."""
     db = {r["k"]: r for r in rows}
-    used = set().union(*(keys_of(s) for s in site_soups.values()))
+    used = set(snapshot)  # the pages and the articles: tools/test_prices.py holds the file to exactly those
     items = {k: dict(v) for k, v in snapshot.items()}
     problems, notices = [], []
     for k in sorted(used):
