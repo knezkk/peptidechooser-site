@@ -5,7 +5,7 @@ and holds the text in a few short tags: <answer>, <where>, <quick>, <glance>, <s
 soup() turns it into the same page shape as the hand-written topic pages in src/, so build_site.reshell() treats both alike.
 
 Publish date: "publish_on" is a day in US Eastern time. The launch build (main, PFX_LAUNCH=1) leaves an article out until that
-day: no page, no sitemap line, no menu entry, and links to it from other pages become plain text. The daily run of
+day and until the owner has approved its text ("approved": the date of his approval): no page, no sitemap line, no menu entry, and links to it from other pages become plain text. The daily run of
 .github/workflows/people-sites.yml then publishes it by itself. A preview build shows every article. PFX_TODAY=YYYY-MM-DD
 sets the day for a test.
 
@@ -51,7 +51,9 @@ def split(site):
     if os.environ.get("PFX_LAUNCH") != "1":
         return every, set()
     now = today()
-    return [a for a in every if a["publish_on"] <= now], {a["url"] for a in every if a["publish_on"] > now}
+    # "approved": the day the owner approved this article's text. Without it the launch build keeps the article back, whatever its date.
+    live = [a for a in every if a["publish_on"] <= now and a.get("approved")]
+    return live, {a["url"] for a in every if a not in live}
 
 
 # ---------- numbers ----------

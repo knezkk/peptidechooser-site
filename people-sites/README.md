@@ -35,3 +35,4 @@ page: it goes into `data/prices.json` with its date.
 ## Approvals
 
 - ODOBRENO DIZAJN - Karlo - 30. 12. 2026 - new article layout on the 28 new articles (topic photo, "Cheapest today" panel, facts as tiles, a picture by every section heading). Written in the project chat as the answer to the request for the article layout. It does not cover the article texts or the pages that were already live.
+- ODOBRENO SEO - Karlo - 30. 12. 2026 - texts of the first four articles (31 Dec 2026): /peptides/copper-peptides/ (skin), /treatments/finasteride/ (hair), /treatments/nad-plus/ (energy), /treatments/trt/ (men). Written in the project chat as the answer to the request for those four texts, together with "scheduliraj automatski push da krene": the branch is merged and each approved article goes live by itself on its day. An article carries "approved" in its file once its text is approved; without it the launch build keeps it back.
