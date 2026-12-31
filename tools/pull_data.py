@@ -36,6 +36,7 @@ import json
 import re
 import os
 import sys
+import time
 from datetime import date, datetime
 from pathlib import Path
 
@@ -59,14 +60,26 @@ def database_url():
 URL = database_url()
 
 
+# The database cancels a site read after 5 s. The reads normally take under 2 s, but now and then the server is slow for a
+# moment: on 31 Dec 2026 one read went past the limit and the whole daily publish stopped. Wait and ask again before giving up.
+RETRY_WAITS = (20, 60)
+
+
 def fetch(sql):
     import psycopg  # installed in CI only (requirements-data.txt)
 
-    with psycopg.connect(URL, connect_timeout=10, options="-c statement_timeout=5000") as con:
-        with con.cursor() as cur:
-            cur.execute(sql)
-            cols = [d.name for d in cur.description]
-            return [dict(zip(cols, r)) for r in cur.fetchall()]
+    for wait in (*RETRY_WAITS, None):
+        try:
+            with psycopg.connect(URL, connect_timeout=10, options="-c statement_timeout=5000") as con:
+                with con.cursor() as cur:
+                    cur.execute(sql)
+                    cols = [d.name for d in cur.description]
+                    return [dict(zip(cols, r)) for r in cur.fetchall()]
+        except psycopg.errors.QueryCanceled:
+            if wait is None:
+                raise
+            print(f"pull_data: a read took over 5 s, asking again in {wait} s", flush=True)
+            time.sleep(wait)
 
 
 def plain(v):
