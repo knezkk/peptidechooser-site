@@ -10,7 +10,8 @@ it under the layer:
 2. its build.py, with the same LIVE_* inputs, gives the base pages;
 3. dist/ (main's build) gives only what the base does not build: main's pages since, and the archive pages of shops gone
    from the data, put into the base as main builds them (the layer then gives them its frame);
-4. _redirects: the base's rules, then main's rules for sources the base has no rule for.
+4. a shop gone from the data keeps its row on /sellers/ and its column on /compare/, but not its old price;
+5. _redirects: the base's rules, then main's rules for sources the base has no rule for.
 dist/ is then the composed base, ready for run.py.
 """
 import os, re, shutil, subprocess, sys, tempfile
@@ -78,6 +79,41 @@ def kept_titles(wt):
     f.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+def old_prices_off(base, gone):
+    """A shop gone from the data (locked, closed) keeps its page, its row on /sellers/ and its column on /compare/, but its last
+    price is not a price of today: the row says "unknown" and the column "Unknown", the words both already use for a shop
+    without a price, and the row leaves the price sort and the "Prices this month" filter."""
+    import json
+    done = []
+    f = os.path.join(base, "sellers", "index.html")
+    html = open(f, encoding="utf-8").read()
+
+    def row(m):
+        tr = m.group(0)
+        slug = re.search(r'href="/sellers/([^/"]+)/"', tr)
+        if not slug or slug.group(1) not in gone:
+            return tr
+        tr, n = re.subn(r'(<td class="num sl-from"[^>]*>).*?(</td>)', r"\1unknown\2", tr, count=1, flags=re.S)
+        head, rest = tr.split(">", 1)
+        head, k = re.subn(r'data-m="[^"]*"', 'data-m=""', head)
+        if not n or not k:
+            die(f"/sellers/: the row of {slug.group(1)} has no price cell to clear")
+        head = re.sub(r'data-c="([^"]*)"', lambda c: 'data-c="' + " ".join(w for w in c.group(1).split() if w != "fresh") + '"', head)
+        done.append(slug.group(1))
+        return head + ">" + rest
+
+    open(f, "w", encoding="utf-8").write(re.sub(r"<tr\b.*?</tr>", row, html, flags=re.S))
+    f = os.path.join(base, "compare", "data.json")
+    if os.path.isfile(f):
+        d = json.load(open(f, encoding="utf-8"))
+        for slug in gone:
+            for c in (d.get("s." + slug) or {}).get("c") or []:
+                if c[0] == "Per mg":
+                    c[1] = "Unknown"
+        open(f, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False))
+    return sorted(done)
+
+
 def main():
     dist = os.path.abspath(sys.argv[1])
     if not os.path.isfile(os.path.join(dist, "index.html")):
@@ -124,6 +160,10 @@ def main():
             if slug not in known and os.path.isfile(page) and "No longer in our data" in open(page, encoding="utf-8").read() and os.path.isfile(os.path.join(base, "sellers", slug, "index.html")):
                 shutil.copy2(page, os.path.join(base, "sellers", slug, "index.html"))
                 added.append(f"/sellers/{slug}/  (gone from the data: main's archive page over the base's)")
+        gone = {x for x in (os.listdir(sd) if os.path.isdir(sd) else []) if x not in known and os.path.isfile(os.path.join(sd, x, "index.html"))
+                and "No longer in our data" in open(os.path.join(sd, x, "index.html"), encoding="utf-8").read()}
+        cleared = old_prices_off(base, gone)
+        print(f"preview layer base: old prices off /sellers/ for {len(cleared)} of {len(gone)} shops gone from the data: {', '.join(cleared) or 'none'}")
         # redirects: the base's, then main's for sources the base has no rule for
         rb, rm = os.path.join(base, "_redirects"), os.path.join(dist, "_redirects")
         lines = open(rb, encoding="utf-8").read().rstrip("\n").split("\n") if os.path.isfile(rb) else []
