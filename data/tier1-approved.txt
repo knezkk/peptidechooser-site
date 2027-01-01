@@ -811,3 +811,5 @@ ODOBRENO SEO - Karlo - 27. 12. 2026 - DirectMeds seller description, $297/mo to 
 /sellers/direct-meds/ 2fe44df20499
 ODOBRENO SEO - Karlo - 27. 12. 2026 - AIO Peptides seller description, 51 products from $0.044/mg (approval card in the Claude project thread, 00:06 UTC)
 /sellers/aio-peptides/ 2492c4002c2d
+ODOBRENO SEO - Karlo - 1. 1. 2027 - Nova Peptides seller description, prices from $0.035/mg to $0.054/mg (approval card in the Claude project thread, 18:52 UTC)
+/sellers/nova-peptides/ 7dfe6a805c3c
