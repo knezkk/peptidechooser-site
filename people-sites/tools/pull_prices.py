@@ -14,7 +14,11 @@ moves away from it on its own only when nothing written around it can become fal
   5. A plan that left the database, or has no price there, keeps its last price and date.
 
 Whatever is not taken stays at the committed value with its old date, is listed in --problems, and the workflow turns
-red after the deploy, so a person rewrites the page. Serums ("p/<id>") are not read yet: no view shows them.
+red after the deploy, so a person rewrites the page.
+
+Serums ("p/<product id>") come from site.watched_products (peptide-data spec 0044): the product pages a person marked,
+read once a day. The same rules apply. A serum that is not in that view (not marked, or the view is not there yet)
+keeps its committed price and date without a problem line: it is a hand read.
 
 Usage: python3 tools/pull_prices.py --out build-prices.json --problems price-problems.txt [--rows file]
 Without SITE_DATABASE_URL and without --rows it copies the committed file, so a local build needs no database.
@@ -39,16 +43,28 @@ FEES = ("mem", "cf", "cm", "low")
 SQL = """select seller_slug || '/' || plan_slug as k, price_monthly as p, membership_fee_monthly as mem, consult_fee as cf,
                 commitment_months as cm, lowest_monthly as low, last_seen as seen
          from site.plan_prices"""
+# one marked size per product; a product with several marked sizes has no single price and is left out
+SQL_SERUMS = """select 'p/' || product_id as k, min(price_usd) as p, null as mem, null as cf, null as cm, null as low,
+                       min(last_seen) as seen
+                from site.watched_products group by product_id having count(*) = 1"""
 
 
 def from_database(url):
     import psycopg  # installed in CI only
 
-    with psycopg.connect(url, connect_timeout=10, options="-c statement_timeout=5000") as con:
+    def read(con, sql):
         with con.cursor() as cur:
-            cur.execute(SQL)
+            cur.execute(sql)
             cols = [d.name for d in cur.description]
             return [dict(zip(cols, r)) for r in cur.fetchall()]
+
+    with psycopg.connect(url, connect_timeout=10, options="-c statement_timeout=5000", autocommit=True) as con:
+        rows = read(con, SQL)
+        try:
+            rows += read(con, SQL_SERUMS)
+        except psycopg.errors.UndefinedTable:  # the database has no such view yet: serums stay hand reads
+            print("site.watched_products is not there: serums keep the committed prices")
+        return rows
 
 
 def from_file(path):
@@ -86,9 +102,9 @@ def merge(snapshot, rows, site_soups, today):
     problems, notices = [], []
     for k in sorted(used):
         old = snapshot[k]
-        if k.startswith("p/"):
-            continue
         r = db.get(k)
+        if r is None and k.startswith("p/"):
+            continue  # a serum nobody marked for the daily read
         if r is None or r["p"] is None:
             problems.append(f"{k}: not in the database any more, or it has no price there. Shown: {prices.money(old['price'])}, {old['seen']}.")
             continue
@@ -162,7 +178,7 @@ def main():
     Path(a.problems).write_text("".join(p + "\n" for p in problems))
     moved = [k for k in items if items[k]["price"] != snapshot[k]["price"]]
     fresh = [k for k in items if items[k]["seen"] != snapshot[k]["seen"]]
-    print(f"{len(rows)} plans read; {len(moved)} prices changed, {len(fresh)} dates newer, {len(problems)} problems, {len(notices)} notices")
+    print(f"{len(rows)} prices read; {len(moved)} prices changed, {len(fresh)} dates newer, {len(problems)} problems, {len(notices)} notices")
     for k in moved:
         print(f"  price  {k}: {prices.money(snapshot[k]['price'])} -> {prices.money(items[k]['price'])}")
     for p in problems:
